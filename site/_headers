@@ -38,6 +38,82 @@
 
 
 
+/molten/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/molten/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/molten/beta/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/molten/beta/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/molten/*
+  X-Robots-Tag: noindex
+
+/dirtshot/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/dirtshot/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/dirtshot/beta/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/dirtshot/beta/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/dirtshot/*
+  X-Robots-Tag: noindex
+
+/quack/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/quack/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/quack/beta/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/quack/beta/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/quack/*
+  X-Robots-Tag: noindex
+
+/crusher/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/crusher/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/crusher/beta/index.html
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/crusher/beta/
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/crusher/*
+  X-Robots-Tag: noindex
+
 /ads.txt
   Content-Type: text/plain; charset=utf-8
 

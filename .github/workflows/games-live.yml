@@ -1,0 +1,54 @@
+# Copies the game apps' pages into site/<game>/ (studio.grane.app/<game>/), where the iPhone and Android apps
+# fetch quiet updates (studio-kit runtime/50-live-update.js). Release = push to the game repo's 'live' branch;
+# 'main' goes to site/<game>/beta/ (developer phones, Studio.live.channel('beta')).
+# Runs every 30 min and on demand (Actions -> Games live -> Run). Only commits when a page changed.
+name: Games live
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  contents: write
+concurrency: games-live
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pages
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          cfg = json.load(open('.github/games-live.json'))
+          def get(repo, branch, path):
+              url = f'https://raw.githubusercontent.com/{repo}/{branch}/{path}'
+              try:
+                  with urllib.request.urlopen(url, timeout=60) as r: return r.read()
+              except Exception as e:
+                  print(f'::notice::{repo}@{branch}:{path} not fetched ({e})'); return None
+          for g in cfg['games']:
+              gid = g['id']
+              for branch, sub in (('live', ''), ('main', 'beta/')):
+                  page = get(g['repo'], branch, g['page'])
+                  if not page: continue
+                  t = page.decode('utf-8', 'replace')
+                  m = re.search(r'<meta name="studio-game" content="([^"]*)"', t)
+                  if not m or not re.search(r'<meta name="studio-version"', t):
+                      print(f'::warning::{gid}@{branch}: not a studio-kit build, skipped'); continue
+                  d = f'site/{gid}/{sub}'; os.makedirs(d, exist_ok=True)
+                  open(d + 'index.html', 'wb').write(page)
+                  print(f'{gid}@{branch} -> {d}index.html ({len(page)} bytes, game {m.group(1)})')
+                  if branch == 'live':
+                      for x in g.get('extra', []):
+                          b = get(g['repo'], 'live', x)
+                          if b: open(d + os.path.basename(x), 'wb').write(b)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "studio-grane-bot"; git config user.email "studio@grane.app"
+          git add site
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Games live: $(git diff --cached --name-only | tr '\n' ' ')"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1

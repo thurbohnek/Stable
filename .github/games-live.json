@@ -1,0 +1,6 @@
+{
+  "$comment": "Live updates for the Studio.grane game apps (studio-kit live-update). For each game: the app page in the game repo. Branch 'live' -> site/<id>/ (all players), branch 'main' -> site/<id>/beta/ (developer phones). Extra files (privacy etc.) are copied from 'live' only.",
+  "games": [
+    { "id": "molten", "repo": "thurbohnek/Molten-Mill-Idle", "page": "index.html", "extra": ["privacy.html"] }
+  ]
+}
