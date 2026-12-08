@@ -46,7 +46,7 @@ jobs:
                           b = get(g['repo'], 'live', x)
                           if b: open(d + os.path.basename(x), 'wb').write(b)
           PY
-      - name: Commit (main is protected: a pull request that merges itself)
+      - name: Commit through a self-merging pull request (main is protected)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
