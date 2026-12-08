@@ -9,6 +9,7 @@ on:
     - cron: '7,37 * * * *'
 permissions:
   contents: write
+  pull-requests: write
 concurrency: games-live
 jobs:
   sync:
@@ -45,10 +46,15 @@ jobs:
                           b = get(g['repo'], 'live', x)
                           if b: open(d + os.path.basename(x), 'wb').write(b)
           PY
-      - name: Commit
+      - name: Commit (main is protected: a pull request that merges itself)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "studio-grane-bot"; git config user.email "studio@grane.app"
           git add site
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Games live: $(git diff --cached --name-only | tr '\n' ' ')"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+          files="$(git diff --cached --name-only | tr '\n' ' ')"
+          b="games-live/${{ github.run_id }}"
+          git checkout -q -b "$b"; git commit -qm "Games live: $files"; git push -q origin "$b"
+          gh pr create --base main --head "$b" --title "Games live: $files" --body "Automatic: game pages from the game repos (workflow Games live)."
+          gh pr merge "$b" --squash --delete-branch
