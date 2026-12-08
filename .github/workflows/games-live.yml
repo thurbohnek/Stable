@@ -1,12 +1,13 @@
 # Copies the game apps' pages into site/<game>/ (studio.grane.app/<game>/), where the iPhone and Android apps
 # fetch quiet updates (studio-kit runtime/50-live-update.js). Release = push to the game repo's 'live' branch;
 # 'main' goes to site/<game>/beta/ (developer phones, Studio.live.channel('beta')).
-# Runs every 30 min and on demand (Actions -> Games live -> Run). Only commits when a page changed.
+# Runs on demand (Actions -> Games live -> Run, or a chat with Stable access). Only commits when a page changed.
+# main is protected: the run opens a pull request and merges it. That needs Settings -> Actions -> General ->
+# 'Allow GitHub Actions to create and approve pull requests'; without it the branch is left for a chat/Ørjan to merge.
+# A chat with push access can also run publish-games.sh and push straight to main (admin bypass).
 name: Games live
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '7,37 * * * *'
 permissions:
   contents: write
   pull-requests: write
@@ -56,5 +57,8 @@ jobs:
           files="$(git diff --cached --name-only | tr '\n' ' ')"
           b="games-live/${{ github.run_id }}"
           git checkout -q -b "$b"; git commit -qm "Games live: $files"; git push -q origin "$b"
-          gh pr create --base main --head "$b" --title "Games live: $files" --body "Automatic: game pages from the game repos (workflow Games live)."
-          gh pr merge "$b" --squash --delete-branch
+          if gh pr create --base main --head "$b" --title "Games live: $files" --body "Automatic: game pages from the game repos (workflow Games live)."; then
+            gh pr merge "$b" --squash --delete-branch
+          else
+            echo "::warning::Actions may not open pull requests here – merge branch $b into main (or run publish-games.sh in a chat)"
+          fi
