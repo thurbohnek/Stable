@@ -935,7 +935,7 @@ const gm=()=>(1+.5*S.pres.pts)*(1+.03*S.lvl)*incomeMul();/* incomeMul: rewarded 
    path pays as before while each extra contract level is worth less than the old +25 % */
 const MKT=[0,0,0,0,1,6,9,12,14,16,19,21,23,26,28,30],mktK=()=>Math.pow(1.25/1.15,MKT[min(S.ph|0,MKT.length-1)]);
 const BASEP=()=>Math.pow(1.15,lv('truck'))*mktK();
-const SELLM={dock:()=>BASEP(),tog:()=>BASEP()*1.3*Math.pow(1.08,lv('togp')),kai:()=>BASEP()*1.6*Math.pow(1.08,lv('kaip'))};
+const SELLM={dock:()=>BASEP(),tog:()=>BASEP()*1.3*Math.pow(1.08,lv('togp')),kai:()=>BASEP()*1.3*Math.pow(1.08,lv('togp'))*1.1*Math.pow(1.04,lv('kaip'))}/* the ship builds on the train contract, so it always pays more */;
 const presGain=()=>floor(Math.sqrt(S.earned/PRES_NEED));
 const LVL_T=n=>Math.round(400*Math.pow(3.2,n));
 /* spesialstål: after the caster is built, ingots are the small special-steel route and sell at a premium */
@@ -990,7 +990,7 @@ function upSub(u){const l=lv(u.id),nx=l+1,ar=(a,b,un)=>a+' → '+b+(un?' '+un:''
  /* Phase 4 */
  case'elyz':return ar(Math.round(elyMW()),Math.round(elyMW(nx)),'MW');case'h2st':return l===2?t_('Fjellhall: ×{0} lager',3):ar(tf(h2Cap()),tf(h2Cap(nx)),t_('t H₂'));
  case'shaft':return ar(tf(shaftCap()*60),tf(shaftCap(nx)*60),t_('t/min'));case'pellet':return t_('+{0} % pellets',18);case'dribelt':return ar(tf(driBelt()*60),tf(driBelt(nx)*60),t_('t/min'));
- case'esfmw':return ar(Math.round(esfMW()),Math.round(esfMW(nx)),'MW');case'etorp':return ar(Math.round(60*(1+.2*l)),Math.round(60*(1+.2*nx)),'t');case'etorpn':return ar(2+l,3+l,t_('vogner'));case'sinter':return t_('{0} → {1} % jern',Math.round(feY()*100),Math.round([.5,.58,.64][min(2,l+1)]*100));case'togp':case'kaip':return t_('+{0} % pris',8);
+ case'esfmw':return ar(Math.round(esfMW()),Math.round(esfMW(nx)),'MW');case'etorp':return ar(Math.round(60*(1+.2*l)),Math.round(60*(1+.2*nx)),'t');case'etorpn':return ar(2+l,3+l,t_('vogner'));case'sinter':return t_('{0} → {1} % jern',Math.round(feY()*100),Math.round([.5,.58,.64][min(2,l+1)]*100));case'togp':return t_('+{0} % pris',8);case'kaip':return t_('+{0} % pris',4);
  /* Phase 5 */
  case'cells':return ar(nCell(),nCell()+1,t_('celler'));case'rect':return ar(cellKA(),Math.round(240*cellK(nx)),'kA');case'anode':return ar(Math.round(anodeAv()*100),Math.round(anodeAv(nx)*100),t_('% i drift'));
  case'o2c':return t_('O₂-pris ×{0}',L1(1+.2*nx));case'ltc':return ar(torpCap(),torpCap(nx),'t');case'ltcn':return ar(nTorp(),nTorp()+1,t_('vogner'));case'indmw':return ar(Math.round(E_().type==='ind'?MW():ERA[10].P*(1+.15*l)),Math.round(ERA[10].P*(1+.15*nx)),'MW');
@@ -5035,8 +5035,8 @@ const IX={
   ktrans:['Kveiletransport fra valstrådlinja til nettverket, så kveilene går dit av seg selv.','A coil conveyor from the wire-rod line to mesh welding, so the coils go there by themselves.'],
   nettup:['Raskere sveisemaskin: mer valstråd blir til armeringsnett.','A faster welding machine: more wire rod becomes rebar mesh.'],
   kobup:['Raskere bøyemaskiner i klipp og bøy.','Faster bending machines at cut & bend.'],
-  togp:['Bedre togavtale: toget betaler mer per tonn.','A better rail contract: the train pays more per tonne.'],
-  kaip:['Bedre kaiavtale: skipet betaler mer per tonn.','A better shipping contract: the ship pays more per tonne.']},
+  togp:['Bedre togavtale: toget betaler mer per tonn – og skipet like mye mer, når kaia er bygd.','A better rail contract: the train pays more per tonne – and so does the ship, once the quay is built.'],
+  kaip:['Bedre kaiavtale: skipet betaler mer per tonn. Skipsprisen bygger på togavtalen, så skipet betaler alltid mest.','A better shipping contract: the ship pays more per tonne. The ship price builds on the train contract, so the ship always pays the most.']},
  /* operators (arc-furnace eras): helpers who run the plant from desks and crane cabs */
  op:{
   skrap:['Kranførere kjører skrapkranen fra kranpulten og førerhuset. Hver kranfører gir kranen større løft og litt mer fart.','Crane operators run the scrap crane from the pulpit and the cab. Each operator gives the crane a bigger lift and a little more speed.'],
