@@ -1014,7 +1014,7 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
- 'Bærer {0}/{1}: {2}':'Carrying {0}/{1}: {2}','Fiks flaskehalsen: {0} – {1}':'Fix the bottleneck: {0} – {1}','Spar til {0}: {1} igjen':'Save up for {0}: {1} to go','Velkommen tilbake':'Welcome back','Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?':'While you were away the mill earned <b>{0}</b>.<br>Watch a short video to double it?','▶ Doble':'▶ Double it','+{0} · doblet!':'+{0} · doubled!',
+ 'Bærer {0}/{1}: {2}':'Carrying {0}/{1}: {2}','Fiks flaskehalsen: {0} – {1}':'Fix the bottleneck: {0} – {1}','Spar til {0}: {1} igjen':'Save up for {0}: {1} to go','Takk for at du så videoen!':'Thanks for watching!','<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.':'<b>2× income for 10 minutes</b> is on.<br>The time left is shown in the menu.','Doblet!':'Doubled!','Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.':'You got <b>+{0}</b> extra.<br>{1} in total while you were away.','Velkommen tilbake':'Welcome back','Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?':'While you were away the mill earned <b>{0}</b>.<br>Watch a short video to double it?','▶ Doble':'▶ Double it','+{0} · doblet!':'+{0} · doubled!',
  /* --- the ending --- */
  'Verket er komplett':'The mill is complete','170 år med stål – fra Bessemer til kald elektrolyse':'170 years of steel – from Bessemer to electrowinning','Hopp over':'Skip',
  'Charger':'Heats','Stål støpt':'Steel cast','Varer solgt':'Products sold','CO₂ per tonn stål':'CO₂ per tonne of steel',
@@ -5570,13 +5570,17 @@ function monMenu(){
  $('mOwnRow').hidden=!own2x();
  $('mRestRow').hidden=!iap;
  $('mPrivRow').hidden=!(ad||adChoices());}
+/* (9.12) a video ad takes over the screen: the page is hidden while it plays. That must not count as "away" (no offline pay, no new
+   offer when it closes), and after the video the player sees clearly what it gave. */
+async function adRun(s){G.adBusy=(G.adBusy||0)+1;try{return await s.ads.rewarded()}finally{G.hidAt=0;setTimeout(()=>{G.adBusy=Math.max(0,(G.adBusy||1)-1);G.hidAt=0},1500)}}
+function rewardCard(title,html){showModal(title,html,'OK',()=>{},true);$('modal').classList.remove('start')}
 async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
- if(await s.ads.rewarded()){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;toast('2× income for 10 minutes!',true);sfx('coin');kitEv('ad',{what:'boost'})}
+ if(await adRun(s)){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});rewardCard(t_('Takk for at du så videoen!'),t_('<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.'))}
  monMenu()}
 function offerOffline(){if(MON.offerDone||!(G.offline>0))return;const s=kitAds();if(!s||G.modal||G.mode!=='play')return;MON.offerDone=true;
  const add=G.offline;
  showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
-   if(await s.ads.rewarded()){S.money+=add;earnAway(add);toast(t_('+{0} · doblet!',kr(add)),true);sfx('coin');save();kitEv('ad',{what:'offline'})}});}
+   if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}
 {const sk=KIT();if(sk){
  try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('own2x','bx')}catch(e){}/* purchases come back from the store, not from a restore code */
  sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
@@ -5596,7 +5600,7 @@ setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
 
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
- sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');
+ sk.hooks.isPlaying=()=>G.mode==='play'&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy;/* never swap the game while a video ad is up */
  sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
  sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:'Time played',value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:'Era reached',value:era(),text:String(era()+1)},{key:'heats',label:'Heats cast',value:S.heats||0,text:String(S.heats||0)},{key:'life',label:'Money earned in total',value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------
@@ -5668,10 +5672,10 @@ function save(){S.t=Date.now();
  try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
-setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=Date.now()}else backPay()},true);
+setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
 /* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
    what an offline start would have paid (same formula as the offline earnings at start-up) */
-function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play')return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
+function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
  const add=floor(S.rate*min(s,offCap())*offShare());if(add<=0)return;S.money+=add;earnAway(add);toast(t_('Mens du var borte: +{0}',kr(add)));save();/* coming back from the background also offers the video to double it (not only a cold start) */try{G.offline=add;MON.offerDone=false;offerOffline()}catch(e){}}addEventListener('pagehide',save);
 /* resize only when the size really changed (the address bar on phones fires many events; setting cv.width clears the canvas) */
 function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
