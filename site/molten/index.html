@@ -913,10 +913,12 @@ const crop=h=>h?.04:.12;                    /* pipe crop on ingots; hot-top powd
 /* in the automated eras the mould handling is automated: faster, and the block operators speed it up a little more */
 const kcraneIv=()=>4.5/(1+.28*lv('kran2'))/(AUTO()?2.75+.2*opN('blokk'):1+.5*opN('blokk'));
 const coolT=()=>6;
+/* before the ladle furnace stands there is no crane upgrade (its pad is in that row): the old ladle crane is sized with the converter,
+   so a fully upgraded first furnace is not held back by it (only the last furnace levels speed it up, to about a fully upgraded crane) */
 /* (from the automated melt shop on the ladle furnace is a newer, stronger one) */
 const lfTime=()=>5/(1+(AUTO()?.25:.2)*lv('lft'));
 const qLF=()=>B_('lf')?1.08+.03*lv('lfq'):1;
-const oseSpd=()=>230*(1+.25*lv('osekran')),oseHt=()=>AUTO()?.35/(1+.1*lv('osekran')):.35;/* the automated shop's ladle crane also hoists faster per upgrade */
+const oseSpd=()=>230*(1+.25*lv('osekran'))*(B_('lf')?1:1+.2*max(0,lv('furnace')-8)),oseHt=()=>AUTO()?.35/(1+.1*lv('osekran')):.35;/* the automated shop's ladle crane also hoists faster per upgrade */
 const nStr=()=>1+lv('strands');
 /* the player at the caster desk pushes the casting speed: +15 % */
 const strandRate=()=>.6*Math.pow(1.11,lv('caster'))*(G.ctl==='caster'?1.15:1)*hssK();
@@ -991,6 +993,12 @@ const finesCap=()=>500+40*lv('fines');
 const waterK=l=>.7+.03*(l==null?lv('cond'):l);
 const nTankE=()=>8+lv('tanks');
 const ewRate=()=>nTankE()*1.625*(1+.05*lv('ewcur'))*opK5('ew')*(G.ctl==='ew'?1.1:1);
+/* era 11+: the strip line's plate robot takes plates off the cathodes before the harvest robots. The strip casting build adds its own
+   tank bay for that, built out with the tank house (tanks and current density, 1/3 → 1): fully upgraded, the tank house makes what
+   the strip line can cast on top of the induction furnace's full share, so the furnace is not starved by the strip line */
+const ewK=()=>nTankE()*(1+.05*lv('ewcur'))/((8+UPm.tanks.max)*(1+.05*UPm.ewcur.max));
+const ewStrip=()=>NE_ON&&B_('strip')?neRates.strip()*ewK():0;
+const ewTot=()=>ewRate()+ewStrip();
 const harvR=l=>8*(1+.4*(l==null?lv('harv'):l));
 const cathCap=()=>nTankE()*40;
 const plateFeed=()=>90;
@@ -1294,7 +1302,7 @@ const EN={
  'Pelletverk':'Pellet plant','Sinterverk':'Sinter plant','Bedre metallurgi':'Better metallurgy','Raskere behandling':'Faster treatment','Ny øsekran':'New ladle crane',
  'Flere kokiller':'More moulds','Større kokiller':'Bigger moulds','Raskere størkning':'Faster solidi­fication','Raskere kokillekran':'Faster mould crane',
  'Kanalsteinlager':'Runner-brick store','Varmholdsmasse':'Hot-top compound','Flere strenger':'More strands','Støpefart':'Casting speed','Skjærebrenner':'Cutting torch',
- 'Øsetårn (sekvens)':'Ladle turret (sequence)','Salgsavtale':'Sales contract','Nattskift':'Night shift','Skiftleder':'Shift supervisor','Zoom inn for å se og kjøpe oppgraderinger':'Zoom in to see and buy upgrades','Renholdsavtale':'Cleaning contract','VASK':'CLEAN','Vaskelaget rydder: {0}':'The cleaning crew is on its way: {0}','Ryddig verk: +3 % inntekt i 10 min':'Tidy works: +3% income for 10 min','Verket er rent':'The works is clean','For lite penger ({0})':'Not enough money ({0})','Vask hvert {0}. min':'Cleans every {0} min','Det nye anlegget starter på nivå {0}':'The new plant starts at level {0}','Hjelperfart':'Helper speed','Hjelperkapasitet':'Helper capacity','Ovnskapasitet':'Furnace capacity',
+ 'Øsetårn (sekvens)':'Ladle turret (sequence)','Salgsavtale':'Sales contract','Nattskift':'Night shift','Skiftleder':'Shift supervisor','Full kapasitet – alt her er maks oppgradert':'Full capacity – everything here is maxed','maglev':'maglev','Zoom inn for å se og kjøpe oppgraderinger':'Zoom in to see and buy upgrades','Renholdsavtale':'Cleaning contract','VASK':'CLEAN','Vaskelaget rydder: {0}':'The cleaning crew is on its way: {0}','Ryddig verk: +3 % inntekt i 10 min':'Tidy works: +3% income for 10 min','Verket er rent':'The works is clean','For lite penger ({0})':'Not enough money ({0})','Vask hvert {0}. min':'Cleans every {0} min','Det nye anlegget starter på nivå {0}':'The new plant starts at level {0}','Hjelperfart':'Helper speed','Hjelperkapasitet':'Helper capacity','Ovnskapasitet':'Furnace capacity',
  'Bjelkeovn':'Walking-beam furnace','Magnetkran':'Magnet crane','Varminnsetting':'Hot charging','Valsefart':'Rolling speed','Splittvalsing':'Slit rolling',
  'Rullebane til klipp og bøy':'Roller table to cut & bend','Bråkjølingskapasitet':'Quench capacity','Finverksfart':'Finishing-block speed','Kjølevifter':'Cooling fans',
  'Kveiletransport':'Coil conveyor','Sveisefart':'Welding speed','Bøyefart':'Bending speed','Togavtale':'Rail contract','Kaiavtale':'Shipping contract',
@@ -2694,7 +2702,8 @@ function updCar(dt){if(!carOn())return;const C=CAR;if(!C.init)carInit();
  case'toTap':if(go(POS.tap.x)){const l=C.L;if(l){l.state='park';l.atTap=1}C.st='tap'}break}
  if(C.L){C.L.x=C.x;C.L.y=POS.tap.y;if(C.st!=='stand')C.lift=1}}
 /* the parked ladle nearest the tap moves under it when the tap position is free (before the ladle car) */
-function updParked(dt){if(carOn())return;const ps=PARKS(),parked=LADLES.filter(l=>l.state==='park');const blocked=LADLES.some(l=>l.state!=='park'&&l.state!=='filling'&&l.state!=='carried'&&hyp(l.x-POS.tap.x,l.y-POS.tap.y)<20);
+/* the ladle already standing under the tap keeps its place: a newly parked one takes the next spot instead of pushing it away */
+function updParked(dt){if(carOn())return;const ps=PARKS(),parked=LADLES.filter(l=>l.state==='park').sort((a,b)=>(b.atTap?1:0)-(a.atTap?1:0));const blocked=LADLES.some(l=>l.state!=='park'&&l.state!=='filling'&&l.state!=='carried'&&hyp(l.x-POS.tap.x,l.y-POS.tap.y)<20);
  const fill=LADLES.some(l=>l.state==='filling');let k=blocked||fill?1:0;
  for(const L of parked){let p=ps[min(k,ps.length-1)];L.atTap=k===0?1:null;L.x=lerp(L.x,p.x,min(1,dt*4));L.y=lerp(L.y,p.y,min(1,dt*4));k++}}
 const tapLadle=()=>carOn()?(CAR.st==='tap'&&CAR.L&&CAR.L.state==='park'&&CAR.L.steel<=.01&&Math.abs(CAR.x-POS.tap.x)<2?CAR.L:undefined):LADLES.find(l=>l.state==='park'&&l.atTap&&hyp(l.x-POS.tap.x,l.y-POS.tap.y)<6);
@@ -2740,6 +2749,10 @@ const PIT={state:'idle',t:0,n:0,fill:0,hette:false,wait:0,L:null,pourTot:0,s0:0,
 let kcT=0;
 /* in the automated eras the mould store keeps a set of spare moulds, so the next pour need not wait for the last ones to cool */
 const kokSpare=()=>AUTO()?slotsMax():0;
+/* a ladle stands at the pit and no mould is on the plate or ready in the store (the mould crane just setting ready moulds out is
+   not a shortage) */
+const noMoulds=()=>PIT.state==='idle'&&LADLES.some(l=>l.state==='pit')&&S.kok.slots<1&&S.kok.ready<1;
+const pitBusy=()=>PIT.state!=='idle'||LADLES.some(l=>l.state==='pit'&&steelIn(l));
 function updPit(dt){const K=S.kok;if(kokSpare()&&K.slots+K.hot+K.ready+K.cool.length+PIT.n<slotsMax()+kokSpare())K.ready++;
  for(let i=K.cool.length-1;i>=0;i--){K.cool[i]-=dt;if(K.cool[i]<=0){K.cool.splice(i,1);K.ready++}}
  const Lw=LADLES.find(l=>l.state==='pit'&&l.steel>.01);
@@ -2847,7 +2860,9 @@ function updCaster(dt){updTurret(dt);CAST.rot=max(0,CAST.rot-dt);CAST.gap=max(0,
  /* the caster is the limit when a full ladle keeps waiting for it while every strand runs at full speed (a moment's queue at a
     ladle change is just the rhythm of the shop) */
  {const q=LADLES.some(l=>l.state==='await'&&l.next==='tur'&&steelIn(l))&&LADLES.some(l=>l.state==='cast')&&CAST.on&&CAST.spd>.95&&CAST.nOn>=n;G.strQ=q?min(6,(G.strQ||0)+dt):max(0,(G.strQ||0)-dt*.3);
-  const qp=LADLES.some(l=>l.state==='await'&&l.next==='pit'&&steelIn(l));G.pitQ=qp?min(6,(G.pitQ||0)+dt):max(0,(G.pitQ||0)-dt*.3)}
+  /* the ingot pit limits only while a full ladle waits for it and it is still busy with another one (not while the crane is just on
+     its way with it) */
+  const qp=pitBusy()&&LADLES.some(l=>l.state==='await'&&l.next==='pit'&&steelIn(l));G.pitQ=qp?min(6,(G.pitQ||0)+dt):max(0,(G.pitQ||0)-dt*.3)}
  CAST.flow=CAST.on;CAST.tlev=min(1,CAST.tm/tc);const vs=CAST.on?CAST.spd:0;CAST.v=vs;CAST.pos=(CAST.pos||0)+vs*dt;
  const v=110*(1+.1*lv('caster'));
  for(let i=CAST.run.length-1;i>=0;i--){const r=CAST.run[i];r.x+=(r.x<CUTX()?v*(CAST.on?max(.2,CAST.spd):1):v)*dt;if(r.x>=CUTX()&&!r.cut){r.cut=1;CAST.cut.push({lane:r.lane,t:0});if(near(P,1600,SY(r.lane),420)&&!lv('torch')&&Math.random()<.3)sfx('clank')}
@@ -3015,7 +3030,7 @@ function urgentIds(st){if(ZN[st]&&ZN[st].ne)return neUrgent(st);/* Phase 6: 5g_n
  case'skrap':{const l=csLim();if(l==='band')return['charge'];if(l==='kran')return['kran','magnet'];if(l==='yard')return['yard','yard2'];return F.starve>1.5?['kran','charge','yard','yard2']:[]}
  case'ovn':return era()>=8&&P5.carLim>.3?['ltcn','ltc']:era()>=10&&(G.chgFull||0)>.6?['indmw','tapauto']:F.waitLadle>2?['ladle']:F.stop?['slaggbil','slagcap']:(G.chgFull||0)>.6&&!F.lim?['furnace','power','refine']:[];
  case'lf':return oseLim()?['osekran']:carOn()?(F.state==='ready'&&!tapLadle()&&CAR.L&&CAR.L.state==='lf'?['lft']:[]):LADLES.some(l=>l.state==='await'&&l.next==='lf')?['lft']:[];
- case'blokk':return LADLES.some(l=>l.state==='await'&&l.next==='pit'&&l.steel>.01)?['kokup','solid','kokbig']:[];
+ case'blokk':return(G.pitQ||0)>2||noMoulds()?['kokup','solid','kokbig']:[];
  case'strang':return LADLES.some(l=>l.state==='await'&&l.next==='tur'&&l.steel>.01)&&LADLES.some(l=>l.state==='cast')?['caster','strands','turret']:[];
  case'endl':return elOn()&&elDiv()>.08?(EL.rc>0||EL.feedE<=elRate()*1.02?['loop']:['elspd','loop']):[];
  case'qa':return shOn()&&shState()!=='ok'?['tdheat']:[];
@@ -3140,14 +3155,24 @@ const swTxt=id=>id==='drimix'?t_('DRI-andel')+': '+Math.round(S.drimix*100)+' %'
 
 /* ---------- station status: every built station says what it is doing or waiting for ---------- */
 const NODEZ={gjv:'gjv',vv:'vv',tc:'tc',stel:'stel',nett:'nett',kob:'kob',rob:'rob'};
-function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
+/* a bottleneck in a station where every open upgrade and hire is already maxed is how the works is meant to run (the furnace
+   sets the pace) – show it as running at full capacity instead of a red warning, so a fully upgraded works reads as a calm flow */
+function zoneMaxed(id){for(const u of UP){if(u.st!==id||!upOpen(u))continue;const m=u.max||(u.costs?u.costs.length:0);if(lv(u.id)<m)return false}
+ const h=HIRE[id];if(h&&(!h.req||h.req())&&lv(h.id)<h.costs.length)return false;return true}
+/* …but only when nothing else that can still be upgraded is red too (then the cause is there, e.g. too few transfer cars, no
+   condenser), and not while the casting switch holds the furnace to one line */
+let redT=-1,redO=[];
+function redOpen(){if(redT===T)return redO;redT=T;redO=[];for(const z of ZONES){const s=status0(z.id);if(s&&s.lv===2&&!zoneMaxed(z.id))redO.push(z.id)}return redO}
+const castSwitched=id=>(id==='ovn'||id==='strang'||id==='blokk')&&B_('strang')&&S.cast!=='auto';
+function status(id){const s=status0(id);if(s&&s.lv===2&&zoneMaxed(id)&&!castSwitched(id)&&!redOpen().some(z=>z!==id))return{lv:0,t:t_('Full kapasitet – alt her er maks oppgradert')};return s}
+function status0(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>t_(SUPN[x]);if(z.ne)return neStatus(id);/* Phase 6: 5g_new_eras.js */
  switch(id){
  case'skrap':{if(era()>=8)return{lv:0,t:t_('Hviler – stålet lages av malm')};const l=csLim();if(l==='band')return{lv:2,t:t_('Flaskehals: chargeringsbåndet')};if(l==='kran')return{lv:2,t:t_('Flaskehals: chargeringskranen')};if(l==='yard')return{lv:2,t:t_('Flaskehals: skraptilførsel')};
   if(F.starve>1.5)return{lv:2,t:t_('Flaskehals: skrap til ovnen')};if(S.chg>=chgCap()-1)return{lv:1,t:era()===0?t_('Skrapkassa er full (litt kjøleskrap)'):t_('Chargering full')};return{lv:0,t:tf(flow('skrap','ovn'))+' t/min'}}
  case'ovn':{if(F.stop)return{lv:2,t:t_('Slaggpotta er full – ovnen står!')};
   /* Phase 5: the holding furnace waits for steel by design (the plant is the limit); the transfer cars may hold the plant back */
   if(era()>=8){const p5=p5OvnStatus();if(p5)return p5}
-  if(F.state==='ready'){if(!tapLadle()){const w=carOn()?carWhy():(L=>L?{pit:'blokkstøping',cast:'streng',lf:'øseovn',await:'kø',carried:'kran'}[L.state]:'')(LADLES.find(l=>l.atTap)||LADLES[0]);return{lv:2,t:w==='streng'||strWait()?t_('Flaskehals: strenger'):w?t_('Flaskehals: øse ({0})',t_(w)):t_('Flaskehals: øse')}}if(!lv('operator'))return{lv:1,t:t_('Klar – gå på TAPP')}}if(F.lim&&F.solid>0)return{lv:2,t:lv(F.lim)?t_('Flaskehals: {0}',sn(F.lim)):t_('Flaskehals: {0} mangler',sn(F.lim))};
+  if(F.state==='ready'){if(!tapLadle()){/* the empty ladle (or the ladle car) arriving a moment after the heat is ready is the rhythm of the shop */if(F.waitLadle<=.6&&lv('operator'))return{lv:0,t:t_('Tapper snart')};const w=carOn()?carWhy():(L=>L?{pit:'blokkstøping',cast:'streng',lf:'øseovn',await:'kø',carried:'kran'}[L.state]:'')(LADLES.find(l=>l.atTap)||LADLES[0]);return{lv:2,t:w==='streng'||strWait()?t_('Flaskehals: strenger'):w?t_('Flaskehals: øse ({0})',t_(w)):t_('Flaskehals: øse')}}if(!lv('operator'))return{lv:1,t:t_('Klar – gå på TAPP')}}if(F.lim&&F.solid>0)return{lv:2,t:lv(F.lim)?t_('Flaskehals: {0}',sn(F.lim)):t_('Flaskehals: {0} mangler',sn(F.lim))};
   if(F.elekOut)return{lv:1,t:t_('Venter på elektroder')};if(F.waitHM>1.5)return{lv:1,t:!S.tg.rj?t_('Råjernet går til salg (bryter)'):t_('Venter på råjern')};if((G.chgFull||0)>.6&&!F.lim)return{lv:2,t:t_('Flaskehals: ovnen')};if(F.starve>1.5)return{lv:1,t:t_('Venter på skrap')};if(F.state==='ready'&&!tapLadle())return{lv:1,t:t_('Venter på tom øse')};
   if(F.state==='ready'&&!lv('operator'))return{lv:1,t:t_('Klar – gå på TAPP')};if(F.waitLadle>2||G.ladleWait>.3)return{lv:2,t:carOn()&&G.lwWhy?t_('Flaskehals: øse ({0})',t_(G.lwWhy)):t_('Flaskehals: venter på øse')};if(F.ch&&ET()==='conv')return{lv:0,t:t_('Chargerer')};return{lv:0,t:F.state==='refine'?(ET()==='sm'?t_('Raffinerer'):t_('Tapper snart')):F.state==='tapping'?t_('v§Tapper'):ET()==='conv'&&F.solid>0?t_('Blåser'):tf(F.rate*60)+' t/min'}}
  case'rj':{const tc=castTorp(),torpShort=(!tc&&S.rj.hearth>=hearthCap()*.6)||RJ.stopT>1.5;
@@ -3162,8 +3187,8 @@ function status(id){const z=ZN[id];if(!z||!zoneBuilt(z))return null;const sn=x=>
   /* the ladle furnace limits only when a full ladle has to wait for it while it is busy */
   if(L&&q)return{lv:2,t:t_('Flaskehals: øseovn')};if(L)return{lv:0,t:t_('Behandler')};if(q||carOn()&&CAR.L&&CAR.L.state==='await'&&steelIn(CAR.L))return{lv:1,t:t_('Venter på øsekranen')};
   if(carOn()&&CAR.L&&steelIn(CAR.L))return{lv:0,t:t_('Øsevogna kommer')};return{lv:1,t:t_('Venter på stål')}}
- case'blokk':{const Lw=LADLES.find(l=>l.state==='pit');if(Lw&&PIT.state==='idle'&&S.kok.slots<1)return{lv:2,t:t_('Mangler kokiller!')};
-  if((G.pitQ||0)>2||!carOn()&&LADLES.some(l=>l.state==='await'&&l.next==='pit'&&steelIn(l)))return{lv:2,t:t_('Flaskehals: blokkstøping')};if(Lw||PIT.state!=='idle')return{lv:0,t:PIT.state==='pour'?t_('Stigstøper'):t_('Støper')};
+ case'blokk':{const Lw=LADLES.find(l=>l.state==='pit');if(noMoulds())return{lv:2,t:t_('Mangler kokiller!')};
+  if((G.pitQ||0)>2)return{lv:2,t:t_('Flaskehals: blokkstøping')};if(Lw||PIT.state!=='idle')return{lv:0,t:PIT.state==='pour'?t_('Stigstøper'):t_('Støper')};
   if(B_('strang')&&S.cast==='strang')return{lv:1,t:t_('Bryteren står på Streng')};if(B_('strang')&&S.cast==='auto')return{lv:1,t:t_('Auto: tar overskuddet')};return{lv:1,t:t_('Venter på stål')}}
  case'strang':{const c=LADLES.find(l=>l.state==='cast'),n=nStr(),mpm=L1(castMpm()*CAST.spd);
   /* a bottleneck only when full ladles queue while every strand already runs at full speed */
@@ -3252,7 +3277,7 @@ function updDRI(dt){if(!B_('h2')){DRI.rate=0;DRI.sh=0;DRI.short=0;return}const D
  /* bottleneck flags with hysteresis, so the chip (and the suggested pad) does not flicker */
  if(era()===6){/* era 6: the share stays under its set-point – the chain is short (bin nearly empty) or the DRI conveyor holds it back (DRI waits in the bin) */
   const k=min(1,dt*.2);DRI.lowK=lerp(DRI.lowK||0,rate('csfeed')>1&&DRI.sh<S.drimix*.85?1:0,k);DRI.binK=lerp(DRI.binK||0,D.bin>binCap()*.5?1:0,k);
-  DRI.shortB=DRI.lowK>.6&&DRI.binK<.5?1:DRI.lowK<.3?0:DRI.shortB||0;DRI.beltB=DRI.lowK>.6&&DRI.binK>=.5?1:DRI.lowK<.3?0:DRI.beltB||0;if(DRI.shortB&&DRI.beltB){if(DRI.binK>=.5)DRI.shortB=0;else DRI.beltB=0}}
+  DRI.shortB=DRI.lowK>.6&&DRI.binK<.5?1:DRI.lowK<.3||DRI.binK>.7?0:DRI.shortB||0;DRI.beltB=DRI.lowK>.6&&DRI.binK>=.5&&DRI.beltLim>.5?1:DRI.lowK<.3||DRI.beltLim<.2?0:DRI.beltB||0;/* the conveyor holds it back only while it runs at its full rate (not while the measured share is still catching up after a start) */if(DRI.shortB&&DRI.beltB){if(DRI.binK>=.5)DRI.shortB=0;else DRI.beltB=0}}
  else{DRI.shortB=DRI.short>.55?1:DRI.short<.3?0:DRI.shortB||0;DRI.beltB=0}
  DRI.sh=era()===6?clamp(rate('drifeed')/max(1e-6,rate('csfeed')),0,.9):0;DRI.heat=lerp(DRI.heat,r>0?1:.15,min(1,dt*.5))}
 /* era 6: hot DRI onto the first cell of the charging section, up to the share set on the switch */
@@ -3337,7 +3362,7 @@ function updPLS(dt){const P=S.p5,fr=min(finesRate()*dt,max(0,finesCap()-P.fines)
  RJ.stopT=room<=.01?RJ.stopT+dt:0;PLS.heat=lerp(PLS.heat,m>0?1:.25,min(1,dt*.6));PLS.steam=m*.5}
 /* electrowinning: plates grow on the cathodes; the harvest robots lift them to the stacker (the outlet) */
 const ewLim=()=>EW.L.harv>EW.L.tanks?'harv':'tanks';
-function updEW(dt){const P=S.p5,g=min(ewRate()*dt,max(0,cathCap()-P.cath));P.cath+=g;EW.rate=g/max(dt,1e-6);if(g>0)rec('ew',g);
+function updEW(dt){const P=S.p5,g=min(ewTot()*dt,max(0,cathCap()-P.cath));P.cath+=g;EW.rate=g/max(dt,1e-6);if(g>0)rec('ew',g);
  neFeed(dt);/* Phase 6 (5g): the strip line's plate robot takes plates off the cathodes before the harvest robots */
  const room=max(0,hearthCap()-S.rj.hearth),h=min(harvR()*dt,P.cath,room);P.cath-=h;S.rj.hearth+=h;EW.harv=h/max(dt,1e-6);if(h>0){rec('o:ew',h);rec('harv',h)}S.st.p5=(S.st.p5||0)+h;
  /* which side limits the outlet when the furnace is short: the robots (plates pile up on the cathodes) or the tanks */
@@ -3714,7 +3739,7 @@ $('mTog').addEventListener('click',e=>{const b=e.target.closest&&e.target.closes
 const DESTS=['best','dock','tog','kai'];
 function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog',kai:'Kai'},op={best:1,dock:1,tog:B_('tog'),kai:B_('kai')};
  for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?k==='dock'?'':' '+xRel(k):' ('+t_('låst')+')')}
- const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} lastebilprisen',t_(({dock:'lastebil',tog:'tog',kai:'kai'})[t.sell]),dsep(RELP(t.sell).toFixed(2)))}
+ const t=bestSell(null);$('destInfo').textContent=t_('Leveres nå til {0} · ×{1} lastebilprisen',t_(({dock:'lastebil',tog:'tog',kai:'kai',mag:'maglev'})[t.sell]||'lastebil'),dsep(RELP(t.sell).toFixed(2)))}
 for(const k of DESTS){const b=$('d_'+k);b.addEventListener('click',()=>{if(b.disabled)return;S.dest=k;syncDest();save()})}
 $('mVib').addEventListener('click',()=>{S.vib=!S.vib;syncMenu();save();buzz(20)});
 $('mStats').addEventListener('click',()=>{const sk=KIT();if(!sk)return;sk.stats.setEnabled(!sk.stats.enabled());syncMenu()});
@@ -3766,7 +3791,7 @@ function p5MapPos(){for(const id of['moe','pls','ew']){const o=MN[id];if(p5Run(i
 const mBuilt=id=>MN[id].p5?B_(MN[id].p5)&&!mbOn(MN[id].p5)&&mbSt(MN[id].p5)!=='gone':MN[id].p4?(id==='esf'?B_('esf'):B_('h2')):id==='endl'?lv('endless')>0&&stOn('endl'):id==='rob'?lv('robot')>0:id==='salg'||(mClosed(id)||MN[id].rj&&rjGone()?false:id==='malm'?true:MN[id].rj&&MN[id].sup?rjReq().indexOf(id)>=0||lv(id)>0:MN[id].sup?E_().req.indexOf(id)>=0||lv(id)>0:stOn(id==='blokk'?'blokk':id));
 let MMODE='prod',MSEL='ovn';
 function edgeV(e){return flow(e[0],e[1])}
-function mUtil(id){if(id==='moe')return clamp(MOE.rate/max(1e-6,moeRate()),0,1);if(id==='pls')return clamp(PLS.rate/max(1e-6,plsCap()),0,1);if(id==='ew')return clamp(EW.rate/max(1e-6,ewRate()),0,1);if(id==='dri')return clamp(rate('dri')/60/max(1e-6,shaftCap()),0,1);if(id==='h2')return clamp(h2Rate()*DRI.h2run/max(1e-6,h2Rate()),0,1);if(id==='pel')return clamp(DRI.pelIn/max(1e-6,pelRate()),0,1);if(id==='esf')return clamp(rate('esfmelt')/60/max(1e-6,esfRate()),0,1);
+function mUtil(id){if(id==='moe')return clamp(MOE.rate/max(1e-6,moeRate()),0,1);if(id==='pls')return clamp(PLS.rate/max(1e-6,plsCap()),0,1);if(id==='ew')return clamp(EW.rate/max(1e-6,ewTot()),0,1);if(id==='dri')return clamp(rate('dri')/60/max(1e-6,shaftCap()),0,1);if(id==='h2')return clamp(h2Rate()*DRI.h2run/max(1e-6,h2Rate()),0,1);if(id==='pel')return clamp(DRI.pelIn/max(1e-6,pelRate()),0,1);if(id==='esf')return clamp(rate('esfmelt')/60/max(1e-6,esfRate()),0,1);
  if(id==='rj')return clamp(rate('rjmelt')/max(1e-6,RJ.rp*60),0,1);if(MN[id].sup&&!MN[id].rj){if(F.lim===id)return{lv:2,t:lv(id)?t_('Flaskehals: {0} – for liten kapasitet',t_(SUPN[id])):t_('Flaskehals: {0} mangler',t_(SUPN[id]))};return{lv:0,t:''}}if(MN[id].rj&&MN[id].sup){const c=rjSupCap(id);return c>0?clamp(rate('s:'+id)/(c*60),0,1):0}if(MN[id].sup){const c=supCap(id);return c>0?clamp(rate('s:'+id)/(c*60),0,1):0}
  if(id==='ovn')return clamp(rate('melt')/max(1e-6,F.rp*60),0,1);if(NODE[id])return clamp(NODE[id].util,0,1);
  if(id==='endl')return clamp(EL.outE/max(.01,elRate()),0,1);if(id==='strang')return clamp(rate('o:strang')/(nStr()*strandRate()*60),0,1);if(id==='skrap')return clamp(flow('skrap','ovn')/max(1e-6,F.rp*60),0,1);return null}
@@ -4275,7 +4300,7 @@ function drawPit(){if(FUT()&&futPit())return;const p=POS.pit;if(!inView(p.x,p.y,
   else{g.strokeStyle='rgba(244,241,234,.2)';g.setLineDash([3,3]);g.lineWidth=1.5;g.strokeRect(mx-15,my-15,30,30);g.setLineDash([])}}
  if(st==='prep'){const k=PIT.t/PIT.dur;txt(t_(PIT.kanal?'Kanalstein klar':'Murer kanaler …'),p.x,y0+PH+12,10,C.ui,700,'center',3);g.fillStyle='#262a32';g.fillRect(p.x-30,y0+PH+20,60,4);g.fillStyle=C.hazard;g.fillRect(p.x-30,y0+PH+20,60*k,4)}
  if(st==='strip'){const k=lift;g.fillStyle='#3a3f47';g.fillRect(x0-10,y0-20-k*30,PW_+20,10);g.fillStyle=C.hazard;g.fillRect(x0-10,y0-20-k*30,PW_+20,3)}
- if(PIT.state==='idle'&&LADLES.some(l=>l.state==='pit')&&S.kok.slots<1)txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3)}
+ if(noMoulds())txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3)}
 function drawKok(){if(FUT()&&futKok())return;const p=POS.koklag;if(inView(p.x,p.y,90)){SK.box(g,p.x-60,p.y-30,120,64,'#3a3e45','#16181c',5);const nr=min(S.kok.ready,12),cool=S.kok.cool,nc=min(cool.length,6);
   for(let i=0;i<nr;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y-16+floor(i/6)*18,7.5,0,0,{top:false});
   for(let i=0;i<nc;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y+20,7.5,.8,clamp(cool[i]/coolT(),0,1)*.7,{top:false});
@@ -6186,7 +6211,7 @@ function futPit(){const p=POS.pit;if(!inView(p.x,p.y,200))return true;const PW_=
   else{g.strokeStyle='rgba(110,125,140,.5)';g.setLineDash([3,3]);g.lineWidth=1.5;g.strokeRect(mx-15,my-15,30,30);g.setLineDash([])}}
  if(st==='prep'){const k=PIT.t/PIT.dur;txt(t_(PIT.kanal?'Kanalstein klar':'Murer kanaler …'),p.x,y0+PH+12,10,C.ui,700,'center',3);g.fillStyle='#262a32';g.fillRect(p.x-30,y0+PH+20,60,4);g.fillStyle=FPAL.c;g.fillRect(p.x-30,y0+PH+20,60*k,4)}
  if(st==='strip'){const k=lift;g.fillStyle='rgba(120,138,156,.7)';g.fillRect(x0-10,y0-21-k*30,PW_+20,12);g.fillStyle=FPAL.w;g.fillRect(x0-10,y0-20-k*30,PW_+20,10);FK.strip(g,x0-6,y0-15-k*30,x0+PW_+6,y0-15-k*30,FPAL.c,.9,1.4)}
- if(PIT.state==='idle'&&LADLES.some(l=>l.state==='pit')&&S.kok.slots<1)txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3);return true}
+ if(noMoulds())txt(t_('Mangler kokiller!'),p.x,y0+PH+12,11,C.danger,800,'center',3);return true}
 /* the mould store and the hot-mould rack: white racks with a glass top strip */
 function futKok(){const p=POS.koklag;if(inView(p.x,p.y,90)){FK.mod(g,p.x-60,p.y-30,120,64,9,{seam:0,sha:.16});FK.glass(g,p.x-54,p.y-27,108,4,2);const nr=min(S.kok.ready,12),cool=S.kok.cool,nc=min(cool.length,6);
   for(let i=0;i<nr;i++)SK.mould(g,p.x-46+(i%6)*18.4,p.y-16+floor(i/6)*18,7.5,0,0,{top:false});
@@ -7895,12 +7920,12 @@ function devMax(){let tot=0;for(let r=0;r<60;r++){layoutPads();let n=0;
    else if(d.kind==='hire'){const h=d.h,m=h.costs.length;if(stOn(d.st)&&(!h.req||h.req())&&lv(h.id)<m){buy(d);n++}}}
   tot+=n;if(!n)break}qT.length=0;toast('Maxed '+tot+' levels');save();return tot}
 function devBuild(){const b=nextBuild();if(!b)return false;const d=PAD.build;vis(d);/* (sets the pad's x, y: the build's confetti and text appear there, not at NaN) */buy(d);save();return b.id}
-window.__smelt={devMax,devBuild,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={devMax,devBuild,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};
  Object.defineProperties(window.__smelt,{P:{get:()=>P,configurable:true},G:{get:()=>G,configurable:true},WH:{get:()=>WH,configurable:true},WXL:{get:()=>WXL,configurable:true}});Object.assign(window.__smelt,{goTo,planPath,nStrands:nStr,strandRate,billetT,tdCap,castMpm,nextSteelETA,CASTVMIN,CAR,carOn,castDest,casterCap,tapK,tapReact,tapA,onCar,atStand,carWhy,lfTime,oseSpd,gjvRate,vvRate,tcRate,stelRate,nettRate,kobRate,stOn,refineT,tapDur,yardRate,yardCap,AUTO,MBU,MBK,mbOn,mbGeo,mbSolids,mbSync,demolish,restartUnit,restartOK,mbUpkeep,ctlDesks,deskTap,setCtl,CRDESK,CRB,AGVK,nAGV,postOf,payable,eraCard,hideEraCard,opN,kranLoad,closeRJ:closeRJ,MBPLOTS,WHMAX,WH0,mbPadPos,zoneBuilt,zoneShown,zoneClr,futClear,FLOW,flowPaths,flowKey,mbFuture,clrSync,MBPREF,
- /* Phase 5 */scrapUse,urgentIds,FE_ORE,PH2,P5,MOE,PLS,EW,TL,tlPt,tlSet,P5G,OUTX,WHM,P5_PH,OWNP,moeRate,nCell,cellK,anodeAv,o2Val,plsMW,plsCap,finesRate,finesCap,waterK,nTankE,ewRate,harvR,cathCap,p5Nom,p5Need,p5Status,p5OvnStatus,plsLim,ewLim,plsNeedH2,startPlasma,p5Flush,P5SOL,rebuildDRI,rebuildX,ownC,mbSt,
+ /* Phase 5 */scrapUse,urgentIds,FE_ORE,PH2,P5,MOE,PLS,EW,TL,tlPt,tlSet,P5G,OUTX,WHM,P5_PH,OWNP,moeRate,nCell,cellK,anodeAv,o2Val,plsMW,plsCap,finesRate,finesCap,waterK,nTankE,ewRate,ewTot,ewStrip,harvR,cathCap,p5Nom,p5Need,p5Status,p5OvnStatus,plsLim,ewLim,plsNeedH2,startPlasma,p5Flush,P5SOL,rebuildDRI,rebuildX,ownC,mbSt,
  /* Phase 4 */DRI,ESF,P4G,ESFG,CS,ldRun,eraOpen,startESF,rebuildLD,updDRI,updESF,driJoin,driLim,esfLim,elyMW,h2Rate,h2Cap,h2Draw,shaftCap,pelRate,pelCap,binCap,driBelt,driKwhK,esfMW,esfRate,esfKwh,esfDriPer,pelGrade,p4K,torpCap,nTorp,P4_PH,PRES_PH,WXL0,p4Hit,P4SOL,ESFSOL,rsGoal,phaseGoal,eraLayout,
  toEra:e=>{/* test helper: build up to an era (6 = hydrogen DRI, 7 = electric smelting with the LD restarted, 8 = MOE + holding furnace,
    9 = plasma with the H₂ plant restarted, 10 = electrowinning + induction furnace) */
