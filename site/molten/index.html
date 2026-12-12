@@ -7801,17 +7801,8 @@ function endIntro(){if(G.mode!=='intro')return;G.mode='play';stage.classList.rem
  if(G.offline>0)toast(t_('Mens du var borte: +{0}',kr(G.offline)));else if(S.bonusGiven&&!S.heats){toast(t_('Nytt verk! Nå starter du helt fra malmen: masovn, torpedovogner og Bessemer-konverter.'));toast(t_('Startbonus fra forrige verk: +{0}',kr(S.bonusGiven)),true);S.bonusGiven=false;save()}else if(!S.heats&&!S.ph)toast(ERA[0].yr+' · '+t_('Fase 1: Masovn og Bessemer-konverter'),true);
  /* every new game (first start, reset or a new mill) opens with the How to play card */
  if(!S.introSeen&&!S.heats)showStart();
- /* What's new: once per update, only for players who already had a works (new players just mark it as seen) */
- whatsNew();
  /* once per player: everything in the plant can be tapped for an explanation */
  if(!S.infoHint){S.infoHint=1;toast(t_('Hold fingeren på en ting for å få en forklaring'));save()}}
-
-/* ---------- What's new (v7.13.0, 12.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.13.0',WN_LINES=['Big update – the works has more to discover.','Contracts: play actively and earn extra.','A more realistic economy.'];
-function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
- let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
-  S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
- setTimeout(go,2500)}
 
 /* ---------- input ---------- */
 const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
