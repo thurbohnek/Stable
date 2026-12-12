@@ -1688,6 +1688,7 @@ function drawItem(it,x,y,sc){switch(it.k){
 
 
 /* ---------- drawing kit ported from the approved sketch (skisse_v5): every function takes the context first ---------- */
+let DIRT_ON=false;/* set by 5k once its dirt textures are ready */
 const SK=(()=>{const F=(w,s)=>`${w} ${s}px ${FONT}`;
 const HEAT=['#3f4248','#4a2e26','#7a2a12','#b8400e','#ff6a00','#ffb030','#ffe7a6'];
 /* heat colours from a 256-step table (built on first use) */
@@ -1698,7 +1699,7 @@ function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveT
 function circ(g,x,y,r){g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU)}
 function ell(g,x,y,rx,ry,a){g.beginPath();g.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),a||0,0,TAU)}
 function shadow(g,x,y,rx,ry,a){g.fillStyle=`rgba(0,0,0,${a==null?.3:a})`;ell(g,x,y,rx,ry);g.fill()}
-function box(g,x,y,w,h,fill,edge,r){g.fillStyle=fill;rr(g,x,y,w,h,r==null?2:r);g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1;rr(g,x+.5,y+.5,w-1,h-1,r==null?2:r);g.stroke()}}
+function box(g,x,y,w,h,fill,edge,r){g.fillStyle=fill;rr(g,x,y,w,h,r==null?2:r);g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1;rr(g,x+.5,y+.5,w-1,h-1,r==null?2:r);g.stroke()}if(DIRT_ON&&g===ctx)dirtBox(g,x,y,w,h,r==null?2:r,fill)/* 5k: dirt on machines */}
 function txt(g,s,x,y,size,col,w,al){g.font=F(w||700,size);g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=col;g.fillText(s,x,y)}
 function line(g,x1,y1,x2,y2,col,w){g.strokeStyle=col;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 function hazardBar(g,x,y,w,h){g.save();rr(g,x,y,w,h,2);g.clip();g.fillStyle='#15171c';g.fillRect(x,y,w,h);g.fillStyle='#f5c518';for(let s=-h;s<w+h;s+=10){g.beginPath();g.moveTo(x+s,y+h);g.lineTo(x+s+5,y+h);g.lineTo(x+s+5+h,y);g.lineTo(x+s+h,y);g.closePath();g.fill()}g.restore()}
@@ -4934,7 +4935,7 @@ function drawTwin(){if(!AUTO()||!lv('twin')||!inView(TWINP.x,TWINP.y,90))return;
 function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH);
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
- ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
  {const ya=min(sy1,WHM);if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
@@ -4977,7 +4978,7 @@ function draw(){
  ctx.restore();
  /* glow pass */
  PLB=null;try{const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null,c=cv.getBoundingClientRect();if(r&&r.height>0&&getComputedStyle(gb).visibility!=='hidden'&&+getComputedStyle(gb).opacity>.1)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+ DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  drawEmissions();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1;glowC(F.x,F.y,170*F.flick,C.molten,.22*heatK);
@@ -5528,8 +5529,17 @@ function ringSpots(){const o=[];for(const k of['tapPad','skip','rjsale','bil1','
  o.push([CLEANP.x,CLEANP.y]);try{for(const s of SRC)o.push([s.x,s.y])}catch(e){}return o}
 function grimeBlit(cv2,s,alpha){if(GR.off||(GR.offTop&&cv2===GR.tp))return;const sm=ctx.imageSmoothingEnabled;if(GR.nosm)ctx.imageSmoothingEnabled=false;const x0=max(VX0,WX0),x1=min(VX1,WW),y0=max(VY0,0),y1=min(VY1,WHMAX);if(x1<=x0||y1<=y0)return;
  const ga=ctx.globalAlpha;ctx.globalAlpha=alpha;try{ctx.drawImage(cv2,(x0-GX0)/s,y0/s,(x1-x0)/s,(y1-y0)/s,x0,y0,x1-x0,y1-y0)}catch(e){}ctx.globalAlpha=ga;ctx.imageSmoothingEnabled=sm}
-function drawGrimeFloor(){grimeInit();if(!GR.bg||GR.dirty&&T-GR.t>(SWEEP.on?1:2.5)){GR.t=T;grimePaint()}grimeBlit(GR.bg,GR.S,1);drawPuddles();drawWet()}
-function drawGrimeTop(){if(GR.tp)grimeBlit(GR.tp,GR.ST,1)}
+/* DIRT v2 (branch dirt): the blurred grain overlay is gone. The grid above stays as the invisible AMOUNT model (how much dust/wear
+   is where, by kind); the look is drawn by 5j (floor decals & tracks), 5k (dirt on machines via SK.box) and 5l (process debris).
+   Shared API for them: dirtAt(x,y), zoneDirtK(id), dirtSeed(), drand(key), CLEANCB. */
+function drawGrimeFloor(){grimeInit();dirtFloorDraw();debrisDraw();/* 5l */drawPuddles();drawWet()}
+function drawGrimeTop(){dirtTopDraw()}
+function dirtAt(x,y){const c=gcell(x,y);if(c<0)return null;const d0=DU[0][c],d1=DU[1][c],d2=DU[2][c],d3=DU[3][c];return{d:[d0,d1,d2,d3],dt:min(1,d0+d1+d2+d3),w:WEAR[c],p:POL[c]}}
+function zoneDirtK(id){grimeInit();const L=GZ.find(L=>L.z.id===id);return L?zoneGrime(L):0}
+function dirtSeed(){if(!S.dirtSeed)S.dirtSeed=1+floor(Math.random()*2147483646);return S.dirtSeed}
+/* deterministic per-save random in [0,1) for any key (string or number): stable across frames and reloads, different per save */
+function drand(k){let h=dirtSeed()^0x9e3779b9;const s=String(k);for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),0x01000193)}h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return (h>>>0)/4294967296}
+const CLEANCB=[];/* fn(x,y,R) called for every cleaned spot (sweeper) */
 /* ---------- puddles of cooling water: they spread while the water runs and dry up when the plant stops ---------- */
 const PUD=[[2990,700,70,()=>B_('tc')&&!!NODE.tc&&!!NODE.tc.cur],[3070,520,46,()=>B_('tc')],[1560,980,60,()=>B_('strang')&&CAST.flow>0],[1650,1040,40,()=>B_('strang')],
  [760,1060,54,()=>era()>=3&&era()<8],[2700,700,44,()=>B_('vv')&&!!NODE.vv.cur],[-1180,2300,60,()=>B_('ew')],[2560,1180,46,()=>AUTO()&&B_('vv')]].map(([x,y,r,on])=>({x,y,r,on,p:0}));
@@ -5551,7 +5561,7 @@ function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filte
  S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
 function nextSweep(){const z=SWEEP.q.shift();if(!z){SWEEP.on=false;SWEEP.z=null;return}const p=sweepPath(z);let len=0;for(let i=1;i<p.length;i++)len+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
  Object.assign(SWEEP,{on:true,z,path:p,i:1,x:p[0][0],y:p[0][1],a:0,fade:0,v:clamp(len/13,160,420)})}
-function cleanAt(x,y){const R=58;for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;
+function cleanAt(x,y){const R=58;for(const f of CLEANCB)f(x,y,R);for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;
  for(const D of DU)D[c]*=.04;WEAR[c]*=.45;POL[c]*=.7}GR.dirty=true}
 function sweepTick(dt){if(!SWEEP.on)return;const p=SWEEP.path;if(SWEEP.i>=p.length){SWEEP.fade-=dt*2;if(SWEEP.fade<=0)nextSweep();return}
  SWEEP.fade=min(1,SWEEP.fade+dt*2);const[tx,ty]=p[SWEEP.i],dx=tx-SWEEP.x,dy=ty-SWEEP.y,d=hyp(dx,dy),st=SWEEP.v*dt;
@@ -5611,6 +5621,861 @@ function grimeLoad(){try{const o=JSON.parse(localStorage.getItem(GKEY)||'null');
  for(let a=0;a<A.length;a++)for(let j=0;j<GNY;j++)for(let i=0;i<GNX;i++)A[a][j*GNX+i]=s.charCodeAt((a*hy+(j>>1))*hx+(i>>1))/255;
  /* dust kept settling while the player was away (up to eight hours) */const away=clamp((Date.now()-(o.t||Date.now()))/1000,0,8*3600);for(let t=away;t>60;t-=300)dustTick(min(300,t));GR.dirty=true}catch(e){}}
 function grimeReset(){for(const A of[WEAR,POL,...DU])A.fill(0);WALK.length=0;SWEEP.q.length=0;SWEEP.on=false;WET.length=0;GR.dirty=true;try{localStorage.removeItem(GKEY)}catch(e){}}
+/* ================= 5j – floor dirt v2 (agent A): the concrete floor gets used, worn and dirty =================
+   No overlay filter: discrete decals baked into 240 px world chunks, driven by the amount model in 5c (DU dust by kind, WEAR
+   traffic) and by the age of the works (era). Everything is seeded per save (dirtSeed), so every playthrough looks different.
+   Layers, bottom to top (the way a real melt shop / rolling mill floor looks):
+     1 the concrete itself – grime packed into the slab joints, hairline cracks running joint to joint, spalled slab corners,
+       saw-cut repair patches and steel plates laid over the worst spots (only where wear has been heavy; never over rails,
+       bays or markings: a mask read from the baked floor keeps them on plain concrete)
+     2 traffic – worn, darkened lanes along the routes people and vehicles really use (WEAR), rubber tyre streaks, skid and
+       heel scuffs; WMAX remembers the heaviest wear, so a lane the sweeper washed still shows faintly (permanent wear)
+     3 dust – clustered drifts by kind (ash grey, soot black, oxide red, rust brown), piled against the hall walls and into
+       the corners, merging into a cover where it is heavy, with loose grains; tyre treads cut clean lanes through it
+     4 stains – oil under parked vehicles and hydraulic machines, rust rings and bar marks where steel has lain
+     5 after the sweeper – a damp darker sheen for a few minutes, then faint swirl marks from the rotating brushes
+   Cost: chunks are baked once and drawn as images (device-pixel aligned, no seams); a chunk is re-baked only when the quantised
+   amounts under it change (signature), a few per frame at most. Level of detail by zoom, LRU cache under ~10.5 MB (+ ~1 MB atlases). */
+const DF={CW:240,CC:10,M:4,cache:new Map(),pool:[],mem:0,MEMCAP:10.5e6,gen:1,seed:0,atl:null,rr:0,frame:0,wmT:0,
+ st:{t:0,bake:0,bakes:0,frames:0,maxf:0,stale:0},zs:null,spots:null,mask:null,mok:null,
+ urg:new Set(),wmax:new Float32Array(GN),damp:new Float32Array(GN).fill(-1e9)};
+DF.CNX=Math.ceil(GNX/DF.CC);DF.CNY=Math.ceil(GNY/DF.CC);
+DF.MBX=Math.ceil(GNX*GC/8);DF.MBY=Math.ceil(GNY*GC/8);DF.mask=new Uint8Array(DF.MBX*DF.MBY);DF.mok=new Uint8Array(DF.CNX*DF.CNY);
+/* ---------- seeded random and noise (per save) ---------- */
+function dfRng(a,b,c){let s=(DF.seed^Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+0x632BE5AB,0x85EBCA77)^Math.imul((c|0)+0x1B873593,0xC2B2AE35))>>>0;
+ return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const dfH=(a,b,c)=>dfRng(a,b,c)();
+function dfNoise(x,y,sc,k){const u=x/sc,v=y/sc,i=floor(u),j=floor(v),fx=u-i,fy=v-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+ return lerp(lerp(dfH(i,j,k),dfH(i+1,j,k),sx),lerp(dfH(i,j+1,k),dfH(i+1,j+1,k),sx),sy)}
+/* how old and used the works is: the old eras are worn, the future plants (≥8) have new, tidy floors */
+const dfAge=()=>FUT()?0:clamp(.35+.65*dirt(),0,1);
+/* ---------- the per-cell amounts, quantised (the same numbers drive the signature and the bake) ---------- */
+function dfPack(c){const d0=DU[0][c],d1=DU[1][c],d2=DU[2][c],d3=DU[3][c],t=d0+d1+d2+d3,qd=Math.round(min(1,t)*12);
+ const qw=Math.round(min(1,WEAR[c])*12),qm=Math.round(min(1,DF.wmax[c])*12),age=T-DF.damp[c],dp=age<40?3:age<90?2:age<160?1:0,sw=age<900?1:0;
+ let k=0;if(qd>0){k=Math.round(d0/t*4)|Math.round(d1/t*4)<<3|Math.round(d2/t*4)<<6|Math.round(d3/t*4)<<9}
+ return qd|qw<<4|qm<<8|dp<<12|sw<<14|k<<15}
+/* ---------- zones, hot spots and the plain-concrete mask (refreshed when the floor is re-baked) ---------- */
+/* dust as it lies on dark concrete: duller than the airborne colours in 5c */
+const DFC=[[116,112,104],[34,32,31],[106,66,50],[94,74,60]];
+const DF_OIL={skrap:1,ovn:.55,strang:.8,vv:1,tc:.7,gjv:.6,stel:.8,nett:.6,kob:.8,utlast:1,salg1:1,salg2:1,rj:.5,rjsup:.4,sup:.5,lf:.6,blokk:.5,endl:.8,byp:.6,rob:.4,qa:.3,dri:.4,esf:.5};
+const DF_RUST={skrap:1,strang:.6,blokk:.7,salg1:.8,vv:.7,tc:.8,stel:.6,nett:.6,kob:.8,salg2:.8,utlast:1,endl:.5,rj:.3};
+const DF_PLATE={skrap:1,ovn:1,rj:1,rjsup:.6,sup:.6,blokk:.8,strang:.6,vv:.7,utlast:.5,lf:.5};
+function dfZones(){if(DF.zs)return DF.zs;DF.zs=[];for(const z of ZONES){let on=false;try{on=zoneShown(z)&&!zoneClr(z)}catch(e){}if(!on)continue;
+  const zd=ZDUST[z.id];DF.zs.push({z,heavy:zd?zd[1]:.2,oil:DF_OIL[z.id]||0,rust:DF_RUST[z.id]||0,plate:DF_PLATE[z.id]||0})}
+ /* places where vehicles stand or wait: oil drips there */
+ const sp=[],add=(p,n,R)=>{if(p&&isFinite(p.x)&&isFinite(p.y))sp.push({x:p.x,y:p.y,n,R})};
+ try{add(POS.truck1,4,40);if(B_('stel'))add({x:POS.truck2.x+60,y:POS.truck2.y},4,60);for(const p of POS.park||[])add(p,2,26);add(POS.stand,2,24);
+  if(B_('tog'))add({x:POS.tog.x+120,y:POS.tog.y},3,70);add({x:POS.F.x+150,y:POS.F.y+60},2,40);add(POS.slagp,2,50);
+  if(B_('vv')){add(POS.vv,3,60);add(POS.kb,2,40)}if(B_('strang'))add(POS.strang,2,50);if(B_('kob'))add(POS.kob,2,50)}catch(e){}
+ DF.spots=sp;try{DF.rings=ringSpots()}catch(e){DF.rings=[]}
+ /* the zone name plates are baked into the floor: keep them clear */
+ DF.clear=[];for(const o of DF.zs){try{const p=zonePlate0(o.z);DF.clear.push([p.x-3,p.y-3,plateW(p)+6,p.h+6])}catch(e){}}return DF.zs}
+function dfZoneAt(x,y){for(const o of DF.zs)if(x>=o.z.x0&&x<o.z.x1&&y>=o.z.y0&&y<o.z.y1)return o;return null}
+const dfNearRing=(x,y,m)=>{for(const p of DF.rings)if(Math.abs(p[0]-x)<52+m&&Math.abs(p[1]-y)<52+m)return true;return false};
+/* plain = untouched concrete in the baked floor (not rails, sleepers, bays' walls, zone borders, markings, the future floors) */
+function dfPlainPx(r,g,b){return Math.abs(r-55)<21&&Math.abs(g-60)<21&&Math.abs(b-68)<21&&Math.abs((r-55)-(b-68))<22}
+function dfMaskChunk(ci,cj){if(ci<0||cj<0||ci>=DF.CNX||cj>=DF.CNY)return;const k=cj*DF.CNX+ci;if(DF.mok[k])return;DF.mok[k]=1;const tm=performance.now();
+ const CW=DF.CW,x0=GX0+ci*CW,y0=cj*CW,bx0=ci*CW/8,by0=cj*CW/8,nb=CW/8;
+ for(let j=0;j<nb;j++)for(let i=0;i<nb;i++){const q=(by0+j)*DF.MBX+bx0+i;if(q<DF.mask.length)DF.mask[q]=2}
+ /* read a half-size copy in a canvas of our own (willReadFrequently): getImageData on the floor tiles themselves would make
+    the browser move them off the GPU */
+ if(!DF.mcv){DF.mcv=dfCv(CW/2,CW/2);DF.mcx=DF.mcv.getContext('2d',{willReadFrequently:true})}const mc=DF.mcx;
+ const read=(cv,sx,sy,wx,wy,w,h)=>{if(w<=0||h<=0||!mc)return;let im;const W2=Math.ceil(w/2),H2=Math.ceil(h/2);
+  try{mc.globalCompositeOperation='copy';mc.imageSmoothingEnabled=true;mc.drawImage(cv,sx,sy,w,h,0,0,w/2,h/2);mc.globalCompositeOperation='source-over';im=mc.getImageData(0,0,W2,H2)}catch(e){return}if(!im||!im.data)return;const d=im.data;
+  for(let by=0;by<h;by+=8)for(let bx=0;bx<w;bx+=8){let ok=true;for(let yy=1;yy<4&&ok;yy+=2)for(let xx=1;xx<4;xx+=2){const X=(bx>>1)+xx,Y=(by>>1)+yy;if(X>=W2||Y>=H2){ok=false;break}const o=(Y*W2+X)*4;if(!dfPlainPx(d[o],d[o+1],d[o+2])){ok=false;break}}
+   const mx=((wx+bx-GX0)>>3),my=((wy+by)>>3);if(mx>=0&&my>=0&&mx<DF.MBX&&my<DF.MBY)DF.mask[my*DF.MBX+mx]=ok?1:2}};
+ const wy1=min(y0+CW,WH);
+ if(y0<WHM){const ya=y0,yb=min(wy1,WHM);if(FT.length){for(const t of FT){const tx0=GX0+t.x0,a=max(x0,tx0),b=min(x0+CW,tx0+t.width);if(b>a)read(t,a-tx0,ya,a,ya,b-a,yb-ya)}}
+  else if(fc.width>1)read(fc,x0-GX0,ya,x0,ya,min(CW,WW-x0),yb-ya)}
+ if(wy1>WHM&&x0<OUTX){const ya=max(y0,WHM);read(fc2,x0-WX0,ya-WHM,x0,ya,min(CW,OUTX-x0),wy1-ya)}const dm=performance.now()-tm;if(dm>(DF.st.mkMax||0))DF.st.mkMax=dm}
+const dfPlainPt=(x,y)=>{const mx=(x-GX0)>>3,my=y>>3;return mx>=0&&my>=0&&mx<DF.MBX&&my<DF.MBY&&DF.mask[my*DF.MBX+mx]===1};
+function dfPlainRect(x0,y0,x1,y1){for(let y=y0;y<=y1+7;y+=8)for(let x=x0;x<=x1+7;x+=8)if(!dfPlainPt(min(x,x1),min(y,y1)))return false;return true}
+/* ---------- sprite atlases (regenerated per save seed): dust by kind, oil, rust, scuffs, damp ---------- */
+function dfCv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function dfShape(r,lob){const n=22,P=[r()*TAU,r()*TAU,r()*TAU],k1=2+floor(r()*3),k2=4+floor(r()*4),J=[];for(let i=0;i<n;i++)J.push((r()-.5)*.14*lob);return{n,P,k1,k2,J,lob}}
+function dfBlob(g,cx,cy,R,s,sx,sy){const n=s.n,pts=[];for(let i=0;i<n;i++){const a=i/n*TAU,rad=R*(1+.24*s.lob*Math.sin(s.k1*a+s.P[0])+.12*s.lob*Math.sin(s.k2*a+s.P[1])+.06*Math.sin(9*a+s.P[2])+s.J[i]);pts.push([cx+Math.cos(a)*rad*(sx||1),cy+Math.sin(a)*rad*(sy||1)])}
+ const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.beginPath();let p=m(pts[0],pts[1]);g.moveTo(p[0],p[1]);for(let i=1;i<=n;i++){const a=pts[i%n],q=m(a,pts[(i+1)%n]);g.quadraticCurveTo(a[0],a[1],q[0],q[1])}g.closePath()}
+const dfRGB=(c,k)=>`rgb(${clamp(c[0]*k,0,255)|0},${clamp(c[1]*k,0,255)|0},${clamp(c[2]*k,0,255)|0})`;
+function dfAtlas(){const r=dfRng(9001,7,3),A={dust:[[],[],[],[]],oil:[],rust:[],scuff:[],damp:null};
+ /* dust: a feathered irregular blob (crisp core, soft rim), pitted, with darker and lighter grains of the same material */
+ for(let v=0;v<10;v++){const sh=dfShape(r,v<6?.7:1.1),gr=[];for(let i=0;i<110;i++)gr.push([r(),r(),r(),r()]);
+  for(let k=0;k<4;k++){const c=dfCv(64,64),g=c.getContext('2d');if(!g){A.dust[k].push(c);continue}const col=DFC[k];
+   for(const[sc,a]of[[1,.2],[.86,.28],[.7,.38],[.52,.5]]){g.fillStyle=`rgba(255,255,255,${a})`;dfBlob(g,32,32,22*sc,sh,v>=6?1.15:1,v>=6?.8:1);g.fill()}
+   g.globalCompositeOperation='destination-out';for(let i=0;i<60;i++){const q=gr[i];g.fillStyle=`rgba(0,0,0,${.25+.5*q[2]})`;g.beginPath();g.arc(8+q[0]*48,8+q[1]*48,.5+q[3]*1.3,0,TAU);g.fill()}
+   g.globalCompositeOperation='source-in';g.fillStyle=dfRGB(col,1);g.fillRect(0,0,64,64);
+   g.globalCompositeOperation='source-atop';for(let i=60;i<110;i++){const q=gr[i];g.fillStyle=dfRGB(col,q[2]<.5?.55:1.3);g.fillRect(6+q[0]*52,6+q[1]*52,.8+q[3]*1.4,.8+q[3]*1.2)}
+   /* loose grains just outside the drift */g.globalCompositeOperation='source-over';for(let i=0;i<14;i++){const q=gr[i],a=q[0]*TAU,d=20+q[1]*9;g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${.35+.4*q[2]})`;g.fillRect(32+Math.cos(a)*d,32+Math.sin(a)*d,1+q[3],1+q[3])}
+   A.dust[k].push(c)}}
+ /* oil: a soaked halo, a dark body with a darker dried rim, a faint rainbow sheen, satellite drips */
+ for(let v=0;v<8;v++){const c=dfCv(96,96),g=c.getContext('2d');A.oil.push(c);if(!g)continue;const sh=dfShape(r,.55),R=18+r()*8;
+  g.fillStyle='rgba(30,24,18,.22)';dfBlob(g,48,48,R*1.45,sh);g.fill();
+  for(const[sc,a]of[[1,.3],[.82,.3],[.6,.3]]){g.fillStyle=`rgba(7,7,9,${a})`;dfBlob(g,48,48,R*sc,sh);g.fill()}
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.4;dfBlob(g,48,48,R,sh);g.stroke();
+  const da=r()*TAU;for(let i=0;i<2+floor(r()*4);i++){const d=R*(1.1+i*.32+r()*.2),x=48+Math.cos(da+(r()-.5)*.5)*d,y=48+Math.sin(da+(r()-.5)*.5)*d,rr=1.5+r()*3.5*(1-i*.15);g.fillStyle='rgba(8,8,10,.55)';g.beginPath();g.ellipse(x,y,rr,rr*(.6+r()*.4),r()*PI,0,TAU);g.fill()}
+  for(const[col,w]of[['rgba(150,110,190,.16)',2.2],['rgba(100,170,160,.13)',1.6],['rgba(200,170,90,.1)',1.2]]){const a0=r()*TAU,rr=R*(.3+r()*.4);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.ellipse(48+(r()-.5)*R*.4,48+(r()-.5)*R*.4,rr,rr*.7,r()*PI,a0,a0+1.2+r()*1.6);g.stroke()}}
+ /* rust: rings left by coils / bundles / scrap and straight bar marks from billets and rebar lying on the floor */
+ const RC=['112,64,36','128,74,42','92,54,32','118,82,54'];
+ for(let v=0;v<10;v++){const c=dfCv(64,64),g=c.getContext('2d');A.rust.push(c);if(!g)continue;g.lineCap='round';
+  if(v<6){const n=1+floor(r()*3);for(let i=0;i<n;i++){const cx=32+(r()-.5)*10,cy=32+(r()-.5)*10,R=8+r()*15;g.fillStyle=`rgba(${RC[i%4]},.07)`;g.beginPath();g.arc(cx,cy,R,0,TAU);g.fill();
+    let a=r()*TAU;const end=a+TAU;while(a<end){const l=.6+r()*2.2;g.strokeStyle=`rgba(${RC[floor(r()*4)]},${.22+r()*.3})`;g.lineWidth=.8+r()*1.8;g.beginPath();g.arc(cx,cy,R+(r()-.5)*1.2,a,min(end,a+l));g.stroke();a+=l+.3+r()*1.1}}}
+  else{const n=2+floor(r()*4),ang=(r()-.5)*.1,len=36+r()*20;for(let i=0;i<n;i++){const y=32+(i-(n-1)/2)*(4+r()*3),x0=32-len/2+(r()-.5)*6,x1=32+len/2+(r()-.5)*6;g.strokeStyle=`rgba(${RC[floor(r()*4)]},${.3+r()*.3})`;g.lineWidth=1.5+r()*2;
+    g.beginPath();g.moveTo(x0,y+x0*ang);g.lineTo(x1,y+x1*ang);g.stroke()}}
+  for(let i=0;i<16;i++){g.fillStyle=`rgba(${RC[floor(r()*4)]},${.25+r()*.4})`;g.fillRect(8+r()*48,8+r()*48,.8+r()*1.6,.8+r()*1.6)}}
+ /* scuffs: tyre skids while turning, heel and pallet marks */
+ for(let v=0;v<8;v++){const c=dfCv(40,40),g=c.getContext('2d');A.scuff.push(c);if(!g)continue;g.lineCap='round';const n=1+floor(r()*3);
+  for(let i=0;i<n;i++){const R=10+r()*16,a0=r()*TAU,l=.4+r()*.9,ox=20+(r()-.5)*8-Math.cos(a0+l/2)*R,oy=20+(r()-.5)*8-Math.sin(a0+l/2)*R;g.strokeStyle=`rgba(8,8,10,${.3+r()*.35})`;g.lineWidth=1+r()*2.2;g.beginPath();g.arc(ox,oy,R,a0,a0+l);g.stroke()}
+  if(v>=5)for(let i=0;i<4;i++){g.fillStyle=`rgba(8,8,10,${.25+r()*.3})`;g.beginPath();g.ellipse(10+r()*20,10+r()*20,1.5+r()*2.5,.8+r()*1.2,r()*PI,0,TAU);g.fill()}}
+ {const c=dfCv(64,64),g=c.getContext('2d');A.damp=c;if(g){const sh=dfShape(r,1);for(const[sc,a]of[[1,.25],[.8,.3],[.6,.35]]){g.fillStyle=`rgba(18,30,42,${a})`;dfBlob(g,32,32,24*sc,sh);g.fill()}}}
+ return A}
+/* ---------- baking one chunk ---------- */
+const DFB={s:1,ox:0,oy:0,g:null};
+function dfStamp(img,x,y,rot,sx,sy,a){if(a<=.01)return;const g=DFB.g,s=DFB.s,c=Math.cos(rot)*s,n=Math.sin(rot)*s;g.setTransform(c*sx,n*sx,-n*sy,c*sy,(x-DFB.ox)*s,(y-DFB.oy)*s);g.globalAlpha=min(1,a);g.drawImage(img,-img.width/2,-img.height/2)}
+function dfWorld(){const g=DFB.g,s=DFB.s;g.setTransform(s,0,0,s,-DFB.ox*s,-DFB.oy*s);g.globalAlpha=1}
+const DFAX=[[1,0],[1,1],[0,1],[-1,1]];
+function* dfBakeG(cv,lod,ci,cj){const CW=DF.CW,CC=DF.CC,M=DF.M,s=lod,g=cv.getContext('2d');if(!g)return;DFB.g=g;DFB.s=s;DFB.ox=GX0+ci*CW;DFB.oy=cj*CW;
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,cv.width,cv.height);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){dfMaskChunk(ci+a,cj+b);yield}
+ let YC=0;const RW=CC+2*M,i0=ci*CC-M,j0=cj*CC-M,Q=new Int32Array(RW*RW);
+ for(let j=0;j<RW;j++)for(let i=0;i<RW;i++){const I=i0+i,J=j0+j;Q[j*RW+i]=I<0||J<0||I>=GNX||J>=GNY?0:dfPack(J*GNX+I)}
+ const q=(i,j)=>i<0||j<0||i>=RW||j>=RW?0:Q[j*RW+i],AGE=dfAge(),fut=FUT(),wx0=DFB.ox,wy0=DFB.oy,wx1=wx0+CW,wy1=wy0+CW,A=DF.atl;
+ const cellX=I=>GX0+I*GC+GC/2,cellY=J=>J*GC+GC/2;
+ const dustCol=v=>{const k=v>>15;let w=[k&7,k>>3&7,k>>6&7,k>>9&7],t=w[0]+w[1]+w[2]+w[3];if(!t){w=[1,0,0,0];t=1}let R=0,G=0,B=0;for(let n=0;n<4;n++){R+=DFC[n][0]*w[n];G+=DFC[n][1]*w[n];B+=DFC[n][2]*w[n]}return[R/t,G/t,B/t,w,t]};
+ dfWorld();
+ /* ---- 1 the concrete: patches & plates (2×2 slab blocks), joints, cracks, spalls ---- */
+ if(AGE>0){const S0=24,SL=48;
+  const permAt=(x,y)=>{const I=floor((x-GX0)/GC),J=floor(y/GC),v=q(I-i0,J-j0),zo=dfZoneAt(x,y),hv=zo?zo.heavy:.25;return{v,zo,p:AGE*(.12+.3*min(1.2,hv))*(.4+1.2*dfNoise(x,y,300,5))+.9*((v>>8&15)/12)}};
+  /* repair patches and steel plates */
+  for(let by=floor((wy0-96-S0)/96);by<=floor((wy1-S0)/96);by++)for(let bx=floor((wx0-96-S0)/96);bx<=floor((wx1-S0)/96);bx++){if(++YC>8){YC=0;yield}const X=S0+bx*96,Y=S0+by*96;if(X>wx1||Y>wy1||X+96<wx0||Y+96<wy0)continue;
+   const r=dfRng(bx,by,31),u=r(),P=permAt(X+48,Y+48);if(u>P.p*.32)continue;const rp=r(),plate=P.zo&&P.zo.plate&&(P.v>>8&15)>=2&&rp<.25+.5*P.zo.plate;/* plates only where the traffic has been heavy */
+   if(plate){const w=36+r()*34,h=30+r()*26,x=X+8+r()*(96-16-w),y=Y+8+r()*(96-16-h),rot=(r()-.5)*.1;if(!dfPlainRect(x-6,y-6,x+w+6,y+h+6)||dfNearRing(x+w/2,y+h/2,w/2))continue;
+    g.save();g.translate(x+w/2,y+h/2);g.rotate(rot);const x0=-w/2,y0=-h/2,base=['#4a4642','#44464a','#4b4136','#3f4247'][floor(r()*4)];
+    g.fillStyle='rgba(0,0,0,.38)';g.fillRect(x0+1.5,y0+2,w,h);g.fillStyle=base;g.fillRect(x0,y0,w,h);g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();
+    for(let i=0;i<4+floor(r()*6);i++){g.fillStyle=`rgba(${120+r()*40|0},${62+r()*20|0},${30+r()*14|0},${.15+r()*.25})`;g.beginPath();g.ellipse(x0+r()*w,y0+r()*h,3+r()*12,2+r()*7,r()*PI,0,TAU);g.fill()}
+    const sa=(r()-.5)*.5;g.strokeStyle='rgba(215,215,220,.10)';g.lineWidth=.7;for(let i=0;i<6+floor(r()*8);i++){const cx=x0+r()*w,cy=y0+r()*h,l=6+r()*22;g.beginPath();g.moveTo(cx-Math.cos(sa)*l/2,cy-Math.sin(sa)*l/2);g.lineTo(cx+Math.cos(sa)*l/2,cy+Math.sin(sa)*l/2);g.stroke()}
+    const kind=r();if(kind<.35){g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;for(let yy=y0+3;yy<y0+h;yy+=6)for(let xx=x0+3+((yy-y0)/6&1)*3;xx<x0+w;xx+=6){const o=((xx+yy)/3&1)?1:-1;g.beginPath();g.moveTo(xx-1.6,yy-1.6*o);g.lineTo(xx+1.6,yy+1.6*o);g.stroke()}}
+    g.restore();g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=1;g.beginPath();g.moveTo(x0,y0+h);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();g.moveTo(x0+w,y0);g.lineTo(x0+w,y0+h);g.lineTo(x0,y0+h);g.stroke();
+    if(kind>=.35&&kind<.7){g.fillStyle='#26272a';for(const[a,b]of[[3.5,3.5],[w-3.5,3.5],[3.5,h-3.5],[w-3.5,h-3.5]]){g.beginPath();g.arc(x0+a,y0+b,1.7,0,TAU);g.fill()}g.fillStyle='rgba(255,255,255,.12)';for(const[a,b]of[[3.5,3.5],[w-3.5,3.5],[3.5,h-3.5],[w-3.5,h-3.5]])g.fillRect(x0+a-1,y0+b-1.2,1,1)}
+    else if(kind>=.7){g.setLineDash([1.6,1.2]);g.strokeStyle='rgba(170,160,140,.32)';g.lineWidth=1.6;g.strokeRect(x0-.8,y0-.8,w+1.6,h+1.6);g.setLineDash([])}
+    g.restore()}
+   else{let x,y,w,h;const t=r();if(t<.4){x=X+(r()<.5?0:48);y=Y+(r()<.5?0:48);w=48;h=48}else if(t<.6){x=X;y=Y+(r()<.5?0:48);w=96;h=48}else{w=18+r()*44;h=14+r()*36;x=X+4+r()*(88-w);y=Y+4+r()*(88-h)}
+    if(!dfPlainRect(x+1,y+1,x+w-1,y+h-1)||dfNearRing(x+w/2,y+h/2,w/2))continue;const lighter=r()<.6;
+    g.fillStyle=lighter?`rgba(150,152,150,${.07+r()*.06})`:`rgba(0,0,0,${.1+r()*.08})`;g.fillRect(x,y,w,h);
+    for(let i=0;i<floor(w*h/90);i++){g.fillStyle=r()<.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.14)';g.fillRect(x+r()*w,y+r()*h,1+r(),1+r())}
+    g.strokeStyle='rgba(8,8,10,.38)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1);g.strokeStyle='rgba(255,255,255,.05)';g.beginPath();g.moveTo(x+1.5,y+h-1.5);g.lineTo(x+1.5,y+1.5);g.lineTo(x+w-1.5,y+1.5);g.stroke()}}
+  /* joints: grime packed into the saw cuts between slabs, broken and uneven */
+  if(!fut){const sx0=floor((wx0-S0)/SL)-1,sx1=floor((wx1-S0)/SL)+1,sy0=floor((wy0-S0)/SL)-1,sy1=floor((wy1-S0)/SL)+1;g.lineCap='butt';
+   for(let sy=sy0;sy<=sy1;sy++)for(let sx=sx0;sx<=sx1;sx++){if(++YC>8){YC=0;yield}const X=S0+sx*SL,Y=S0+sy*SL;
+    for(let side=0;side<2;side++){const r=dfRng(sx,sy,61+side),mx=side?X+SL/2:X+SL,my=side?Y+SL:Y+SL/2;if(mx<wx0-SL||mx>wx1+SL||my<wy0-SL||my>wy1+SL)continue;
+     const I=floor((mx-GX0)/GC),J=floor(my/GC),v=q(I-i0,J-j0),qd=(v&15)/12,a=AGE*.07+qd*.42+((v>>8&15)/12)*.1;if(a<.03)continue;const col=dustCol(v);
+     let t=0;while(t<SL){const l=6+r()*20,t1=min(SL,t+l);if(r()<.82){const px=side?X+(t+t1)/2:X+SL,py=side?Y+SL:Y+(t+t1)/2;if(dfPlainPt(px,py)){g.strokeStyle=`rgba(${col[0]*.5|0},${col[1]*.5|0},${col[2]*.5|0},${min(.85,a*(.5+r()*.8))})`;g.lineWidth=1.2+r()*2.2*(.4+qd);
+        g.beginPath();if(side){g.moveTo(X+t,Y+SL+.5);g.lineTo(X+t1,Y+SL+.5)}else{g.moveTo(X+SL+.5,Y+t);g.lineTo(X+SL+.5,Y+t1)}g.stroke()}}t=t1}}}}
+  /* cracks joint to joint, sometimes branching; chipped (spalled) slab corners */
+  {const sx0=floor((wx0-S0)/SL),sx1=floor((wx1-S0)/SL),sy0=floor((wy0-S0)/SL),sy1=floor((wy1-S0)/SL);g.lineJoin='round';
+   for(let sy=sy0;sy<=sy1;sy++)for(let sx=sx0;sx<=sx1;sx++){if(++YC>8){YC=0;yield}const X=S0+sx*SL,Y=S0+sy*SL,r=dfRng(sx,sy,47),u=r(),u2=r(),P=permAt(X+24,Y+24);
+    if(u<P.p*(fut?0:.5)){const e0=floor(r()*4),e1=r()<.6?(e0+2)%4:(e0+1+floor(r()*2)*2)%4,pt=(e,t)=>e===0?[X+t*SL,Y]:e===1?[X+SL,Y+t*SL]:e===2?[X+t*SL,Y+SL]:[X,Y+t*SL];
+     const A0=pt(e0,.15+r()*.7),A1=pt(e1,.15+r()*.7),n=7+floor(r()*5),pts=[];let ok=true;
+     for(let k=0;k<=n;k++){const t=k/n,px=lerp(A0[0],A1[0],t),py=lerp(A0[1],A1[1],t),dx=A1[1]-A0[1],dy=A0[0]-A1[0],dl=hyp(dx,dy)||1,j=(k&&k<n)?(r()-.5)*7*Math.sin(t*PI):0;const p=[px+dx/dl*j+(k&&k<n?(r()-.5)*1.6:0),py+dy/dl*j];if(!dfPlainPt(p[0],p[1]))ok=false;pts.push(p)}
+     if(ok){const a=min(.75,.3+P.p*.5),path=()=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)g.lineTo(pts[k][0],pts[k][1])};
+      g.save();g.translate(.7,.8);g.strokeStyle='rgba(150,156,164,.13)';g.lineWidth=.9;path();g.stroke();g.restore();
+      g.strokeStyle=`rgba(10,10,12,${a})`;g.lineWidth=.8+r()*.7;path();g.stroke();
+      if(r()<.4){const k=1+floor(r()*(n-2)),p=pts[k],ba=Math.atan2(A1[1]-A0[1],A1[0]-A0[0])+(r()<.5?1:-1)*(.6+r()*.6),L=7+r()*12;let bx=p[0],by=p[1];g.lineWidth=.7;g.beginPath();g.moveTo(bx,by);
+       for(let m=0;m<3;m++){bx+=Math.cos(ba+(r()-.5)*.8)*L/3;by+=Math.sin(ba+(r()-.5)*.8)*L/3;if(!dfPlainPt(bx,by))break;g.lineTo(bx,by)}g.stroke()}}}
+    if(u2<P.p*.35){const cx=X+(r()<.5?0:SL),cy=Y+(r()<.5?0:SL);if(dfPlainPt(cx,cy)&&dfPlainPt(cx+(cx>X?-6:6),cy+(cy>Y?-6:6))){const n=5+floor(r()*3),R=3+r()*4.5;g.beginPath();
+      for(let k=0;k<n;k++){const a=k/n*TAU,rr=R*(.55+r()*.6);if(k)g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);else g.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.closePath();
+      g.fillStyle='rgba(12,12,14,.32)';g.fill();g.strokeStyle='rgba(160,165,172,.09)';g.lineWidth=.8;g.stroke()}}}}}
+ yield;
+ /* ---- 2 traffic: darkened lanes, rubber streaks, scuffs (under the dust) ---- */
+ const lanes=[];
+ for(let j=M-3;j<RW-M+3;j++)for(let i=M-3;i<RW-M+3;i++){if(++YC>8){YC=0;yield}const v=Q[j*RW+i],qw=(v>>4&15)/12,qm=(v>>8&15)/12,w0=max(qw,qm*.45);if(w0<.04)continue;const w=min(1,Math.sqrt(w0)*1.05);
+  const I=i0+i,J=j0+j,x=cellX(I),y=cellY(J),r=dfRng(I,J,71);let best=0,bs=-1;for(let k=0;k<4;k++){const d=DFAX[k],sc=max((q(i+d[0],j+d[1])>>4&15),(q(i+d[0],j+d[1])>>8&15)*.45)+max((q(i-d[0],j-d[1])>>4&15),(q(i-d[0],j-d[1])>>8&15)*.45);if(sc>bs){bs=sc;best=k}}
+  const ang=Math.atan2(DFAX[best][1],DFAX[best][0]),ca=Math.cos(ang),sa=Math.sin(ang);lanes.push([x,y,best,w,qw]);
+  dfStamp(A.dust[1][floor(r()*6)],x+(r()-.5)*6,y+(r()-.5)*6,ang+(r()-.5)*.2,1.15+r()*.4,.5+r()*.2,(fut?.08:.3)*w);dfWorld();
+  if(fut){dfTracks(g,x,y,best,(x0,y0,x1,y1,t)=>{if(t.n%3)return;g.strokeStyle=`rgba(210,220,230,${.06*w})`;g.lineWidth=1;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()});continue}
+}
+ /* ---- 3 dust: heavy cover first, then clustered drifts (piled against walls and corners), then loose grains ---- */
+ yield;
+ /* patchy: a seeded low-frequency field leaves clean stretches between dirty ones; the walls collect it anyway */
+ const cells=[];for(let j=M-3;j<RW-M+3;j++)for(let i=M-3;i<RW-M+3;i++){const v=Q[j*RW+i];if((v&15)===0)continue;const I=i0+i,J=j0+j,x=cellX(I),y=cellY(J),qd=(v&15)/12,zo=dfZoneAt(x,y);
+  let wall=null;if(zo){const z=zo.z,ds=[[x-z.x0,PI/2,-1,0],[z.x1-x,PI/2,1,0],[y-z.y0,0,0,-1],[z.y1-y,0,0,1]].sort((a,b)=>a[0]-b[0]);if(ds[0][0]<44)wall=ds}
+  const nz=dfNoise(x,y,150,7)*.75+dfNoise(x,y,47,8)*.25;let qe=qd*clamp(nz*1.6-.25,0,1.25);if(wall)qe=max(qe,qd*(1.15-wall[0][0]/90)*(.35+.65*clamp(nz*1.3,0,1)));if(qe>.02)cells.push([i,j,v,qe,wall,x,y,I,J])}
+ for(const[i,j,v,qe,wall,x,y,I,J]of cells){if(qe<.62)continue;const r=dfRng(I,J,83),col=dustCol(v);
+  const k=dfPick(col[3],col[4],r());dfStamp(A.dust[k][floor(r()*10)],x+(r()-.5)*8,y+(r()-.5)*8,r()*TAU,.85+r()*.35,.85+r()*.35,min(.5,(qe-.55)*1.1))}
+ for(const[i,j,v,qe,wall,x,y,I,J]of cells){if(++YC>8){YC=0;yield}const r=dfRng(I,J,89),col=dustCol(v);
+  const cx=x+(r()-.5)*10,cy=y+(r()-.5)*10,n=1+floor(qe*3);
+  for(let s=0;s<n;s++){const thr=.05+r()*.75,a=clamp((qe-thr)*2.4,0,1)*(.45+.35*r());const kk=dfPick(col[3],col[4],r()),vv=floor(r()*10),sz=(.2+r()*.36)*(.7+.5*qe);
+   if(a<.02)continue;if(wall&&r()<.8){const W=wall[0],d=W[0];/* a drift along the wall, pushed into it, thicker in a corner */
+    const px=x+W[2]*d*.6+(W[2]?0:(r()-.5)*20),py=y+W[3]*d*.6+(W[3]?0:(r()-.5)*20),corner=wall[1][0]<44;dfStamp(A.dust[kk][vv],px,py,W[1]+(r()-.5)*.25,(1.5+r()*1.2)*sz*(corner?1.2:1),(.5+r()*.35)*sz*(corner?1.5:1),min(.72,a*1.05))}
+   else dfStamp(A.dust[kk][vv],cx+(r()-.5)*20,cy+(r()-.5)*20,r()*TAU,sz,sz*(.7+r()*.3),a)}
+  if(qe>.1){dfWorld();const m=floor(qe*9);for(let s=0;s<m;s++){const kk=dfPick(col[3],col[4],r()),c=DFC[kk],f=r()<.5?.6:1.3;g.fillStyle=`rgba(${clamp(c[0]*f,0,255)|0},${clamp(c[1]*f,0,255)|0},${clamp(c[2]*f,0,255)|0},${.35+r()*.4})`;const z=.7+r()*1.2;g.fillRect(x+(r()-.5)*26,y+(r()-.5)*26,z,z)}}}
+ dfWorld();
+ /* tyre treads cut lanes through the dust, then leave a little rubber on top */
+ if(!fut){g.globalCompositeOperation='destination-out';for(const[x,y,k,w,qw]of lanes){const I=floor((x-GX0)/GC)-i0,J=floor(y/GC)-j0,qd=(q(I,J)&15)/12;if(qd<.1||qw<.08)continue;
+   dfTracks(g,x,y,k,(x0,y0,x1,y1,t)=>{if(t.u>.25+qw*1.4)return;g.strokeStyle=`rgba(0,0,0,${min(.9,.3+qw*1.6)*t.dk})`;g.lineWidth=t.wd+1.4;g.setLineDash([2.4,1.5]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+    g.setLineDash([]);g.lineWidth=t.wd*.6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()})}g.setLineDash([]);g.globalCompositeOperation='source-over'}
+ /* rubber on top: tyre lines on fixed lanes (seeded per lane, not per cell), so they run on unbroken from cell to cell; polish; skid scuffs */
+ if(!fut)for(const[x,y,best,w,qw]of lanes){if(++YC>8){YC=0;yield}const I=floor((x-GX0)/GC),J=floor(y/GC),r=dfRng(I,J,73),ang=Math.atan2(DFAX[best][1],DFAX[best][0]),ca=Math.cos(ang),sa=Math.sin(ang);dfWorld();
+  const ca2=.7+r()*.3;dfTracks(g,x,y,best,(x0,y0,x1,y1,t)=>{if(t.u>.25+w*1.4||r()<.12)return;g.strokeStyle=`rgba(10,10,12,${(.04+.3*w)*t.dk*ca2})`;g.lineWidth=t.wd;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()});
+  g.strokeStyle=`rgba(200,206,214,${.035*w})`;g.lineWidth=.8;for(let k=0;k<2;k++){const o=(r()-.5)*14,L=14+r()*20;g.beginPath();g.moveTo(x-ca*L/2-sa*o,y-sa*L/2+ca*o);g.lineTo(x+ca*L/2-sa*o,y+sa*L/2+ca*o);g.stroke()}
+  if(w>.3&&r()<w*.35)dfStamp(A.scuff[floor(r()*8)],x+(r()-.5)*20,y+(r()-.5)*20,r()*TAU,.7+r()*.4,.7+r()*.4,.3+.4*w);dfWorld()}
+ yield;
+ /* ---- 4 stains: oil (vehicle spots + hydraulic machines), rust rings and bar marks ---- */
+ if(AGE>0){const oil=(x,y,r,a,sc)=>{if(dfNearRing(x,y,14))return;dfStamp(A.oil[floor(r()*8)],x,y,r()*TAU,sc*(.8+r()*.3),sc*(.6+r()*.4),a)};
+  for(const p of DF.spots){if(p.x<wx0-p.R-60||p.x>wx1+p.R+60||p.y<wy0-p.R-60||p.y>wy1+p.R+60)continue;const r=dfRng(p.x|0,p.y|0,101);
+   for(let k=0;k<p.n;k++){const x=p.x+(r()-.5)*p.R*2,y=p.y+(r()-.5)*p.R*1.4,thr=r()*.8,sc=.45+r()*.55,a=clamp((AGE*.85-thr)*2.2,0,.95);oil(x,y,r,a,sc)}}
+  for(let j=M-2;j<RW-M+2;j++)for(let i=M-2;i<RW-M+2;i++){if(++YC>8){YC=0;yield}const I=i0+i,J=j0+j,x=cellX(I),y=cellY(J),zo=dfZoneAt(x,y);if(!zo||!(zo.oil||zo.rust))continue;const v=Q[j*RW+i],qd=(v&15)/12,r=dfRng(I,J,113);
+   if(r()<.011*zo.oil){const thr=r()*.9,a=clamp((AGE*.7+qd*.4-thr)*2,0,.75);oil(x+(r()-.5)*20,y+(r()-.5)*20,r,a,.3+r()*.45)}
+   if(r()<.03*zo.rust){const thr=r()*.9,a=clamp((AGE*.6+qd*.5-thr)*2,0,.85);if(a>.02&&!dfNearRing(x,y,10)){const vv=floor(r()*10);dfStamp(A.rust[vv],x+(r()-.5)*16,y+(r()-.5)*16,vv>=6?floor(r()*2)*PI/2+(r()-.5)*.2:r()*TAU,.7+r()*.6,.7+r()*.6,a*.75)}}}}
+ yield;
+ /* ---- 5 after the sweeper: damp sheen, then brush swirls ---- */
+ for(let j=M-2;j<RW-M+2;j++)for(let i=M-2;i<RW-M+2;i++){const v=Q[j*RW+i],dp=v>>12&3,sw=v>>14&1;if(!dp&&!sw)continue;const I=i0+i,J=j0+j,x=cellX(I),y=cellY(J),r=dfRng(I,J,127);
+  if(dp)dfStamp(A.damp,x+(r()-.5)*6,y+(r()-.5)*6,r()*TAU,.75+r()*.3,.75+r()*.3,.07*dp);
+  if(sw&&(v&15)<4){dfWorld();g.strokeStyle=`rgba(175,182,190,${.05+.03*dp})`;g.lineWidth=.9;for(let k=0;k<2;k++){const R=9+r()*7,a0=r()*TAU;g.beginPath();g.arc(x+(r()-.5)*14,y+(r()-.5)*14,R,a0,a0+1.4+r()*1.4);g.stroke()}}}
+ dfWorld();g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(const[x,y,w,h]of DF.clear||[])if(x<wx1&&x+w>wx0&&y<wy1&&y+h>wy0){SK.rr(g,x,y,w,h,8);g.fill()}g.globalCompositeOperation='source-over';
+ g.globalAlpha=1;g.setTransform(1,0,0,1,0,0)}
+/* tyre lines of a lane along axis k: a lattice of lines 13 px apart across the lane, each seeded by (axis, line) only */
+function dfTracks(g,x,y,k,fn){const d=DFAX[k],l=hyp(d[0],d[1]),ca=d[0]/l,sa=d[1]/l,a=ca*x+sa*y,p=-sa*x+ca*y,h=k&1?17.2:12.2,n0=Math.ceil((p-13)/13),n1=floor((p+13)/13);
+ for(let n=n0;n<=n1;n++){const r=dfRng(k,n,151),u=r(),pl=n*13+(r()-.5)*5;if(Math.abs(pl-p)>12.5)continue;const t={u,n:n&0xffff,wd:1.1+r()*1.5,dk:.45+r()*.55};
+  fn(ca*(a-h)-sa*pl,sa*(a-h)+ca*pl,ca*(a+h)-sa*pl,sa*(a+h)+ca*pl,t)}}
+function dfPick(w,t,u){let a=u*t;for(let n=0;n<4;n++){a-=w[n];if(a<0)return n}return 0}
+/* ---------- cache, signatures, level of detail ---------- */
+function dfSig(ci,cj){const CC=DF.CC,M=DF.M;let h=DF.gen|0;for(let J=cj*CC-M;J<cj*CC+CC+M;J++){if(J<0||J>=GNY)continue;const b=J*GNX;for(let I=ci*CC-M;I<ci*CC+CC+M;I++){if(I<0||I>=GNX)continue;h=Math.imul(h^dfPack(b+I),16777619)}}return h|0}
+function dfGet(ci,cj,lod){const key=(lod*4|0)*100000+cj*1000+ci;return[key,DF.cache.get(key)]}
+function dfAlloc(w){for(let i=0;i<DF.pool.length;i++)if(DF.pool[i].width===w)return DF.pool.splice(i,1)[0];DF.mem+=w*w*4;return dfCv(w,w)}
+function dfFree(cv){if(DF.pool.length<6)DF.pool.push(cv);else{DF.mem-=cv.width*cv.height*4;cv.width=cv.height=1}}
+function dfEvict(){if(DF.mem<=DF.MEMCAP)return;const L=[...DF.cache.entries()].filter(([k,e])=>e.used<DF.frame).sort((a,b)=>a[1].used-b[1].used);
+ for(const[k,e]of L){if(DF.mem<=DF.MEMCAP*.85)break;DF.cache.delete(k);DF.mem-=e.cv.width*e.cv.height*4;e.cv.width=e.cv.height=1}
+ while(DF.mem>DF.MEMCAP*.85&&DF.pool.length){const c=DF.pool.pop();DF.mem-=c.width*c.height*4;c.width=c.height=1}}
+function dfFlush(all){DF.gen=(DF.gen+1)|0;DF.zs=null;DF.mok.fill(0);if(all){const kill=c=>{DF.mem-=c.width*c.height*4;c.width=c.height=1};for(const e of DF.cache.values())kill(e.cv);DF.cache.clear();for(const c of DF.pool)kill(c);DF.pool.length=0;if(DF.job){kill(DF.job.cv);DF.job=null}}}
+function dfInval(){dfFlush(false)}
+function dfWmaxTick(){const W=DF.wmax;for(let c=0;c<GN;c++)if(WEAR[c]>W[c])W[c]=WEAR[c]}
+function dirtFloorDraw(){const t0=performance.now();try{dfDraw()}catch(e){if(!DF.err){DF.err=1;console.error(e)}}const dt=performance.now()-t0;const s=DF.st;s.t+=dt;s.frames++;if(dt>s.maxf)s.maxf=dt}
+function dfDraw(){const sd=dirtSeed();if(sd!==DF.seed){DF.seed=sd;DF.atl=null;dfFlush(true)}if(!DF.atl){const t=performance.now();DF.atl=dfAtlas();DF.st.atlMs=performance.now()-t}dfZones();DF.frame++;
+ if(T-DF.wmT>5||T<DF.wmT){DF.wmT=T;dfWmaxTick()}
+ const tr=ctx.getTransform&&ctx.getTransform(),k=tr?tr.a:0,CW=DF.CW;if(!(k>0))return;/* (no transform: a stub canvas in the node tests) */
+ const x0=max(VX0,GX0),x1=min(VX1,GX0+GNX*GC),y0=max(VY0,0),y1=min(VY1,GNY*GC);if(x1<=x0||y1<=y0)return;
+ const ci0=floor((x0-GX0)/CW),ci1=floor((x1-GX0-.01)/CW),cj0=floor(y0/CW),cj1=floor((y1-.01)/CW),nv=(ci1-ci0+1)*(cj1-cj0+1);
+ let lod=k<.42?.25:k<.8?.5:k<1.35?1:1.5;while(lod>.25&&nv*Math.ceil(CW*lod)**2*4>DF.MEMCAP*.9)lod=lod>1?1:lod/2;
+ const miss=[],stale=[],cx=(VX0+VX1)/2,cy=(VY0+VY1)/2,RR=DF.rr++;let bare=0;
+ for(let cj=cj0;cj<=cj1;cj++)for(let ci=ci0;ci<=ci1;ci++){const[key,e]=dfGet(ci,cj,lod);const d=hyp(GX0+(ci+.5)*CW-cx,(cj+.5)*CW-cy);
+  if(!e){miss.push([d,key,ci,cj]);let fb=false;for(const l of[1,.5,1.5,.25])if(l!==lod&&dfGet(ci,cj,l)[1]){fb=true;break}if(!fb)bare++}
+  else{e.used=DF.frame;const urg=DF.urg.has(cj*DF.CNX+ci);if((urg?T-e.t>1.5:T-e.t>20)||T<e.t){if(((ci*7+cj*13+RR)%4)===0||urg){const s=dfSig(ci,cj);if(s!==e.sig)stale.push([urg?-1:d,key,e,s])}}}}
+ /* bake in slices (a generator) within a time budget: missing chunks nearest the middle first, then changed ones; a bigger budget
+    only while much of the screen has nothing to show yet (start, a jump across the map) */
+ const tb=performance.now(),bud=bare>nv*.3?4:1;miss.sort((a,b)=>a[0]-b[0]);stale.sort((a,b)=>a[0]-b[0]);let mi=0,si=0;
+ while(performance.now()-tb<bud){if(!DF.job){let o=null;while(mi<miss.length&&DF.cache.has(miss[mi][1]))mi++;if(mi<miss.length){const m=miss[mi++];o={key:m[1],ci:m[2],cj:m[3]}}else if(si<stale.length){const m=stale[si++];o={key:m[1],ci:m[2].ci,cj:m[2].cj}}if(!o)break;
+   o.lod=lod;o.sig=dfSig(o.ci,o.cj);o.cv=dfAlloc(Math.ceil(CW*lod));o.gen=dfBakeG(o.cv,lod,o.ci,o.cj);DF.job=o}
+  const J=DF.job;let done=true;const ts=performance.now();try{done=J.gen.next().done}catch(err){if(!DF.err){DF.err=1;console.error(err)}}
+  {const d=performance.now()-ts;if(d>(DF.st.slMax||0))DF.st.slMax=d}
+  if(done){DF.job=null;const e=DF.cache.get(J.key);if(e){dfFree(e.cv);e.cv=J.cv;e.sig=J.sig;e.t=T;e.used=DF.frame;DF.st.stale++}else{DF.cache.set(J.key,{cv:J.cv,ci:J.ci,cj:J.cj,lod:J.lod,sig:J.sig,used:DF.frame,t:T});DF.st.bakes++}DF.urg.delete(J.cj*DF.CNX+J.ci)}}
+ DF.st.bake+=performance.now()-tb;dfEvict();
+ const vis=[];for(let cj=cj0;cj<=cj1;cj++)for(let ci=ci0;ci<=ci1;ci++){let e=dfGet(ci,cj,lod)[1];if(!e)for(const l of[1,.5,1.5,.25]){if(l===lod)continue;e=dfGet(ci,cj,l)[1];if(e)break}if(e){e.used=DF.frame;vis.push(e)}}
+ /* draw at whole device pixels: neighbouring chunks share their edges exactly (no seams) */
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;
+ for(const e of vis){const wx=GX0+e.ci*CW,wy=e.cj*CW,X0=Math.round(tr.a*wx+tr.e),Y0=Math.round(tr.d*wy+tr.f),X1=Math.round(tr.a*(wx+CW)+tr.e),Y1=Math.round(tr.d*(wy+CW)+tr.f);
+  if(X1>X0&&Y1>Y0)ctx.drawImage(e.cv,X0,Y0,X1-X0,Y1-Y0)}
+ ctx.restore()}
+/* the sweeper washes the floor: the dust under it is gone (5c), the spot is damp for a while and shows brush swirls */
+CLEANCB.push((x,y,R)=>{for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c>=0)DF.damp[c]=T}
+ const m=R+DF.M*GC;for(let cj=floor((y-m)/DF.CW);cj<=floor((y+m)/DF.CW);cj++)for(let ci=floor((x-m-GX0)/DF.CW);ci<=floor((x+m-GX0)/DF.CW);ci++)DF.urg.add(cj*DF.CNX+ci)});
+/* hooks without touching the shared files: a re-baked floor (build, era) refreshes the mask; save / load / reset keep WMAX */
+{const f0=bakeFloor;bakeFloor=function(){const r=f0.apply(this,arguments);dfInval();return r}}
+const DFKEY='molten.dirtA';
+{const s0=grimeSave;grimeSave=function(){s0.apply(this,arguments);try{const hx=Math.ceil(GNX/2),hy=Math.ceil(GNY/2),b=new Uint8Array(hx*hy);
+  for(let j=0;j<hy;j++)for(let i=0;i<hx;i++){const c=(j*2)*GNX+i*2;let m=DF.wmax[c];if(i*2+1<GNX)m=max(m,DF.wmax[c+1]);if(j*2+1<GNY){m=max(m,DF.wmax[c+GNX]);if(i*2+1<GNX)m=max(m,DF.wmax[c+GNX+1])}b[j*hx+i]=Math.round(255*min(1,m))}
+  if(!b.some(v=>v)){localStorage.removeItem(DFKEY);return}
+  let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));localStorage.setItem(DFKEY,JSON.stringify({v:1,seed:S.dirtSeed||0,d:btoa(s)}))}catch(e){}}}
+{const l0=grimeLoad;grimeLoad=function(){l0.apply(this,arguments);try{DF.wmax.fill(0);const o=JSON.parse(localStorage.getItem(DFKEY)||'null');const hx=Math.ceil(GNX/2),hy=Math.ceil(GNY/2);
+  if(o&&o.v===1&&o.seed===(S.dirtSeed||0)){const s=atob(o.d);if(s.length===hx*hy)for(let j=0;j<GNY;j++)for(let i=0;i<GNX;i++)DF.wmax[j*GNX+i]=s.charCodeAt((j>>1)*hx+(i>>1))/255}
+  dfWmaxTick()}catch(e){}dfFlush(false)}}
+{const r0=grimeReset;grimeReset=function(){r0.apply(this,arguments);DF.wmax.fill(0);DF.damp.fill(-1e9);try{localStorage.removeItem(DFKEY)}catch(e){}dfFlush(false)}}
+/* test / profiling hook (read only) */
+try{window.__dirtFloor={DF,perf:()=>{const s=DF.st;return{frames:s.frames,avgMs:+(s.t/max(1,s.frames)).toFixed(3),maxMs:+s.maxf.toFixed(2),bakes:s.bakes,bakeMs:+s.bake.toFixed(1),stale:s.stale,chunks:DF.cache.size,atlasMs:+(s.atlMs||0).toFixed(1),sliceMax:+(s.slMax||0).toFixed(2),maskMax:+(s.mkMax||0).toFixed(2),memMB:+(DF.mem/1e6).toFixed(2)}},reset:()=>{const s=DF.st;s.t=s.bake=s.maxf=s.slMax=s.mkMax=0;s.frames=s.bakes=s.stale=0},flush:()=>dfFlush(true)}}catch(e){}
+/* ================= 5k – dirt and wear on machines (dirt v2, agent B) =================
+   Every SK.box drawn in the world pass (DIRT_W, set by draw()) gets its own baked wear overlay, clipped to the box's shape and drawn
+   with one drawImage right after the box (so labels, gauges and parts drawn on top stay clean).
+   What a real melt shop / rolling mill does to its equipment, side-view convention (top = up, gravity runs down the box):
+     – dust and ash settle on the top edge and ledges (a light band with a ragged lower edge, specks fading downwards)
+     – grime collects towards the bottom (splash, foot traffic, oily dust) with an irregular upper edge, not a gradient wash
+     – rust blooms at bolts, corners and seams and runs DOWN in tapered streaks
+     – hydraulic oil weeps from fittings and runs down into a dark stain at the base
+     – paint chips off at edges and corners (edge-wear mask: corner-biased clusters), bare steel shows, scratches
+     – heat tint near the furnace, ladles, pit, caster and reheating furnace (straw → brown → purple → blue, hot side first)
+     – mineral tide lines and damp streaks near cooling water
+     – soot smudges where the dust is soot/coal
+   How much: dust D from the 5c amount model at the box's WORLD position (cleaned by the sweeper), wear A from era × zone × a seeded
+   per-object factor (some machines are new, some beaten – different every playthrough), heat H and water Wt from position.
+   Every feature has a seeded threshold, so a machine gets dirtier gradually and keeps its own pattern. The look is rebaked only when
+   a quantized level changes (a few bakes per frame at most), so a frame costs ~1 drawImage per dirty box.
+   Boxes skipped: other canvases, the overlay/UI pass, translucent fills (UI plates), light/white (future plant, glass, labels),
+   glowing or red-hot fills, tiny parts (< 10×8), huge backgrounds, and boxes whose size changes every frame (bars, animations). */
+let DIRT_W=0;/* 1 while draw() paints the world (set in 5_draw), 0 for the overlay pass (pads, labels, gauges) */
+DIRT_ON=true;
+const DB={pipes:new Map(),q:[],BUD:.5,cxo:{willReadFrequently:true},scs:new Map(),ok:null,f:0,dn:-1,recs:new Map(),cls:new Map(),px:0,PXMAX:3.0e6,bt:0,nb:0,on:true,NZ:null,SP:null,sc:null,ms:0,n:0,prune:0,zr:null};
+/* ---------- deterministic rng ---------- */
+function dbRng(a){a|=0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* ---------- textures: tileable value-noise mottle and clustered specks (alpha masks), built once ---------- */
+function dbTex(){const N=160,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c};
+ const a=mk(),b=mk(),x=a.getContext('2d'),y=b.getContext('2d');if(!x||!x.createImageData||!x.putImageData)return false;
+ const ia=x.createImageData(N,N),ib=y.createImageData(N,N);if(!ia||!ia.data||!ib||!ib.data)return false;
+ const R=dbRng(9137),lat=P=>{const v=new Float32Array(P*P);for(let i=0;i<v.length;i++)v[i]=R();return v},L=[[5,lat(5),.5],[10,lat(10),.28],[20,lat(20),.15],[40,lat(40),.07]];
+ const vn=(l,px,py)=>{const P=l[0],V=l[1],fx=px/N*P,fy=py/N*P,x0=Math.floor(fx),y0=Math.floor(fy),u=fx-x0,v=fy-y0,s=u*u*(3-2*u),t=v*v*(3-2*v),
+  i0=x0%P,j0=y0%P,i1=(x0+1)%P,j1=(y0+1)%P;return(V[j0*P+i0]*(1-s)+V[j0*P+i1]*s)*(1-t)+(V[j1*P+i0]*(1-s)+V[j1*P+i1]*s)*t};
+ for(let py=0;py<N;py++)for(let px=0;px<N;px++){let n=0;for(const l of L)n+=vn(l,px,py)*l[2];n=n/1;/* ~0.5 mean */
+  const m=Math.max(0,Math.min(1,(n-.32)*2.2));ia.data[(py*N+px)*4+3]=Math.round(255*m*m)}
+ x.putImageData(ia,0,0);
+ /* specks: clusters of 1–3 px grains, density modulated by the mottle */
+ for(let i=0;i<N*N;i++)ib.data[i*4+3]=0;
+ for(let k=0;k<2600;k++){let px=Math.floor(R()*N),py=Math.floor(R()*N);const m=ia.data[(py*N+px)*4+3]/255;if(R()>.25+m)continue;const s=R()<.82?1:R()<.8?2:3,al=110+R()*145;
+  for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){if(s>1&&R()<.3)continue;const q=(((py+dy)%N)*N+(px+dx)%N)*4+3;ib.data[q]=Math.max(ib.data[q],al)}}
+ y.putImageData(ib,0,0);DB.NZ=a;DB.SP=b;return true}
+function dbInit(){if(DB.ok!==null)return DB.ok;try{DB.ok=!!dbTex()}catch(e){DB.ok=false}if(!DB.ok)DIRT_ON=false;return DB.ok}
+/* ---------- fill classes: what may get dirty, and whether it is paint or bare steel ---------- */
+function dbCls(fill){let c=DB.cls.get(fill);if(c!==undefined)return c;c=null;try{let r,g,b,a=1;
+  if(typeof fill==='string'&&fill[0]==='#'){[r,g,b]=hx(fill)}else if(typeof fill==='string'&&fill.startsWith('rgb')){const m=fill.match(/[\d.]+/g);if(m){r=+m[0];g=+m[1];b=+m[2];if(m.length>3)a=+m[3]}}
+  if(r!=null&&a>=.95){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=(.299*r+.587*g+.114*b)/255,sat=mx?(mx-mn)/mx:0;
+   const hot=sat>.6&&b<g*.5&&r>g*1.7;/* heat-table reds/oranges: glowing or cooling metal */
+   if(lum<=.66&&mx<240&&!hot){const paint=sat>.32&&lum>.17,hue=paint?Math.round(Math.atan2(1.732*(g-b),2*r-g-b)/1.0472+6)%6:0;
+    c={r,g,b,lum,paint,k:(paint?'p'+hue:'n')+Math.round(lum*8),yel:paint&&r>150&&g>110&&b<80}}}}catch(e){c=null}
+ if(DB.cls.size>4000)DB.cls.clear();DB.cls.set(fill,c);return c}
+/* ---------- the amount model at a world position ---------- */
+const DB_DC=[[150,145,136],[66,60,55],[156,78,46],[128,86,52]];/* dust on a machine: ash, soot, oxide, rust (a touch lighter than on the floor) */
+function dbZoneRate(x,y){for(const z of ZONES){if(x>=z.x0&&x<z.x1&&y>=z.y0&&y<z.y1){const c=ZDUST[z.id];return c?.55+.45*Math.min(1.2,c[1]):.6}}return .6}
+function dbHeat(x,y){if(FUT())return 0;let h=0;const S_=(sx,sy,R,k)=>{const d=hyp(x-sx,y-sy);if(d<R){const v=(1-d/R);h=max(h,v*v*k)}};
+ try{S_(F.x,F.y,300,1);S_(POS.tapPad.x,POS.tapPad.y+60,170,.7);S_(POS.pit.x,POS.pit.y,200,.85);S_(POS.slagp.x,POS.slagp.y,140,.6);
+  if(B_('lf'))S_(POS.lf.x,POS.lf.y,170,.7);if(B_('strang'))S_(1470,800,210,.6);if(B_('vv'))S_(POS.gjv.x,POS.gjv.y,230,.85);if(!rjClosed())S_(POS.rjF.x,POS.rjF.y,300,.9)}catch(e){}return min(1,h)}
+function dbWater(x,y){if(FUT())return 0;let w=0;try{if(B_('tc')&&x>=2916&&x<3140&&y>=316&&y<940)w=.8;for(const q of PUD){const d=hyp(x-q.x,y-q.y),R=q.r+110;if(d<R)w=max(w,(1-d/R)*1.1)}
+  if(B_('strang'))w=max(w,.7*max(0,1-hyp(x-1500,y-900)/240))}catch(e){}return min(1,w)}
+function dbSample(o){const pts=[[.5,.5],[.15,.2],[.85,.2],[.15,.8],[.85,.8]],d=[0,0,0,0];let n=0;
+ for(const[u,v]of pts){const c=gcell(o.wx+(u-.5)*o.w,o.wy+(v-.5)*o.h);if(c<0)continue;for(let k=0;k<4;k++)d[k]+=DU[k][c];n++}
+ const tot=d[0]+d[1]+d[2]+d[3];o.D=n?min(1,tot/n*o.dv):0;
+ /* dust colour = mix of the kinds */let r=0,g=0,b=0;if(tot>0){for(let k=0;k<4;k++){r+=DB_DC[k][0]*d[k];g+=DB_DC[k][1]*d[k];b+=DB_DC[k][2]*d[k]}r/=tot;g/=tot;b/=tot}else{[r,g,b]=DB_DC[0]}
+ o.dc=[r|0,g|0,b|0];o.soot=tot>0?d[1]/tot:0;
+ o.A=FUT()?.05*o.av:min(1,(.3+.7*dirt())*dbZoneRate(o.wx,o.wy)*o.av);
+ o.H=dbHeat(o.wx,o.wy);o.Wt=dbWater(o.wx,o.wy);
+ if(o.H>0){/* side towards the heat */let bx=F.x,by=F.y,bd=1e9;for(const[sx,sy]of[[F.x,F.y],[POS.pit.x,POS.pit.y],[POS.lf.x,POS.lf.y],[1470,800],[POS.gjv.x,POS.gjv.y],[POS.rjF.x,POS.rjF.y],[POS.slagp.x,POS.slagp.y]]){const dd=hyp(o.wx-sx,o.wy-sy);if(dd<bd){bd=dd;bx=sx;by=sy}}
+  const dx=bx-o.wx,dy=by-o.wy;o.hs=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
+ const q=Math.round(o.D*7),qa=Math.round(o.A*6),qh=Math.round(o.H*4),qw=Math.round(o.Wt*3),dk=o.soot>.5?1:o.dc[0]>o.dc[2]*1.5?2:0;
+ const L=q+'.'+qa+'.'+qh+'.'+qw+'.'+dk+'.'+(o.hs|0);o.empty=!q&&!qa&&!qh&&!qw;return L}
+/* ---------- bake one object's overlay ---------- */
+const cs=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+/* scratch canvases sized exactly to the bake (drawImage snapshots the whole source canvas: one big shared scratch cost ~1 ms a use) */
+function dbScratch(w,h){w=Math.ceil(w);h=Math.ceil(h);const k=w+'x'+h;let s=DB.scs.get(k);if(!s){if(DB.scs.size>24)DB.scs.clear();s=document.createElement('canvas');s.width=w;s.height=h;s.x=s.getContext('2d',DB.cxo);DB.scs.set(k,s)}
+ DB.sc=s;const x=s.x;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);return x}
+/* a texture (alpha mask) tinted with a colour, optionally faded by a vertical alpha ramp, composited into b */
+/* draw into a scratch canvas covering only the region rg=[x0,y0,x1,y1] (box units; default the whole box), break it up with a texture
+   (destination-in keeps texture-shaped bits, destination-out punches holes), composite into b at alpha a */
+function dbMask(b,o,fn,tex,sc,R,a,mode,ta,rg){const W=o.w,H=o.h,s=o.s,x0=rg?Math.max(0,rg[0]):0,y0=rg?Math.max(0,rg[1]):0,x1=rg?Math.min(W,rg[2]):W,y1=rg?Math.min(H,rg[3]):H;
+ if(x1-x0<.5||y1-y0<.5||a<=.004)return;const px=Math.floor(x0*s),py=Math.floor(y0*s),x=dbScratch(Math.ceil(x1*s)-px,Math.ceil(y1*s)-py);x.setTransform(s,0,0,s,-px,-py);fn(x);
+ x.globalCompositeOperation=mode||'destination-in';x.globalAlpha=ta==null?1:ta;const k=s*sc,ox=(R()*160)|0,oy=(R()*160)|0;x.setTransform(k,0,0,k,-ox*k-px,-oy*k-py);x.fillStyle=x.createPattern(tex,'repeat');x.fillRect(ox+x0/sc-1,oy+y0/sc-1,(x1-x0)/sc+3,(y1-y0)/sc+3);
+ b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=Math.max(0,Math.min(1,a));b.drawImage(DB.sc,px,py);b.restore()}
+/* a texture tinted with a colour, optionally faded by a vertical ramp (fractions of H) */
+function dbTint(b,o,tex,col,a,ramp,sc,R){const W=o.w,H=o.h,rg=ramp?[0,Math.max(0,ramp[0]*H),W,Math.min(H,ramp[1]*H)]:null;
+ dbMask(b,o,x=>{if(ramp){const g=x.createLinearGradient(0,ramp[0]*H,0,ramp[1]*H);g.addColorStop(0,cs(col,1));g.addColorStop(1,cs(col,0));x.fillStyle=g}else x.fillStyle=cs(col,1);x.fillRect(0,0,W,H)},tex,sc||1,R,a,'destination-in',1,rg)}
+const DB_RUST=[[150,72,30],[124,60,28],[172,94,42],[104,54,30],[140,84,44]];
+function dbStreak(b,x,y0,len,wid,col,a,R){const n=6,pts=[];let xx=x;for(let i=0;i<=n;i++){pts.push([xx,y0+len*i/n]);xx+=(R()-.5)*wid*.5}
+ const g=b.createLinearGradient(0,y0,0,y0+len);g.addColorStop(0,cs(col,a));g.addColorStop(.35,cs(col,a*.75));g.addColorStop(1,cs(col,0));b.fillStyle=g;
+ b.beginPath();for(let i=0;i<=n;i++){const t=i/n,w=wid*(1-t*.75)/2;b[i?'lineTo':'moveTo'](pts[i][0]-w,pts[i][1])}for(let i=n;i>=0;i--){const t=i/n,w=wid*(1-t*.75)/2;b.lineTo(pts[i][0]+w,pts[i][1])}b.closePath();b.fill()}
+function* dbBakeG(o){const W=o.w,H=o.h,s=o.s,cw=Math.ceil(W*s),ch=Math.ceil(H*s);
+ const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const b=cv.getContext('2d',DB.cxo);const E0=o.empty,done=()=>{if(o.cv)DB.px-=o.cv.width*o.cv.height;o.cv=E0?null:cv;if(o.cv)DB.px+=cw*ch};
+ if(E0){done();return}b.setTransform(s,0,0,s,0,0);
+ const R=dbRng(o.seed),D=o.D,A=o.A,Hh=o.H,Wt=o.Wt,up=o.up,dc=o.dc,cl=o.cls,P=W+H,ar=W*H,dark=[dc[0]*.3+10,dc[1]*.3+9,dc[2]*.3+8],sm=(v,t,k)=>Math.max(0,Math.min(1,(v-t)*(k||4)));
+ b.save();
+ yield;
+ /* faded, chalky paint on old painted machines */if(cl.paint&&A>.25){b.fillStyle=cs([120,116,108],.1*A);b.fillRect(0,0,W,H)}
+ yield;
+ /* overall mottle: uneven film of dirt */{const k=(.02+.09*D+.05*A)*(cl.lum>.4?.5:1);if(k>.04)dbTint(b,o,DB.NZ,dark,k,null,.5+R()*.6,R)}
+ yield;
+ /* heat tint from the hot side: blue/grey burnt edge, purple, brown, straw */
+ if(Hh>.05){const hs=o.hs|0,dep=Math.min(hs%2?W:H,14+46*Hh),a=.16+.4*Hh;
+  dbMask(b,o,x=>{const g=hs===0?x.createLinearGradient(0,0,0,dep):hs===2?x.createLinearGradient(0,H,0,H-dep):hs===1?x.createLinearGradient(W,0,W-dep,0):x.createLinearGradient(0,0,dep,0);
+   g.addColorStop(0,cs([54,62,96],1));g.addColorStop(.22,cs([92,62,98],.85));g.addColorStop(.48,cs([126,82,48],.65));g.addColorStop(.75,cs([196,164,92],.4));g.addColorStop(1,cs([196,164,92],0));x.fillStyle=g;x.fillRect(0,0,W,H)},DB.NZ,.5+R()*.4,R,a);
+  if(Hh>.45)dbMask(b,o,x=>{const g=hs===0?x.createLinearGradient(0,0,0,dep*.6):hs===2?x.createLinearGradient(0,H,0,H-dep*.6):hs===1?x.createLinearGradient(W,0,W-dep*.6,0):x.createLinearGradient(0,0,dep*.6,0);
+   g.addColorStop(0,'rgba(20,17,15,1)');g.addColorStop(1,'rgba(20,17,15,0)');x.fillStyle=g;x.fillRect(0,0,W,H)},DB.NZ,.35,R,.5*(Hh-.3))}
+ yield;
+ /* grime towards the bottom with a ragged upper edge (splash, boots, oily dust) */
+ if(up){const t0=.42+R()*.22,k=.22*A+.48*D;if(k>.04){
+  dbMask(b,o,x=>{const g=x.createLinearGradient(0,H*t0,0,H);g.addColorStop(0,cs(dark,0));g.addColorStop(.55,cs(dark,k*.7));g.addColorStop(1,cs(dark,k*1.25));x.fillStyle=g;x.fillRect(0,H*t0,W,H)},DB.NZ,.5,R,1,'destination-in',1,[0,H*t0,W,H]);
+  const g=b.createLinearGradient(0,H*.82,0,H);g.addColorStop(0,cs(dark,0));g.addColorStop(1,cs(dark,k*.7));b.fillStyle=g;b.fillRect(0,H*.82,W,H*.18)}}
+ yield;
+ /* mineral tide lines and damp near cooling water */
+ if(Wt>.05){const n=2+Math.floor(R()*3);for(let i=0;i<n;i++){const th=R()*.7;if(Wt<th)continue;const y=H*(.5+R()*.42),k=sm(Wt,th,3);
+   b.fillStyle=cs([34,44,52],.16*k);b.beginPath();b.moveTo(0,y);for(let xx=0;xx<=W;xx+=3)b.lineTo(xx,y+Math.sin(xx*.35+i*2)*1.2+(R()-.5)*.8);b.lineTo(W,H);b.lineTo(0,H);b.closePath();b.fill();
+   b.strokeStyle=cs([214,218,206],.3*k);b.lineWidth=.6;b.beginPath();b.moveTo(0,y);for(let xx=0;xx<=W;xx+=3)b.lineTo(xx,y+Math.sin(xx*.35+i*2)*1.2);b.stroke()}
+  const m=Math.floor(R()*3);for(let i=0;i<m;i++){const th=R()*.8;if(Wt>th&&up)dbStreak(b,R()*W,H*R()*.3,H*(.3+R()*.5),1+R()*1.5,[220,224,214],.22*sm(Wt,th),R)}}
+ yield;
+ /* oil: hydraulic weeps from a fitting, running down into a dark stain */
+ {const pOil=cl.yel?.75:o.mill?.7:cl.paint?.45:.3,n=R()<pOil?1+(R()<.35?1:0):0;for(let i=0;i<n;i++){const th=.15+R()*.6,x=W*(.1+R()*.8),y=H*(.15+R()*.45),len=(H-y)*(.6+R()*.4),wd=.9+R()*1.6;
+   if(!up||A<th)continue;const k=sm(A,th,3);b.fillStyle=cs([24,20,17],.55*k);b.beginPath();b.arc(x,y,wd*.8,0,TAU);b.fill();dbStreak(b,x,y,len,wd*1.3,[22,19,16],.6*k,R);
+   if(y+len>H*.9){b.fillStyle=cs([18,16,14],.5*k);b.beginPath();b.ellipse(x+(R()-.5)*2,H,wd*2.5+R()*4,wd*1.6+R()*2.5,0,0,TAU);b.fill()}
+   b.strokeStyle=cs([255,255,255],.12*k);b.lineWidth=.4;b.beginPath();b.moveTo(x-wd*.2,y+1);b.lineTo(x-wd*.15,y+len*.6);b.stroke()}}
+ yield;
+ /* rust: blooms at bolts, corners and seams, streaks running down */
+ {const ins=2.2+R()*1.5,src=[];if(W>16){src.push([ins,ins,.25],[W-ins,ins,.3]);if(H>26)src.push([ins,H-ins,.55],[W-ins,H-ins,.6])}
+  const nSeam=Math.floor(W/16*(.5+R()));for(let i=0;i<nSeam;i++)src.push([W*(.12+R()*.76),R()<.6?R()*1.5:H*(.2+R()*.4),.2+R()*.65]);
+  for(const[x,y,t0]of src){const th=Math.min(.95,t0*.8+R()*.45),bolt=R()<.5;if(A<th)continue;const k=sm(A,th,3),col=DB_RUST[Math.floor(R()*DB_RUST.length)];
+   const g=b.createRadialGradient(x,y,0,x,y,2.2+R()*2.5*k);g.addColorStop(0,cs(col,.65*k));g.addColorStop(1,cs(col,0));b.fillStyle=g;b.beginPath();b.arc(x,y,5,0,TAU);b.fill();
+   if(bolt){b.fillStyle=cs([30,24,20],.55*k);b.beginPath();b.arc(x,y,.75,0,TAU);b.fill()}
+   if(up&&y<H*.8){const len=Math.min(H-y,(H*(.25+R()*.55))*(.5+A*.6));dbStreak(b,x+(R()-.5),y+.8,len,1.4+R()*2.8*k,col,.62*k+.2,R);if(R()<.5)dbStreak(b,x+(R()-.5)*1.5,y+.8,len*.6,.6,col.map(v=>v*.75),.4*k,R)}}}
+ yield;
+ /* paint chips and worn edges: corner-biased clusters (edge-wear mask) */
+ {const nc=Math.round(P/10*(.5+R())),metal=cl.paint?[118,121,124]:[112,62,34];
+  for(let c=0;c<nc;c++){const th=.12+R()*.85,e=R(),u=R(),tt=R()<.65?(R()<.5?u*u*.32:1-u*u*.32):R(),m=1+Math.floor(R()*4);
+   const side=e<.27?0:e<.62?2:e<.81?1:3;/* 0 top, 1 right, 2 bottom (kicked, scraped), 3 left */
+   if(A*(cl.paint?1.15:.8)<th)continue;const k=sm(A*(cl.paint?1.15:.8),th,4);
+   let bx=side===0||side===2?tt*W:side===1?W:0,by=side===1||side===3?tt*H:side===2?H:0;
+   for(let j=0;j<m;j++){const sz=(.7+R()*2.1)*(.6+k*.7),ix=bx+(R()-.5)*5+(side===3?R()*1.6:side===1?-R()*1.6:0),iy=by+(R()-.5)*(side%2?5:1)+(side===0?R()*1.6:side===2?-R()*1.6:0);
+    b.beginPath();const nv=5+Math.floor(R()*3);for(let v=0;v<nv;v++){const a=v/nv*TAU+R()*.5,rr=sz*(.45+R()*.6);b[v?'lineTo':'moveTo'](ix+Math.cos(a)*rr*1.3,iy+Math.sin(a)*rr*.85)}b.closePath();
+    b.fillStyle=cs([0,0,0],.3*k);b.save();b.translate(.35,.45);b.fill();b.restore();b.fillStyle=cs(metal,Math.min(1,1.05*k));b.fill();
+    if(cl.paint&&sz>1.2&&R()<.6){b.fillStyle=cs(DB_RUST[0],.6*k);b.beginPath();b.arc(ix,iy,sz*.35,0,TAU);b.fill()}}}}
+ yield;
+ /* worn edges: bare steel polished bright by knocks and hands, in broken runs, corner-biased */
+ {const lc=cl.paint?[150,152,150]:[132,134,136],n=Math.round(P/18*(.4+R()));b.lineCap='round';for(let i=0;i<n;i++){const th=.15+R()*.8;if(A<th)continue;const k=sm(A,th,3),side=R()<.3?0:R()<.5?2:R()<.5?1:3,u=R(),t=R()<.6?(R()<.5?u*u*.3:1-u*u*.3):R(),l=(2+R()*9)*(.6+k*.6),ins=.6+R()*.6;
+   b.strokeStyle=cs(lc,.45*k+.1);b.lineWidth=.5+R()*.6;b.beginPath();if(side%2===0){const y=side?H-ins:ins,x0=Math.max(0,t*W-l/2);b.moveTo(x0,y);b.lineTo(Math.min(W,x0+l),y+(R()-.5)*.5)}else{const x=side===1?W-ins:ins,y0=Math.max(0,t*H-l/2);b.moveTo(x,y0);b.lineTo(x+(R()-.5)*.5,Math.min(H,y0+l))}b.stroke()}b.lineCap='butt'}
+ yield;
+ /* scratches: bright metal lines with a dark lip, mostly near-horizontal, low on the box */
+ {const n=Math.round(ar/700*(.3+R()));for(let i=0;i<n;i++){const th=.2+R()*.8;if(A<th)continue;const k=sm(A,th,3),x=R()*W,y=H*(.35+R()*.6),l=3+R()*Math.min(16,W*.4),a=(R()-.5)*.7;
+  b.lineWidth=.45;b.strokeStyle=cs([196,198,196],.35*k);b.beginPath();b.moveTo(x,y);b.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);b.stroke();
+  b.strokeStyle=cs([0,0,0],.22*k);b.beginPath();b.moveTo(x,y+.5);b.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l+.5);b.stroke()}}
+ yield;
+ /* soot smudges rising from the top where the dust is soot or the box is hot */
+ {const sk=o.soot*D+.5*Hh;if(sk>.08){const n=1+Math.floor(R()*2);for(let i=0;i<n;i++){const x=W*(.15+R()*.7),rr=Math.max(4,W*(.12+R()*.2)),g=b.createRadialGradient(x,0,0,x,0,rr*1.6);
+   g.addColorStop(0,cs([16,14,13],.62*Math.min(1,sk)));g.addColorStop(1,cs([16,14,13],0));b.fillStyle=g;b.save();b.scale(1,1.4);b.beginPath();b.arc(x,0,rr*1.6,0,TAU);b.fill();b.restore()}}}
+ yield;
+ /* furnace mouths: soot blown up over the shell above the opening, and a crust of slag and skull around it */
+ if(o.p&&o.p.mouth){const k=o.ls,[mx,my,mr]=o.p.mouth.map(v=>v*k),sa=.35+.5*Math.max(A,D);
+  dbMask(b,o,x=>{const g=x.createRadialGradient(mx,my-mr*.4,mr*.6,mx,my-mr*.4,mr*2.6);g.addColorStop(0,'rgba(14,12,11,1)');g.addColorStop(1,'rgba(14,12,11,0)');x.fillStyle=g;x.fillRect(0,0,W,H)},DB.NZ,.45,R,sa);
+  dbCrust(b,mx,my,mr*1.08,mr*.32,A,R,1)}
+ /* torpedo: slag and iron spilled over the mouth, frozen in runs down the shell */
+ if(o.kind==='e'){const n=3+Math.floor(R()*5);for(let i=0;i<n;i++){const th=R()*.8;if(A<th*.9)continue;const k=sm(A,th*.9,3),a=(R()-.5)*2.6,x0=W/2+Math.sin(a)*15,y0=H*.225+Math.abs(Math.cos(a))*6,
+   col=R()<.6?[92,86,80]:[70,52,44];dbStreak(b,x0,y0,(H-y0)*(.3+R()*.6),2+R()*3,col,.75*k,R);b.fillStyle=cs(col,.8*k);b.beginPath();b.ellipse(x0,y0,2+R()*3,1.5+R()*1.5,R(),0,TAU);b.fill();
+   b.fillStyle=cs([150,144,136],.35*k);b.beginPath();b.ellipse(x0-.6,y0-.5,1.2,.6,0,0,TAU);b.fill()}}
+ yield;
+ /* dust: specks fading downwards over the face, and a settled band on the top edge with a ragged lower edge */
+ if(D>.04){dbTint(b,o,DB.SP,dc,.28+.72*D,up?[-.1,.75+.25*D]:null,.5+R()*.35,R);
+  if(up){const bh=Math.min(H*.32,.7+D*Math.min(6,H*.18))*(.5+o.dv*.6),nk=4+Math.floor(R()*4),kv=[];for(let i=0;i<=nk;i++)kv.push(R());const c1=R()<.4,c2=R()<.4,jit=[];for(let i=0;i<64;i++)jit.push(R());
+   dbMask(b,o,x=>{x.fillStyle=cs(dc,1);
+    /* thickness wanders along the edge (smooth 1-D noise), with bare gaps where it slid off */
+    x.beginPath();x.moveTo(0,0);let q=0;for(let xx=0;xx<=W;xx+=1){const f=xx/W*nk,i=Math.floor(f),u=f-i,v=kv[i]*(1-u*u*(3-2*u))+kv[Math.min(nk,i+1)]*u*u*(3-2*u),h=bh*Math.max(0,(v-.18)*1.5);x.lineTo(xx,h+(h>0?(jit[q++&63]-.5)*.6:0))}x.lineTo(W,0);x.closePath();x.fill();
+    for(let xx=0;xx<W;xx+=2+jit[q++&63]*4){const v=kv[Math.floor(xx/W*nk)];if(v<.35)continue;x.beginPath();x.ellipse(xx,bh*v,1+jit[q++&63]*2,bh*v*(.3+jit[q++&63]*.8),0,0,TAU);x.fill()}
+    /* drifts piled in the corners */if(c1){x.beginPath();x.ellipse(0,0,W*.035+D*2.5,bh*1.5,0,0,TAU);x.fill()}if(c2){x.beginPath();x.ellipse(W,0,W*.035+D*2.5,bh*1.5,0,0,TAU);x.fill()}},
+    DB.SP,.45,R,Math.min(1,.4+.7*D),'destination-out',.5,[0,0,W,bh*2.6+2]);
+   /* the lit lip of the dust layer */b.fillStyle=cs([Math.min(255,dc[0]+40),Math.min(255,dc[1]+40),Math.min(255,dc[2]+38)],.25*D);b.fillRect(0,0,W,Math.min(.8,bh*.4))}}
+ b.restore();/* the box's shape, once (cheaper than clipping every layer) */b.globalCompositeOperation='destination-in';b.fillStyle='#000';if(o.kind==='e'){b.beginPath();b.ellipse(W/2,H/2,W/2,H/2,0,0,TAU)}else if(o.p&&o.p.circ){const k=o.ls;b.beginPath();for(const c of o.p.circ){b.moveTo(c[0]*k+c[2]*k,c[1]*k);b.arc(c[0]*k,c[1]*k,c[2]*k,0,TAU)}}else rrPath(b,W,H,o.r);b.fill();
+ if(o.p&&o.p.clear){const k=o.ls;b.globalCompositeOperation='destination-out';for(const c of o.p.clear){b.beginPath();b.ellipse(c[0]*k,c[1]*k,c[2]*k,(c[3]||c[2])*k,0,0,TAU);b.fill()}}
+ if(o.kind==='e'){/* keep the torpedo's mouth clear */b.globalCompositeOperation='destination-out';b.beginPath();b.ellipse(W/2,H*.225,14,7,0,0,TAU);b.fill()}b.globalCompositeOperation='source-over';done()}
+function dbBake(o){const g=dbBakeG(o);while(!g.next().done);}
+/* uneven arcs of frozen slag/skull around a circle (x,y,r), growing inwards by up to tk */
+function dbCrust(b,x0,y0,r,tk,A,R,sq){const sm=(v,t)=>Math.max(0,Math.min(1,(v-t)*3)),segs=2+Math.floor(R()*3);for(let i=0;i<segs;i++){const th=R()*.7;if(A<th)continue;const k=sm(A,th),a0=R()*TAU,len=(.6+R()*1.6)*(.4+A),N=Math.max(8,Math.round(len*24)),t2=tk*(.5+R()*.6)*(.6+k*.7),
+  col=R()<.7?[86,80,74]:[70,56,48],kv=[];for(let n=0;n<=N;n++)kv.push(.55+R()*.45);const P=[];
+  for(let n=0;n<=N;n++){const a=a0+len*n/N,ro=r*(1+(R()-.5)*.03);P.push([x0+Math.cos(a)*ro,y0+Math.sin(a)*ro*(sq||1)])}
+  for(let n=N;n>=0;n--){const t=n/N,a=a0+len*t,ri=r-t2*Math.sin(PI*t)*kv[n];P.push([x0+Math.cos(a)*ri,y0+Math.sin(a)*ri*(sq||1)])}
+  b.fillStyle=cs([0,0,0],.3*k);b.beginPath();P.forEach((p,q)=>b[q?'lineTo':'moveTo'](p[0]+.5,p[1]+.6));b.fill();b.fillStyle=cs(col,.92*k);b.beginPath();P.forEach((p,q)=>b[q?'lineTo':'moveTo'](p[0],p[1]));b.fill();
+  for(let n=0;n<N*2;n++){const t=R(),a=a0+len*t,rr=r-t2*Math.sin(PI*t)*R(),c=R()<.5?[124,118,110]:[44,38,34];b.fillStyle=cs(c,.6*k);b.fillRect(x0+Math.cos(a)*rr-.4,y0+Math.sin(a)*rr*(sq||1)-.4,.5+R()*.8,.5+R()*.8)}}}
+/* ---------- round tops seen from above (silos, tanks, furnace roofs, stack caps): p.hole clear centre, p.soot [[angle,radius]] sooty
+   openings, p.slag [angles] slag build-up at the rim (door, tap hole), p.clear [[x,y,r]] spots kept clean (electrodes), p.lime light dust ---------- */
+function* dbBakeC(o){const W=o.w,s=o.s,r=W/2,cw=Math.ceil(W*s);const cv=document.createElement('canvas');cv.width=cw;cv.height=cw;const b=cv.getContext('2d',DB.cxo);b.setTransform(s,0,0,s,s*r,s*r);
+ const p=o.p||{},R=dbRng(o.seed),A=o.A,D=o.D,dc=p.lime?[196,190,176]:o.dc,dark=[dc[0]*.3+10,dc[1]*.3+9,dc[2]*.3+8],sm=(v,t,k)=>Math.max(0,Math.min(1,(v-t)*(k||4))),disc=x=>{x.translate(r,r);x.beginPath();x.arc(0,0,r,0,TAU)};
+ dbMask(b,o,x=>{disc(x);x.fillStyle=cs(dark,1);x.fill()},DB.NZ,.45+R()*.3,R,.08+.14*A+.1*D);
+ yield;
+ for(const[a,rr]of p.soot||[]){const x0=Math.cos(a)*rr*r,y0=Math.sin(a)*rr*r,rad=r*(.28+R()*.14);
+  dbMask(b,o,x=>{x.translate(r,r);const g=x.createRadialGradient(x0,y0,rad*.2,x0,y0,rad);g.addColorStop(0,'rgba(14,12,11,1)');g.addColorStop(1,'rgba(14,12,11,0)');x.fillStyle=g;x.beginPath();x.arc(x0,y0,rad,0,TAU);x.fill()},DB.NZ,.4,R,.35+.5*Math.max(A,D))}
+ yield;
+ for(const a of p.slag||[]){const k=Math.min(1,.4+A);for(let i=0;i<14;i++){const aa=a+(R()-.5)*.8,rr=r*(.84+R()*.14),sz=r*(.02+R()*.045)*(.6+k*.6),x=Math.cos(aa)*rr,y=Math.sin(aa)*rr;
+   b.fillStyle=cs([0,0,0],.3*k);b.beginPath();b.ellipse(x+.5,y+.6,sz*1.3,sz,aa,0,TAU);b.fill();b.fillStyle=cs(R()<.7?[88,82,76]:[64,50,42],.9*k);b.beginPath();b.ellipse(x,y,sz*1.3,sz,aa,0,TAU);b.fill()}
+  dbCrust(b,0,0,r*.97,r*.12,Math.min(1,A+.2),R)}
+ yield;
+ {const n=8+Math.floor(R()*8);for(let i=0;i<n;i++){const th=R()*.9;if(A<th)continue;const k=sm(A,th,3),a=i/n*TAU+R()*.2,x=Math.cos(a)*r*.93,y=Math.sin(a)*r*.93,col=DB_RUST[Math.floor(R()*DB_RUST.length)];
+  const g=b.createRadialGradient(x,y,0,x,y,1.8+2.6*k);g.addColorStop(0,cs(col,.75*k));g.addColorStop(1,cs(col,0));b.fillStyle=g;b.beginPath();b.arc(x,y,5,0,TAU);b.fill()}}
+ yield;
+ if(D>.04||p.lime){const dd=Math.max(D,p.lime?.35:0);dbMask(b,o,x=>{disc(x);x.fillStyle=cs(dc,1);x.fill()},DB.SP,.5,R,.25+.7*dd);
+  dbMask(b,o,x=>{x.translate(r,r);x.fillStyle=cs(dc,1);x.beginPath();x.arc(0,0,r,0,TAU);x.arc(0,0,r*(.9-.1*dd),0,TAU,true);x.fill()},DB.NZ,.35,R,.35+.6*dd)}
+ b.setTransform(s,0,0,s,s*r,s*r);b.globalAlpha=1;b.fillStyle='#000';b.globalCompositeOperation='destination-in';b.beginPath();b.arc(0,0,r,0,TAU);b.fill();b.globalCompositeOperation='destination-out';
+ if(p.hole){b.beginPath();b.arc(0,0,r*p.hole,0,TAU);b.fill()}for(const c of p.clear||[]){b.beginPath();b.arc(c[0]*o.ls,c[1]*o.ls,c[2]*o.ls,0,TAU);b.fill()}
+ if(o.cv)DB.px-=o.cv.width*o.cv.height;o.cv=cv;DB.px+=cw*cw}
+/* ---------- conveyor frames (belt-local, x along the belt): grease at every idler station, spillage and rust along both rails;
+   the moving belt itself stays clean (a static mark on a running belt would look painted on) ---------- */
+function* dbBakeK(o){const W=o.w,H=o.h,s=o.s,cw=Math.ceil(W*s),ch=Math.ceil(H*s);const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const b=cv.getContext('2d',DB.cxo);b.setTransform(s,0,0,s,0,0);
+ const R=dbRng(o.seed),A=o.A,D=Math.max(o.D,.15),dc=o.dc,rail=x=>{x.fillRect(0,0,W,4.2);x.fillRect(0,H-4.2,W,4.2)};
+ dbMask(b,o,x=>{x.fillStyle=cs([112,60,32],1);rail(x)},DB.NZ,.35,R,.25+.45*A);
+ yield;
+ for(let xx=4+R()*10;xx<W-3;xx+=14+R()*16){if(R()>.35+A*.6)continue;for(const y of[2.2,H-2.2]){if(R()<.35)continue;const rx=1.5+R()*3.5,k=.5+.5*A;
+   b.fillStyle=cs([18,16,14],.65*k);b.beginPath();b.ellipse(xx,y,rx,1.3+R()*.9,0,0,TAU);b.fill();b.fillStyle=cs([255,255,255],.12*k);b.fillRect(xx-rx*.5,y-.6,rx*.6,.35)}}
+ yield;
+ dbMask(b,o,x=>{x.fillStyle=cs(dc,1);rail(x)},DB.SP,.4,R,.35+.6*D);
+ b.globalCompositeOperation='destination-in';b.fillStyle='#000';rail(b);b.globalCompositeOperation='source-over';
+ if(o.cv)DB.px-=o.cv.width*o.cv.height;o.cv=cv;DB.px+=cw*ch}
+/* ---------- pipes: dust lying along the top in patches, grime underneath, rust at flanges and bends with a short run (drawn per frame, few strokes) ---------- */
+function dbPipe(g,p,w,col){if(w<3||!p||p.length<2)return;const cl=dbCls(col);if(!cl)return;if(DB.ok===null&&!dbInit())return;if(!DB.ok)return;
+ const dn=G.drawN|0;if(dn!==DB.dn){DB.dn=dn;dbFrame()}
+ const key=p[0][0].toFixed(0)+','+p[0][1].toFixed(0)+','+p[p.length-1][0].toFixed(0)+','+p.length+','+w;let q=DB.pipes.get(key);
+ if(!q){if(DB.pipes.size>500)DB.pipes.clear();const m=g.getTransform();if(!m||m.a==null)return;const mi=p[p.length>>1],wx=((m.a*mi[0]+m.c*mi[1]+m.e)/dpr-cssW/2-shx)/zoom+cam.x,wy=((m.b*mi[0]+m.d*mi[1]+m.f)/dpr-cssH/2-shy)/zoom+cam.y,
+   sd=(drand('pipe'+key+'@'+Math.round(wx/8)+','+Math.round(wy/8))*4294967296)|0,R=dbRng(sd),dash=[];for(let i=0;i<6;i++)dash.push(2+R()*14,1+R()*9);
+   q={wx,wy,w:w*2,h:w*2,seed:sd,dash,off:R()*40,av:Math.pow(R(),.85)*1.15+.3,dv:.55+R()*.9,nu:0};DB.pipes.set(key,q)}
+ if(DB.f>=q.nu){q.nu=DB.f+90+(q.seed&31);dbSample(q)}if(q.D<.04&&q.A<.08)return;const R=dbRng(q.seed),D=q.D,A=q.A,dc=q.dc;
+ const path=dy=>{g.beginPath();g.moveTo(p[0][0],p[0][1]+dy);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]+dy)};
+ const lc=g.lineCap,lj=g.lineJoin;g.lineCap='round';g.lineJoin='round';
+ if(D>.04){g.setLineDash(q.dash);g.lineDashOffset=q.off;path(-w*.3);g.strokeStyle=cs(dc,.3+.6*D);g.lineWidth=Math.max(.8,w*(.22+.18*D));g.stroke();g.setLineDash([])}
+ path(w*.28);g.strokeStyle=cs([20,18,16],.12+.2*Math.max(A,D));g.lineWidth=Math.max(.8,w*.3);g.stroke();
+ for(let i=0;i<p.length;i++){const th=R()*.9,[x,y]=p[i];if(A<th)continue;const k=Math.min(1,(A-th)*3),col=DB_RUST[Math.floor(R()*DB_RUST.length)];
+  g.fillStyle=cs(col,.7*k);g.beginPath();g.arc(x,y,w*.5,0,TAU);g.fill();g.fillStyle=cs(col,.45*k);g.fillRect(x-w*.12,y,w*.24,w*(.8+1.6*A))}
+ g.lineCap=lc;g.lineJoin=lj}
+function rrPath(b,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));b.beginPath();b.moveTo(r,0);b.arcTo(w,0,w,h,r);b.arcTo(w,h,0,h,r);b.arcTo(0,h,0,0,r);b.arcTo(0,0,w,0,r);b.closePath()}
+/* ---------- per frame ---------- */
+function dbFrame(){DB.f++;DB.bt=0;DB.nb=0;/* a new mill (new seed): every object gets a new look */const sd=dirtSeed();if(sd!==DB.seed){DB.seed=sd;dirtReset()}if(++DB.prune>=90){DB.prune=0;const f=DB.f;for(const[k,L]of DB.recs){for(let i=L.length-1;i>=0;i--){const o=L[i],age=f-o.f;if(age>(o.cv?2400:40)){if(o.cv)DB.px-=o.cv.width*o.cv.height;L.splice(i,1)}}if(!L.length)DB.recs.delete(k)}
+  if(DB.px>DB.PXMAX){const all=[];for(const L of DB.recs.values())for(const o of L)if(o.cv)all.push(o);all.sort((a,b)=>a.f-b.f);for(const o of all){if(DB.px<=DB.PXMAX*.8)break;DB.px-=o.cv.width*o.cv.height;o.cv=null;o.lvl=null}}}}
+function dirtBox(g,x,y,w,h,r,fill){if(!DIRT_W||!DB.on)return;const t0=performance.now();try{dbBox(g,x,y,w,h,r,fill)}catch(e){}DB.ms+=performance.now()-t0}
+function dbBox(g,x,y,w,h,r,fill){const cl=dbCls(fill);if(cl)dbObj(g,x,y,w,h,r,cl,'b')}
+/* one object: find its record (same kind and size, nearest to where it was last frame), keep its amounts fresh, bake, draw */
+function dbObj(g,x,y,w,h,r,cl,kind,p){if(DB.ok===null&&!dbInit())return;if(!DB.ok)return;
+ const dn=G.drawN|0;if(dn!==DB.dn){DB.dn=dn;dbFrame()}
+ const m=g.getTransform&&g.getTransform();if(!m||m.a==null)return;const ls=Math.hypot(m.a,m.b)/(dpr*zoom),ww=w*ls,wh=h*ls;if(ww<10||wh<8||ww*wh>260000)return;
+ const cx=x+w/2,cy=y+h/2,wx=((m.a*cx+m.c*cy+m.e)/dpr-cssW/2-shx)/zoom+cam.x,wy=((m.b*cx+m.d*cy+m.f)/dpr-cssH/2-shy)/zoom+cam.y;
+ const up=kind==='L'||kind==='C'||kind==='K'||Math.abs(m.b)<.2*Math.abs(m.a)&&m.a>0&&m.d>0;
+ const sk=kind+cl.k+'|'+Math.round(ww*2)+'|'+Math.round(wh*2)+'|'+Math.round(r)+(up?'u':'r');
+ let L=DB.recs.get(sk);if(!L){L=[];DB.recs.set(sk,L)}let o=null,bd=40;
+ for(let i=0;i<L.length;i++){const q=L[i];if(q.f===DB.f)continue;const d=Math.abs(q.wx-wx)+Math.abs(q.wy-wy);if(d<bd){bd=d;o=q}}
+ if(!o){if(L.length>24)return;const sd=drand(sk+'@'+Math.round(wx/6)+','+Math.round(wy/6)),R=dbRng(sd*4294967296);
+  o={kind,p:p||null,ls,mill:wx>1316&&wx<3140&&wy>316&&wy<1236,seed:(sd*4294967296)|0,wx,wy,sx:wx,sy:wy,f:0,seen:0,nu:0,lvl:null,cv:null,w:ww,h:wh,r:r*ls,up,cls:cl,
+   dv:.55+R()*.9,av:Math.pow(R(),.85)*1.15+.3,s:Math.max(1,Math.min(2.5,Math.sqrt(90000/(ww*wh))))};L.push(o)}
+ o.seen=o.f===DB.f-1?o.seen+1:1;o.f=DB.f;o.wx=wx;o.wy=wy;DB.n++;
+ if(o.seen<3)return;/* objects whose size flickers (bars, tweens) never settle: never baked */
+ if(DB.f>=o.nu||Math.abs(o.sx-wx)+Math.abs(o.sy-wy)>24){o.sx=wx;o.sy=wy;o.nu=DB.f+45+(o.seed&31);const L2=dbSample(o);if(L2!==o.lvlW)o.lvlW=L2}
+ if(o.lvl!==o.lvlW&&!o.job){o.job=kind==='L'?dbBakeL(o):kind==='C'?dbBakeC(o):kind==='K'?dbBakeK(o):dbBakeG(o);o.jl=o.lvlW;DB.q.push(o)}
+ if(DB.q.length&&DB.bt<DB.BUD)dbWork();
+ if(o.cv)g.drawImage(o.cv,x,y,w,h)}
+/* ---------- ladles (top view): skull of slag and steel on the lip, slag runs over the rim, heat-tinted and scaled shell, dust ----------
+   A ladle is relined every few dozen heats; the skull on the lip and the runs grow with wear A (era × zone × own age). */
+function* dbBakeL(o){const W=o.w,s=o.s,r=W/2,cw=Math.ceil(W*s);const cv=document.createElement('canvas');cv.width=cw;cv.height=cw;const b=cv.getContext('2d',DB.cxo);b.setTransform(s,0,0,s,s*r,s*r);
+ const R=dbRng(o.seed),A=Math.max(.15,o.A),D=o.D,dc=o.dc,sm=(v,t,k)=>Math.max(0,Math.min(1,(v-t)*(k||4)));
+ /* shell: heat tint bands and scale, broken up */
+ dbMask(b,o,x=>{x.translate(r,r);const g=x.createRadialGradient(0,0,r*.84,0,0,r);g.addColorStop(0,cs([60,66,104],1));g.addColorStop(.35,cs([96,64,100],.9));g.addColorStop(.7,cs([130,86,50],.7));g.addColorStop(1,cs([186,156,92],.4));
+  x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,TAU);x.arc(0,0,r*.84,0,TAU,true);x.fill()},DB.NZ,.4+R()*.3,R,.3+.35*A);
+ yield;
+ dbMask(b,o,x=>{x.translate(r,r);x.fillStyle=cs([112,60,32],1);x.beginPath();x.arc(0,0,r,0,TAU);x.arc(0,0,r*.85,0,TAU,true);x.fill()},DB.SP,.5,R,.25+.4*A);
+ yield;
+ /* runs of slag over the rim, cooled grey with a lighter crust */
+ {const n=2+Math.floor(R()*6);for(let i=0;i<n;i++){const th=R()*.9;if(A<th)continue;const k=sm(A,th,3),a=R()*TAU,l=r*(.12+R()*.16),w=r*(.05+R()*.08),col=R()<.7?[98,92,86]:[74,58,48];
+   b.save();b.rotate(a);b.fillStyle=cs([0,0,0],.3*k);b.beginPath();b.ellipse(r*.86+l/2+.6,.6,l/2+.5,w,0,0,TAU);b.fill();b.fillStyle=cs(col,.85*k);b.beginPath();b.ellipse(r*.86+l/2,0,l/2,w,0,0,TAU);b.fill();
+   b.fillStyle=cs([150,144,136],.35*k);b.beginPath();b.ellipse(r*.86+l*.4,-w*.3,l*.3,w*.35,0,0,TAU);b.fill();b.restore()}}
+ yield;
+ /* skull on the lip: a crust of frozen slag and steel in uneven arcs, thick in the middle, tapering out, with a crumbly inner edge */
+ {const segs=2+Math.floor(R()*3);for(let i=0;i<segs;i++){const th=R()*.7;if(A<th)continue;const k=sm(A,th,3),a0=R()*TAU,len=(.5+R()*1.5)*(.4+A),N=Math.max(8,Math.round(len*28)),tk=r*(.05+R()*.07)*(.6+k*.7),
+   col=R()<.7?[86,80,74]:[70,56,48],kv=[];for(let n=0;n<=N;n++)kv.push(.55+R()*.45);const P=[];
+   for(let n=0;n<=N;n++){const t=n/N,a=a0+len*t,ro=r*(.875+(R()-.5)*.015);P.push([Math.cos(a)*ro,Math.sin(a)*ro])}
+   for(let n=N;n>=0;n--){const t=n/N,a=a0+len*t,ri=r*.86-tk*Math.sin(PI*t)*kv[n];P.push([Math.cos(a)*ri,Math.sin(a)*ri])}
+   b.fillStyle=cs([0,0,0],.3*k);b.beginPath();P.forEach((p,q)=>b[q?'lineTo':'moveTo'](p[0]+.5,p[1]+.6));b.fill();
+   b.fillStyle=cs(col,.92*k);b.beginPath();P.forEach((p,q)=>b[q?'lineTo':'moveTo'](p[0],p[1]));b.fill();
+   /* crumbs and glints */for(let n=0;n<N*2;n++){const t=R(),a=a0+len*t,rr=r*.86-tk*Math.sin(PI*t)*R(),x=Math.cos(a)*rr,y=Math.sin(a)*rr,c=R()<.5?[120,114,106]:[44,38,34];
+    b.fillStyle=cs(c,.6*k);b.fillRect(x-.4,y-.4,.5+R()*.8,.5+R()*.8)}}}
+ yield;
+ /* dust settled on the shell */if(D>.05)dbMask(b,o,x=>{x.translate(r,r);x.fillStyle=cs(dc,1);x.beginPath();x.arc(0,0,r,0,TAU);x.arc(0,0,r*.86,0,TAU,true);x.fill()},DB.SP,.45,R,.2+.6*D);
+ b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='destination-in';b.fillStyle='#000';b.beginPath();b.arc(cw/2,cw/2,cw/2,0,TAU);b.fill();
+ if(o.cv)DB.px-=o.cv.width*o.cv.height;o.cv=cv;DB.px+=cw*cw}
+const DB_LAD={r:80,g:79,b:92,lum:.32,paint:false,k:'lad',yel:false},DB_TOR={r:93,g:99,b:108,lum:.38,paint:false,k:'tor',yel:false};
+/* hooks on the sketch kit's heavy equipment (SK.box covers the rest) */
+const DB_CL={};const dbCl=(k,col)=>DB_CL[k]||(DB_CL[k]=Object.assign({},dbCls(col)||{r:80,g:80,b:84,lum:.32,paint:false,yel:false},{k}));
+const dbConvP=s=>s<-.62?.9*Math.sqrt(max(0,1-Math.pow((s+.62)/.38,2))):s<.2?.9:s<.92?lerp(.9,.46,(s-.2)/.72):.5;
+const dbBfP=z=>z<40?54:z<80?lerp(54,64,(z-40)/40):z<250?lerp(64,44,(z-80)/170):z<275?lerp(44,30,(z-250)/25):26;
+{const ok=g=>DIRT_W&&DIRT_ON&&DB.on&&g===ctx&&!FUT(),wrap=(O,n,f)=>{const f0=O[n];O[n]=function(...a){const r=f0.apply(this,a);if(ok(a[0])){const t0=performance.now();try{f(...a)}catch(e){}DB.ms+=performance.now()-t0}return r}};
+ /* vertical cylinders (stacks, shafts, bins): capsule overlay – streaks run down, grime at the foot; the cap drawn next covers the top */
+ wrap(SK2,'cyl',(g,x,y,r,z0,z1,c0)=>{if(r<7)return;const cl=dbCls(c0);if(!cl)return;const top=y-z1*OK-r,bot=y-z0*OK+r;dbObj(g,x-r,top,2*r,bot-top,r,cl,'b')});
+ /* caps seen from above: dust on top; a dark cap is an open stack or hopper → soot ring round the rim */
+ wrap(SK2,'cap',(g,x,y,r,c)=>{if(r<8)return;const cl=dbCls(c);if(!cl)return;const open=cl.lum<.26;dbObj(g,x-r,y-r,2*r,2*r,r,cl,'C',open?{hole:.55,soot:[[0,0]]}:null)});
+ wrap(SK,'silo',(g,x,y,r,col)=>{if(r<12)return;const cl=dbCls(col);if(cl)dbObj(g,x-r,y-r,2*r,2*r,r,cl,'C',{hole:.13})});
+ wrap(SK,'blowTank',(g,x,y,r)=>{if(r<10)return;dbObj(g,x-r,y-r,2*r,2*r,r,dbCl('blowt','#6a6f77'),'C',{clear:[[r*1.75,r*.25,r*.27]]})});
+ /* arc furnace (roof on): soot round the fourth hole and the electrodes, slag at the door and tap side, lime/refractory dust; centre (electrodes, arc) kept clear */
+ wrap(SK,'eaf',(g,cx,cy,R,t,rot,o)=>{o=o||{};if(o.open||(o.roofOff||0)>.02||R<40)return;const A_=Object.assign({tap:PI/2,door:-PI/2,h4:-PI/4,h5:PI/4},o.a||{});
+  g.save();g.translate(cx,cy);g.rotate(rot||0);dbObj(g,-R,-R,2*R,2*R,R,dbCl('eaf'+(o.refr?'r':'')+A_.h4.toFixed(1)+A_.door.toFixed(1),o.refr?'#6b625c':'#5b636d'),'C',{hole:.34,soot:[[A_.h4,.55],[A_.h5,.55],[0,.2]],slag:[A_.door,A_.tap],lime:!!o.refr});g.restore()});
+ /* open hearth: soot round the stack */
+ wrap(SK,'smFurnace',(g,cx,cy)=>{dbObj(g,cx+132.6-16,cy-149-16,32,32,16,dbCl('smstk','#3c3f45'),'C',{hole:.6,soot:[[0,0]]})});
+ /* converter upright: the pear's outline as a union of slices, soot above the mouth, skull round it, the mouth itself clear */
+ wrap(SK2,'converter',(g,cx,cy,R,t,o)=>{o=o||{};if(Math.abs(o.tilt||0)>.04)return;const z0=R*1.15,C=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let s=-1;s<=1.05;s+=.08){const r=dbConvP(s)*R*(s>-.08&&s<.14?1.07:1),y=cy-(z0+s*R)*OK;if(r<1)continue;C.push([cx,y,r]);x0=min(x0,cx-r);x1=max(x1,cx+r);y0=min(y0,y-r);y1=max(y1,y+r)}
+  const my=cy-(z0+1.05*R)*OK,rm=R*.44;dbObj(g,x0,y0,x1-x0,y1-y0,0,dbCl(o.ld?'ld':'bess',o.ld?'#5d636c':'#5f5048'),'b',{circ:C.map(c=>[c[0]-x0,c[1]-y0,c[2]]),clear:[[cx-x0,my-y0,rm*1.02,rm]],mouth:[cx-x0,my-y0,rm*1.12]})});
+ /* blast furnace shaft and top */
+ wrap(SK2,'blastFurnace',(g,cx,cy)=>{const C=[];for(let z=0;z<=300;z+=12)C.push([cx,cy-z*OK,dbBfP(z)]);const x0=cx-64,y0=cy-300*OK-30,y1=cy+56;
+  dbObj(g,x0,y0,128,y1-y0,0,dbCl('bf','#5b6068'),'b',{circ:C.map(c=>[c[0]-x0,c[1]-y0,c[2]]),clear:[[46+64,cy+18-y0,6]],mouth:[64,cy-300*OK-y0,15]})});
+ wrap(SK2,'cowper',(g,x,y)=>{const top=y-150*OK-28,bot=y+24;dbObj(g,x-24,top,48,bot-top,24,dbCl('cowp','#4a4744'),'b')});
+ wrap(SK2,'elFurnace',(g,cx,cy)=>{const ty=cy-74*OK;dbObj(g,cx-78,ty-78,156,156,78,dbCl('elf','#5b636d'),'C',{soot:[[-1.2,.75]],clear:[[0,-30*.9,15],[-26,15*.9,15],[26,15*.9,15]]})});
+ wrap(SK,'pipe',(g,p,w,col)=>dbPipe(g,p,w,col));
+ wrap(SK,'belt',(g,x1,y1,x2,y2,w)=>{const L=hyp(x2-x1,y2-y1);if(L<30||w<6)return;g.save();g.translate(x1,y1);g.rotate(Math.atan2(y2-y1,x2-x1));dbObj(g,0,-w/2-2.5,L,w+5,0,dbCl('belt','#50555d'),'K');g.restore()});
+}
+{const L0=SK.ladle,T0=SK2.torpedo;
+ SK.ladle=function(g,x,y,r,t,o){L0(g,x,y,r,t,o);if(DIRT_W&&DIRT_ON&&DB.on&&g===ctx&&!FUT()){try{g.save();g.translate(x,y);g.rotate(o&&o.rot||0);dbObj(g,-r,-r,2*r,2*r,r,DB_LAD,'L');g.restore()}catch(e){}}};
+ SK2.torpedo=function(g,x,y,L,load,t,o){T0(g,x,y,L,load,t,o);if(DIRT_W&&DIRT_ON&&DB.on&&g===ctx&&!FUT()){try{const yy=y-16*OK;dbObj(g,x-L/2,yy-17,L,34,17,DB_TOR,'e')}catch(e){}}}}
+/* bake jobs run layer by layer within a time budget per frame (a big box takes several frames, nothing spikes); the old look stays
+   until the new one is complete */
+function dbWork(){const t=performance.now();while(DB.q.length&&performance.now()-t<DB.BUD-DB.bt){const o=DB.q[0];
+  if(o.f<DB.f-2){o.job=null;DB.q.shift();continue}/* went out of view */
+  const r=o.job.next();if(r.done){o.lvl=o.jl;o.job=null;DB.q.shift();DB.nbT=(DB.nbT||0)+1}}const dt=performance.now()-t;DB.bt+=dt;DB.btT=(DB.btT||0)+dt}
+/* after the stations: nothing per-object here yet; kept as the hook for top-level grime */
+function dirtTopDraw(){}
+function dirtReset(){DB.q.length=0;DB.pipes.clear();for(const L of DB.recs.values())for(const o of L)o.cv=null;DB.recs.clear();DB.px=0}
+window.__dirtB={DB,on:v=>{DB.on=!!v},reset:dirtReset,bake:dbBake};
+/* 5l – process debris and spills v2 (agent C): what the processes leave on the floor.
+   Real plants: shredded scrap bits, turnings and wire ends round the scrap piles and where the bucket/box is loaded; carryback of
+   coal, coke, lime and ore that drops off the return run of the belts and piles up under the idlers and at the hoppers; slag and
+   steel spatter (small glassy beads, splashes with fingers) and scorched floor round the tap, the slag pot and the teeming pit;
+   blue-black mill scale flakes that spall off at the descaler, the roll stands and on the cooling beds; slag beads and red oxide
+   from the torch cut-off; spilled pellets at the DRI yard; tide marks and rust rings where the quench and spray water runs.
+   Model: every SITE (a process spot) has a few CLUSTERS. A cluster has a level L (what the process has dropped, event-driven:
+   tap, pour, cut, charge, belt running, rolling...) and P (stains: burns, rust and water rings – they fade only partly when swept).
+   What shows = L (+ some from the dust amount model dirtAt, so it also builds up offline and with dustTick) × the era.
+   Each cluster owns a seeded list of decals (drand per save: every playthrough differs) ordered so piles grow outward; the level
+   only says how many of them show. Decals are baked into 128 px world tiles (append-only while they grow, rebaked when swept),
+   so a frame is a handful of drawImage calls. Saved as two base-36 chars per cluster (S.dbr). */
+const DBX={TS:64,sites:[],cl:[],tiles:new Map(),sig:'',S:null,lastT:null,uT:0,svT:0,hot:[],prev:{},K:2,CAP:10*1048576,perf:{n:0,ms:0,max:0,bakes:0,bakeMs:0},off:false};
+const dxRng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* ---------- decal recipes: [type, weight, size min, size max] ---------- */
+const DBR={
+ scrap:{cf:.5,sp:1.3,L:[['bit',6,1.6,4.6],['turn',1.1,2,4],['rod',1.1,4,9],['plate',1,2.5,5],['wire',.7,5,11],['speck',1.2,4,9]],S:[['rust',3,5,14],['oil',1,4,9]],n:46,m:4},
+ lime:{L:[['grain',4,.6,1.7],['powder',2.2,4,11],['speck',2,4,10]],S:[['limecake',3,6,16]],n:52,m:3,pal:'lime'},
+ coal:{L:[['grain',5,.6,1.9],['coke',2,1,2.4],['speck',2.4,4,10],['powder',1.2,4,10]],S:[['soot',3,6,16]],n:52,m:3,pal:'coal'},
+ ore:{L:[['grain',5,.7,2.2],['speck',2.2,4,10],['powder',1.2,5,12]],S:[['redstain',3,7,18]],n:48,m:3,pal:'ore'},
+ pellet:{L:[['pellet',7,1.4,2.3],['speck',1.5,4,9],['powder',.8,5,12]],S:[['redstain',3,7,18]],n:56,m:3,pal:'ore'},
+ spatter:{ps:.4,L:[['bead',8,.5,1.6],['splash',2,2,4.6],['lump',1,1.8,3.6],['skull',.35,4,8]],S:[['burn',4,6,18],['crust',1.5,6,14]],n:70,m:5,cf:.2,sp:1.6},
+ slag:{cf:.45,sp:1.3,L:[['lump',5,1.8,5.5],['bead',3,.6,1.6],['speck',2,5,10],['splash',.8,2,4]],S:[['crust',3,8,20],['burn',2,6,16]],n:50,m:5},
+ scale:{cf:.4,sp:1.3,L:[['flake',7,1,3.4],['speck',3,4,10],['curl',.8,2,4]],S:[['soot',2.5,6,16],['rust',1,5,12]],n:60,m:3},
+ torch:{cf:.35,sp:1.2,L:[['bead',6,.5,1.5],['flake',2,1,2.6],['speck',3,4,9],['splash',.6,1.6,3]],S:[['scorch',3,8,18],['redstain',2,6,14]],n:50,m:4},
+ water:{ps:1.1,cf:.2,sp:1.2,L:[['flake',2,1,2.6],['speck',2,4,9]],S:[['wring',4,8,22],['rring',3,6,18],['wet',2,8,20]],n:20,m:7}};
+const DBP={lime:['#e9e5d8','#d8d1bf','#f3f1ea','#c9b79a'],coal:['#141414','#1f1e21','#2a2826','#101012'],ore:['#6b3d33','#7a4434','#5a3329','#8a4a3a'],
+ scrap:['#6b4a36','#7a5238','#5b5f66','#4a4d52','#8a5a3a','#3f3a36','#9a6a44','#6e7177'],steel:['#8d959e','#77818c','#9c9076','#66768f','#a3a9b0'],
+ slag:['#6d6a66','#5c5955','#7d7a74','#4f4c49'],bead:['#151416','#232225','#2d2b2e','#3a2a22'],scale:['#1d2025','#262a31','#2c3038','#22201f']};
+/* ---------- shape helpers (bake time only) ---------- */
+function dbBlob(g,x,y,rx,ry,a,R,n,j){const c=Math.cos(a),s=Math.sin(a),P=[];for(let i=0;i<n;i++){const t=i/n*TAU,k=1-j+2*j*R();P.push([Math.cos(t)*rx*k,Math.sin(t)*ry*k])}
+ g.beginPath();for(let i=0;i<=n;i++){const p=P[i%n],q=P[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,X=x+mx*c-my*s,Y=y+mx*s+my*c;if(!i)g.moveTo(X,Y);else g.quadraticCurveTo(x+p[0]*c-p[1]*s,y+p[0]*s+p[1]*c,X,Y)}g.closePath()}
+function dbPoly(g,x,y,r,a,R,n,j){g.beginPath();for(let i=0;i<n;i++){const t=a+i/n*TAU+(R()-.5)*.6,k=r*(1-j+j*R());const X=x+Math.cos(t)*k,Y=y+Math.sin(t)*k;if(!i)g.moveTo(X,Y);else g.lineTo(X,Y)}g.closePath()}
+const dbPick=(a,R)=>a[floor(R()*a.length)%a.length];
+/* one decal: {t type, x,y, s size, a angle, v seed, p palette} */
+function dbDraw(g,d){const R=dxRng(d.v),x=d.x,y=d.y,s=d.s,a=d.a;
+ switch(d.t){
+ case'bit':{/* a shredded scrap fragment: torn polygon, shadow, lit upper edge */const col=dbPick(DBP.scrap,R),n=4+floor(R()*3);
+  g.fillStyle='rgba(0,0,0,.38)';dbPoly(g,x+.7,y+.9,s,a,dxRng(d.v),n,.55);g.fill();g.fillStyle=col;dbPoly(g,x,y,s,a,dxRng(d.v),n,.55);g.fill();
+  g.strokeStyle='rgba(255,236,210,.22)';g.lineWidth=.45;g.beginPath();g.moveTo(x-s*.7,y-s*.2);g.lineTo(x+s*.2,y-s*.6);g.stroke();
+  if(R()<.45){g.fillStyle='rgba(140,70,30,.45)';dbBlob(g,x+(R()-.5)*s,y+(R()-.5)*s,s*.35,s*.25,R()*PI,R,5,.4);g.fill()}break}
+ case'turn':{/* machining turnings / swarf: a springy curl of bright steel */const col=dbPick(DBP.steel,R),n=3+floor(R()*3),r0=s*.35;
+  const wob=R()*3;for(const[o,c,w]of[[.5,'rgba(0,0,0,.3)',.7],[0,col,.45]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();let px=0,py=0;
+   for(let k=0;k<=n*10;k++){const t=k/10,ang=a+t*TAU*.9,rr=r0*(1+.35*Math.sin(t*3+wob)),cx=x+t*s*.45*Math.cos(a+.6)+o,cy=y+t*s*.45*Math.sin(a+.6)+o;px=cx+Math.cos(ang)*rr;py=cy+Math.sin(ang)*rr*.55;if(!k)g.moveTo(px,py);else g.lineTo(px,py)}g.stroke()}
+  break}
+ case'rod':{/* a rebar / bar end: ribbed short rod */const l=s,c=Math.cos(a),sn=Math.sin(a),w=.9+R()*.8;
+  g.lineCap='round';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=w+.6;g.beginPath();g.moveTo(x-c*l/2+.7,y-sn*l/2+.9);g.lineTo(x+c*l/2+.7,y+sn*l/2+.9);g.stroke();
+  g.strokeStyle=R()<.6?'#6b4532':'#5e6168';g.lineWidth=w;g.beginPath();g.moveTo(x-c*l/2,y-sn*l/2);g.lineTo(x+c*l/2,y+sn*l/2);g.stroke();
+  g.strokeStyle='rgba(230,210,190,.25)';g.lineWidth=.35;g.beginPath();g.moveTo(x-c*l/2-sn*w*.25,y-sn*l/2+c*w*.25-.2);g.lineTo(x+c*l/2-sn*w*.25,y+sn*l/2+c*w*.25-.2);g.stroke();
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.3;for(let k=1;k<l/1.6;k++){const q=-l/2+k*1.6;g.beginPath();g.moveTo(x+c*q-sn*w*.5,y+sn*q+c*w*.5);g.lineTo(x+c*(q+.5)+sn*w*.5,y+sn*(q+.5)-c*w*.5);g.stroke()}g.lineCap='butt';break}
+ case'wire':{/* a bent wire end or banding strap */g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.9;const pts=[[0,0]];let ang=a;for(let k=0;k<4;k++){ang+=(R()-.5)*1.6;const p=pts[pts.length-1];pts.push([p[0]+Math.cos(ang)*s/4,p[1]+Math.sin(ang)*s/4])}
+  for(const[o,c,w]of[[.7,'rgba(0,0,0,.3)',.9],[0,R()<.5?'#8d939b':'#5d6066',.55]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(x+p[0]+o,y+p[1]+o):g.moveTo(x+p[0]+o,y+p[1]+o));g.stroke()}break}
+ case'plate':{/* a flame-cut plate offcut: sharp rectangle, scorched edge */g.save();g.translate(x,y);g.rotate(a);const w=s*(1.1+R()*.8),h=s*(.5+R()*.5);
+  g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-w/2+.8,-h/2+1,w,h);g.fillStyle=R()<.5?'#5a5d63':'#6a4a38';g.fillRect(-w/2,-h/2,w,h);
+  g.fillStyle='rgba(30,20,15,.6)';g.fillRect(w/2-.7,-h/2,.7,h);g.fillStyle='rgba(255,240,220,.16)';g.fillRect(-w/2,-h/2,w,.45);g.restore();break}
+ case'grain':{/* a grain of coal / ore / lime: tiny facetted lump */const pal=DBP[d.p]||DBP.coal,col=dbPick(pal,R);
+  if(d.p!=='lime'){g.fillStyle='rgba(0,0,0,.35)';dbPoly(g,x+.4,y+.5,s,a,dxRng(d.v+1),4+floor(R()*2),.5);g.fill()}
+  g.fillStyle=col;dbPoly(g,x,y,s,a,dxRng(d.v+1),4+floor(R()*2),.5);g.fill();
+  if(s>1){g.fillStyle=d.p==='coal'?'rgba(170,180,200,.35)':d.p==='lime'?'rgba(255,255,255,.5)':'rgba(255,200,170,.18)';g.fillRect(x-s*.4,y-s*.45,s*.4,s*.25)}break}
+ case'coke':{/* coke: grey porous lump */g.fillStyle='rgba(0,0,0,.35)';dbPoly(g,x+.5,y+.6,s,a,dxRng(d.v),6,.4);g.fill();g.fillStyle=R()<.5?'#4b4a4a':'#5c5a57';dbPoly(g,x,y,s,a,dxRng(d.v),6,.4);g.fill();
+  g.fillStyle='#262524';for(let k=0;k<3;k++){g.beginPath();g.arc(x+(R()-.5)*s,y+(R()-.5)*s,.25+R()*.3,0,TAU);g.fill()}break}
+ case'pellet':{/* an iron-ore pellet: a round ball, lit from the top left */const red=d.p!=='dri',col=red?(R()<.5?'#8a4a3a':'#7a4232'):(R()<.5?'#5d5f63':'#4e5054');
+  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x+.6,y+.8,s,s*.85,0,0,TAU);g.fill();g.fillStyle=col;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
+  g.fillStyle=red?'rgba(255,190,150,.35)':'rgba(220,230,240,.35)';g.beginPath();g.arc(x-s*.35,y-s*.38,s*.38,0,TAU);g.fill();break}
+ case'powder':{/* fine spill: overlapping soft lobes, a few lighter grains at the rim */const pal=DBP[d.p]||DBP.coal,col=pal[0],A=d.p==='lime'?.1:d.p==='coal'?.13:.1;
+  g.fillStyle=rgba(col,A);for(let k=0;k<4;k++){dbBlob(g,x+(R()-.5)*s*.8,y+(R()-.5)*s*.6,s*(.4+R()*.5),s*(.25+R()*.35),a+R(),R,7,.35);g.fill()}
+  g.fillStyle=rgba(col,A*3);for(let k=0;k<10;k++){const t=R()*TAU,r=s*(.5+R()*.6);g.fillRect(x+Math.cos(t)*r,y+Math.sin(t)*r*.7,.5,.5)}break}
+ case'speck':{/* dust specks: a scatter of single tiny grains */const pal=d.p==='lime'?DBP.lime:d.p==='ore'?DBP.ore:d.p==='scrap'?['#4a3a30','#6b4a36','#2a2826']:d.p==='slag'?DBP.slag:['#16181b','#24272c','#3a2a22'];
+  for(let k=0;k<14;k++){const t=R()*TAU,r=s*Math.sqrt(R());g.fillStyle=dbPick(pal,R);const z=.35+R()*.5;g.fillRect(x+Math.cos(t)*r,y+Math.sin(t)*r*.8,z,z)}break}
+ case'bead':{/* a solidified droplet of slag or steel: glassy black with a highlight */g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+.35,y+.45,s,0,TAU);g.fill();
+  g.fillStyle=dbPick(DBP.bead,R);g.beginPath();g.ellipse(x,y,s,s*(.8+R()*.2),a,0,TAU);g.fill();if(s>.7){g.fillStyle='rgba(210,220,235,.5)';g.beginPath();g.arc(x-s*.35,y-s*.35,s*.28,0,TAU);g.fill()}break}
+ case'splash':{/* a splash that froze on the floor: blob with fingers thrown outward and droplets at their tips */const col=dbPick(DBP.bead,R),n=4+floor(R()*5);
+  g.fillStyle=col;for(let k=0;k<n;k++){const t=a+(R()-.5)*2.4,l=s*(1.2+R()*1.8),w=s*(.18+R()*.2),c=Math.cos(t),sn=Math.sin(t);
+   g.beginPath();g.moveTo(x-sn*w,y+c*w);g.lineTo(x+c*l,y+sn*l);g.lineTo(x+sn*w,y-c*w);g.closePath();g.fill();g.beginPath();g.arc(x+c*(l+s*.3),y+sn*(l+s*.3),s*(.1+R()*.15),0,TAU);g.fill()}
+  dbBlob(g,x,y,s*.75,s*.6,a,R,7,.35);g.fill();g.strokeStyle='rgba(190,200,215,.28)';g.lineWidth=.35;g.beginPath();g.arc(x,y,s*.5,PI*1.1,PI*1.6);g.stroke();break}
+ case'lump':{/* a slag lump: grey, vesicular (gas pores) */g.fillStyle='rgba(0,0,0,.4)';dbPoly(g,x+.8,y+1,s,a,dxRng(d.v),6,.45);g.fill();g.fillStyle=dbPick(DBP.slag,R);dbPoly(g,x,y,s,a,dxRng(d.v),6,.45);g.fill();
+  g.fillStyle='rgba(30,28,26,.7)';for(let k=0;k<2+s;k++){g.beginPath();g.arc(x+(R()-.5)*s*1.1,y+(R()-.5)*s*1.1,.2+R()*.35,0,TAU);g.fill()}
+  g.fillStyle='rgba(255,250,240,.14)';g.fillRect(x-s*.5,y-s*.55,s*.6,s*.25);break}
+ case'skull':{/* a flat skull of frozen steel/slag (skimmed or spilled): irregular sheet with a rough rim */g.fillStyle='rgba(0,0,0,.35)';dbBlob(g,x+.8,y+1,s,s*.7,a,dxRng(d.v),9,.3);g.fill();
+  g.fillStyle='#3a3836';dbBlob(g,x,y,s,s*.7,a,dxRng(d.v),9,.3);g.fill();g.strokeStyle='rgba(120,115,110,.5)';g.lineWidth=.5;dbBlob(g,x,y,s*.8,s*.55,a,dxRng(d.v),9,.3);g.stroke();
+  g.fillStyle='rgba(120,60,30,.35)';dbBlob(g,x+s*.2,y,s*.4,s*.25,a,R,6,.4);g.fill();break}
+ case'flake':{/* mill scale: a thin angular blue-black flake with a bluish sheen on one edge */const c=Math.cos(a),sn=Math.sin(a),w=s*(.4+R()*.5),q=[[-s,-w*.5],[s*.3,-w],[s,w*.3],[-s*.2,w]].map(([u,v])=>[x+u*c-v*sn,y+u*sn+v*c]);
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0]+.4,p[1]+.5):g.moveTo(p[0]+.4,p[1]+.5));g.fill();
+  g.fillStyle=dbPick(DBP.scale,R);g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.fill();
+  g.strokeStyle=R()<.5?'rgba(110,135,170,.55)':'rgba(150,140,160,.4)';g.lineWidth=.35;g.beginPath();g.moveTo(q[0][0],q[0][1]);g.lineTo(q[1][0],q[1][1]);g.stroke();break}
+ case'curl':{/* a curled scale strip */g.strokeStyle='#22252b';g.lineWidth=.8;g.beginPath();g.arc(x,y,s*.6,a,a+PI*(1+R()));g.stroke();g.strokeStyle='rgba(110,135,170,.4)';g.lineWidth=.3;g.beginPath();g.arc(x,y,s*.6,a,a+PI*.6);g.stroke();break}
+ /* ---- stains (under the loose bits) ---- */
+ case'rust':{g.fillStyle=`rgba(${120+floor(R()*30)},${58+floor(R()*16)},28,${.16+R()*.1})`;dbBlob(g,x,y,s,s*(.5+R()*.4),a,R,8,.35);g.fill();g.fillStyle='rgba(150,72,30,.12)';dbBlob(g,x+s*.2,y,s*.5,s*.3,a,R,6,.4);g.fill();break}
+ case'oil':{g.fillStyle=`rgba(8,8,10,${.18+R()*.12})`;dbBlob(g,x,y,s,s*.7,a,R,9,.3);g.fill();g.strokeStyle='rgba(120,110,160,.12)';g.lineWidth=.6;dbBlob(g,x,y,s*.7,s*.45,a,R,8,.3);g.stroke();break}
+ case'soot':{g.fillStyle=`rgba(12,12,14,${.12+R()*.1})`;for(let k=0;k<3;k++){dbBlob(g,x+(R()-.5)*s*.6,y+(R()-.5)*s*.4,s*(.5+R()*.5),s*(.3+R()*.3),a+R(),R,8,.35);g.fill()}break}
+ case'limecake':{g.fillStyle=`rgba(225,220,205,${.1+R()*.08})`;for(let k=0;k<3;k++){dbBlob(g,x+(R()-.5)*s*.6,y+(R()-.5)*s*.4,s*(.5+R()*.5),s*(.3+R()*.3),a+R(),R,8,.35);g.fill()}
+  g.strokeStyle='rgba(240,236,225,.18)';g.lineWidth=.5;dbBlob(g,x,y,s*.9,s*.6,a,R,8,.3);g.stroke();break}
+ case'redstain':{g.fillStyle=`rgba(${110+floor(R()*30)},50,32,${.13+R()*.09})`;for(let k=0;k<3;k++){dbBlob(g,x+(R()-.5)*s*.6,y+(R()-.5)*s*.4,s*(.5+R()*.5),s*(.3+R()*.3),a+R(),R,8,.35);g.fill()}break}
+ case'burn':{/* scorched concrete: black core, brown-straw halo, crisp-ish rim */const gr=g.createRadialGradient(x,y,0,x,y,s);gr.addColorStop(0,'rgba(6,5,4,.5)');gr.addColorStop(.45,'rgba(20,14,10,.32)');gr.addColorStop(.8,'rgba(70,45,25,.16)');gr.addColorStop(1,'rgba(90,65,35,0)');
+  g.fillStyle=gr;dbBlob(g,x,y,s,s*(.7+R()*.3),a,R,10,.22);g.fill();g.strokeStyle='rgba(15,10,8,.2)';g.lineWidth=.5;dbBlob(g,x,y,s*.55,s*.4,a,R,8,.3);g.stroke();break}
+ case'scorch':{/* a torch / spark scorch streak: elongated, darkest at the start */g.save();g.translate(x,y);g.rotate(a);const gr=g.createLinearGradient(-s,0,s,0);gr.addColorStop(0,'rgba(10,8,6,.45)');gr.addColorStop(.6,'rgba(50,30,18,.2)');gr.addColorStop(1,'rgba(80,50,25,0)');
+  g.fillStyle=gr;dbBlob(g,0,0,s,s*.32,0,R,9,.25);g.fill();g.restore();break}
+ case'crust':{/* a thin grey slag/lime crust worked into the floor */g.fillStyle=`rgba(150,146,138,${.1+R()*.08})`;dbBlob(g,x,y,s,s*(.5+R()*.4),a,R,10,.3);g.fill();g.strokeStyle='rgba(180,175,165,.14)';g.lineWidth=.5;dbBlob(g,x,y,s*.95,s*.55,a,R,10,.3);g.stroke();break}
+ case'wring':{/* a dried water tide mark: pale mineral ring, darker damp inside */const ry=s*(.45+R()*.3);g.fillStyle='rgba(30,40,48,.12)';dbBlob(g,x,y,s*.9,ry*.9,a,dxRng(d.v),10,.15);g.fill();
+  g.strokeStyle=`rgba(215,220,212,${.22+R()*.14})`;g.lineWidth=.6+R()*.6;g.setLineDash([s*(.3+R()*.8),s*(.05+R()*.25),s*(.2+R()*.5),s*(.04+R()*.15)]);dbBlob(g,x,y,s,ry,a,dxRng(d.v),10,.15);g.stroke();g.setLineDash([]);g.strokeStyle='rgba(200,206,198,.1)';g.lineWidth=1.6;dbBlob(g,x+.4,y+.3,s*1.02,ry*1.02,a,dxRng(d.v),10,.15);g.stroke();if(R()<.6){g.lineWidth=.4;g.strokeStyle='rgba(215,220,212,.12)';dbBlob(g,x,y,s*.7,ry*.7,a,R,9,.2);g.stroke()}break}
+ case'rring':{/* rust ring left by a wet billet end / pipe / drum */g.strokeStyle=`rgba(${140+floor(R()*30)},${66+floor(R()*16)},30,${.28+R()*.14})`;g.lineWidth=.8+R();g.beginPath();const st=R()*TAU;g.ellipse(x,y,s*.6,s*.6*(.6+R()*.3),a,st,st+PI*(1.2+R()*.8));g.stroke();
+  g.fillStyle='rgba(140,70,30,.08)';g.beginPath();g.ellipse(x,y,s*.55,s*.35,a,0,TAU);g.fill();break}
+ case'wet':{g.fillStyle=`rgba(20,28,36,${.2+R()*.12})`;dbBlob(g,x,y,s,s*(.4+R()*.3),a,R,9,.3);g.fill();g.strokeStyle='rgba(140,170,190,.1)';g.lineWidth=.5;dbBlob(g,x,y,s*.95,s*.4,a,R,9,.3);g.stroke();break}
+ }}
+/* ---------- sites: where each process drops its debris ---------- */
+/* cluster generators: spots around a centre (ring), along a line (belt, roll line), in a rect (bed) */
+function dbSites(){const L=[],e=era(),fut=FUT(),Ec=E_();
+ const site=(id,kind,on,cls,o)=>L.push(Object.assign({id,kind,on,cls,r:0,act:()=>0},o||{}));
+ const ring=(x,y,r0,r1,n,rx,ry,w)=>{const o=[];for(let i=0;i<n;i++){const t=(i+.3+.4*Math.sin(i*2.1))/n*TAU,r=lerp(r0,r1,(i*.618)%1);o.push({x:x+Math.cos(t)*r,y:y+Math.sin(t)*r*(ry||1),rx:rx||22,ry:(rx||22)*.75,w:w==null?1-.5*(r-r0)/max(1,r1-r0):w})}return o};
+ const line=(pts,step,off,rx,ry)=>{const o=[];for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],l=hyp(b[0]-a[0],b[1]-a[1]),n=max(1,Math.round(l/step)),nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;
+   for(let k=0;k<n;k++){const t=(k+.5)/n;for(const sd of off)o.push({x:lerp(a[0],b[0],t)+nx*sd,y:lerp(a[1],b[1],t)+ny*sd,rx:rx||step*.55,ry:ry||10,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),w:1})}}return o};
+ const rect=(x0,y0,x1,y1,nx,ny,rx,ry)=>{const o=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)o.push({x:lerp(x0,x1,(i+.5)/nx),y:lerp(y0,y1,(j+.5)/ny),rx:rx||(x1-x0)/nx*.6,ry:ry||(y1-y0)/ny*.6,w:1});return o};
+ const spot=(x,y,rx,ry,w)=>[{x,y,rx,ry:ry||rx*.7,w:w==null?1:w}];
+ if(!fut){
+  /* scrap yard: bits, turnings and wire round each pile, more on the side the crane swings over */
+  try{for(const s of SRC){if(!s.yard)continue;if(s.kind==='ore')site('ore_'+s.id,'ore',()=>s.open()&&!rjGone(),ring(s.x,s.y,96,150,6,26,.95));
+   else{const d=POS.drop,l=hyp(d.x-s.x,d.y-s.y),cl=ring(s.x,s.y,92,150,7,28,1);/* bits dropped from the magnet on the way to the bucket */if(l<420)for(let k=1;k<4;k++){const f=k/4;cl.push({x:lerp(s.x,d.x,f)+(hsh(k+s.x)-.5)*30,y:lerp(s.y,d.y,f)+(hsh(k*3+s.y)-.5)*30,rx:24,ry:18,w:.5})}
+   site('yard_'+s.id,'scrap',()=>s.open(),cl,{yard:s})}}}catch(_){}
+  /* charging: scrap falls beside the box / bucket and on the way into the furnace */
+  if(Ec.ch==='belt'&&typeof CS==='function'&&CS()){const y=CSG.y;site('cs','scrap',()=>true,line([[CSG.x0+20,y],[CSG.xs,y]],52,[-CSG.w/2-9,CSG.w/2+9],26,8),{r:.004,act:()=>clamp(S.chg/chgCap(),0,1)})}
+  else if(Ec.ch!=='none'&&Ec.ch!=='plate'){const d=POS.drop;site('drop','scrap',()=>true,ring(d.x+30,d.y,40,90,6,24,.8),{drop:1})}
+  /* the tap: spatter and burns round the ladle under the tap, a little at the slag door */
+  site('tap','spatter',()=>e<8,ring(POS.tap.x,POS.tap.y,34,96,8,22,.9).concat(spot(POS.tap.x-46,POS.tap.y+6,20,14,.7)),{tap:1});
+  if(slagOn()){site('slagdoor','slag',()=>slagOn(),ring(SLAGP.x,SLAGP.y,46,84,6,22,.7),{pot:1});site('slagyard','slag',()=>slagOn(),ring(POS.slagp.x,POS.slagp.y,62,104,6,26,.7),{yardSlag:1})}
+  /* furnace surroundings: a little of everything (bits from charging, beads from the door) */
+  site('furn','spatter',()=>e<8,ring(POS.F.x,POS.F.y,108,150,6,24,.9),{r:.0012,act:()=>F.state==='melt'||F.state==='refine'?1:0});
+  /* the teeming pit: beads and splashes round the moulds, scale where the ingots are stripped */
+  {const p=POS.pit;site('pit','spatter',()=>e<8,ring(p.x,p.y,128,160,9,24,.62),{pit:1})}
+  /* continuous caster: torch / shear cut-off, wet scale sludge under the spray chamber, scale on the cooling bed */
+  if(B_('strang')){const cx=CUTX(),n=nStr(),cl=[];for(let i=0;i<n;i++){cl.push({x:cx+10,y:SY(i)+4,rx:16,ry:8,w:1,lane:i,ang:0})}
+   site('cut','torch',()=>B_('strang'),cl,{cut:1});
+   site('spray','water',()=>B_('strang'),[{x:1610,y:TD.y0-12,rx:34,ry:10,w:1},{x:1610,y:TD.y1+14,rx:34,ry:12,w:1},{x:1560,y:TD.y1+26,rx:20,ry:12,w:.6}],{r:.0016,act:()=>CAST.flow?1:0});
+   site('cbed','scale',()=>B_('strang'),line([[1648,680],[1648,1000],[1770,1000],[1770,680]],64,[10],22,7),{r:.0012,act:()=>CAST.flow?1:0})}
+  if(B_('vv')){/* the reheat furnace's discharge + descaler: primary scale comes off in sheets */
+   site('desc','scale',()=>B_('vv'),[{x:2292,y:560,rx:16,ry:14,w:1},{x:2292,y:640,rx:16,ry:14,w:1},{x:2290,y:600,rx:12,ry:30,w:.8}],{r:.004,act:()=>NODE.gjv.cur||NODE.vv.cur?1:0});
+   const st=[];for(const[x,k]of STANDS){st.push({x:x+(hsh(x)-.5)*8,y:600+(k==='H'?-38:38),rx:16,ry:10,w:1,ang:0});st.push({x,y:600+(k==='H'?44:-44),rx:12,ry:8,w:.6,ang:0})}
+   for(let x=2316;x<2636;x+=44)st.push({x,y:600+(hsh(x*.7)<.5?-18:18),rx:20,ry:7,w:.8,ang:0});site('mill','scale',()=>B_('vv'),st,{r:.003,act:()=>NODE.vv.cur?1:0});
+   site('kb','scale',()=>B_('vv'),line([[2646,430],[2646,786],[2892,786],[2892,430]],58,[12],26,8),{r:.0012,act:()=>rate('o:vv')>.01?1:0})}
+  if(B_('tc'))site('tc','water',()=>B_('tc'),[{x:2940,y:640,rx:26,ry:16,w:1},{x:3020,y:642,rx:30,ry:14,w:1},{x:3100,y:636,rx:24,ry:16,w:.8},{x:3010,y:560,rx:30,ry:12,w:.7},{x:3120,y:600,rx:16,ry:22,w:.6}],{r:.003,act:()=>NODE.tc.cur?1:0});
+  if(B_('stel'))site('stel','scale',()=>B_('stel'),[{x:2650,y:176,rx:26,ry:9,w:1},{x:2650,y:124,rx:26,ry:9,w:.8},{x:2712,y:170,rx:22,ry:8,w:.7},{x:2900,y:196,rx:60,ry:8,w:.5}],{r:.0024,act:()=>NODE.stel.cur?1:0});
+  /* supplies: lime carryback under the inclined belt and round the silos, coal/carbon round the silo and blow tank */
+  if(lv('kalk')){const h5=e1Belt();site('lime','lime',()=>lv('kalk')>0,line(h5,58,[12,-12],24,9).concat(ring(984,112,18,40,4,18,.7)),{r:.003,act:()=>clamp(rate('s:kalk')/max(1e-6,supCap('kalk')*60),0,1)>.02?1:0})}
+  if(lv('kull'))site('coal','coal',()=>lv('kull')>0,ring(700,100,34,52,4,18,.8).concat(ring(748,154,18,34,3,14,.8)),{r:.0024,act:()=>clamp(rate('s:kull')/max(1e-6,supCap('kull')*60),0,1)>.02?1:0});
+  /* the ironworks: ore and coke at the skip, iron and slag spatter along the cast-house runners */
+  if(!rjGone()){site('skip','ore',()=>!rjClosed()&&!rjGone(),ring(POS.skip.x,POS.skip.y-10,30,64,5,20,.8),{r:.003,act:()=>RJ.rate>.01?1:0});
+   site('rjtap','spatter',()=>!rjClosed()&&!rjGone(),line([[-220,590],[-200,604],[-150,640],[-112,668]],36,[14,-14],18,9),{rjtap:1})}
+  /* hydrogen DRI: pellets off the train tipping, round the pile, under the belt to the shaft */
+  if(B_('h2')&&mbSt('dri')!=='gone'){const P_=P4G;site('pelyard','pellet',()=>B_('h2'),line([[-1600,P_.rail+24],[-1260,P_.rail+24]],60,[0],30,9).concat(ring(P_.pile.x,P_.pile.y,150,180,6,26,.64)),{r:.002,act:()=>DRI.pelIn>.01?1:0});
+   site('pelbelt','pellet',()=>B_('h2'),line(P_.belt,50,[13,-13],22,8),{r:.002,act:()=>DRI.rate>.01?1:0})}
+  if(B_('esf')&&mbSt('esf')!=='gone'){site('esftap','spatter',()=>B_('esf'),ring(ESFG.tapX,ESFG.cy,26,70,6,18,.8),{r:.003,act:()=>era()===7&&ESF.rate>.01?1:0});
+   site('esfslag','slag',()=>B_('esf'),ring(ESFG.slag.x,ESFG.slag.y,26,70,6,20,.8),{r:.002,act:()=>era()===7&&ESF.rate>.01?1:0})}}
+ return L}
+/* the lime belt's path (SM era: via the box rack; later straight up to the roof's 5th hole) */
+function e1Belt(){if(era()===1)return[[960,150],[548,150],[548,516]];const h=e5();return[[984,128],[h.x+4,h.y-4]]}
+/* the flow arrows (5h) are guidance: keep the loose debris off them */
+function dbOnFlow(x,y){const L=DBX.flow;if(!L)return false;for(let i=0;i<L.length;i+=4){const ax=L[i],ay=L[i+1],bx=L[i+2],by=L[i+3],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,k=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);
+ if(hyp(ax+dx*k-x,ay+dy*k-y)<17)return true}return false}
+/* ---------- build clusters + their decals (seeded per save) ---------- */
+function dbBuild(){const keep=new Map();for(const c of DBX.cl)keep.set(c.key,[c.L,c.P]);const same=DBX.S0===S;DBX.S0=S;DBX.sites=dbSites();DBX.cl=[];DBX.tiles.clear();DBX.flow=[];try{for(const f of FLOW.paths)for(let i=1;i<f.p.length;i++)DBX.flow.push(f.p[i-1][0],f.p[i-1][1],f.p[i][0],f.p[i][1])}catch(_){}
+ for(const s of DBX.sites){const rc=DBR[s.kind];s.cls.forEach((c,i)=>{c.site=s;c.layer=0;c.key=s.id+'#'+i;c.L=0;c.P=0;c.nl=0;c.ns=0;
+  const area=c.rx*c.ry/(22*16),N=max(8,Math.round(rc.n*min(2.2,max(.5,area)))),M=max(1,Math.round(rc.m*min(2,max(.6,area))));c.N=N;c.M=M;c.dec=null;
+  c.vw=.35+.65*drand(c.key+'w');/* this cluster's own degree: some spots stay tidy, some get filthy */
+  const pad=12;c.bx0=c.x-c.rx*2-pad;c.bx1=c.x+c.rx*2+pad;c.by0=c.y-c.ry*2-pad;c.by1=c.y+c.ry*2+pad;
+  DBX.cl.push(c);const T0=DBX.TS;for(let ty=floor(c.by0/T0);ty<=floor(c.by1/T0);ty++)for(let tx=floor(c.bx0/T0);tx<=floor(c.bx1/T0);tx++){const k=c.layer+','+tx+','+ty;let t=DBX.tiles.get(k);
+   if(!t){t={k,layer:c.layer,x0:tx*T0,y0:ty*T0,cv:null,K:0,cls:[],full:true,pend:new Set(),drawn:new Map(),seen:0};DBX.tiles.set(k,t)}t.cls.push(c)}})}
+ if(same)for(const c of DBX.cl){const k=keep.get(c.key);if(k){c.L=k[0];c.P=k[1]}}/* a rebuild (new plant, new layout) keeps what lies on the floor */
+ else dbLoad()}
+function dbDecals(c){if(c.dec)return c.dec;const rc=DBR[c.site.kind],R=dxRng(floor(drand(c.key)*4294967296)),pal=rc.pal||(c.site.kind==='pellet'?(era()>=6?'ore':'ore'):'scrap');
+ const pick=list=>{let s=0;for(const q of list)s+=q[1];let u=R()*s;for(const q of list){u-=q[1];if(u<=0)return q}return list[0]};
+ const cf=rc.cf==null?.6:rc.cf,sp=rc.sp||1.15,ang=c.ang||0,ca=Math.cos(ang),sa=Math.sin(ang);
+ /* 2–4 sub-centres: where a lump fell and burst, where the belt drips most */
+ const subs=[];const ns=2+floor(R()*3);for(let i=0;i<ns;i++)subs.push([(R()-.5)*c.rx*1.2,(R()-.5)*c.ry*1.2]);
+ const mk=(list,n,stain)=>{const o=[];for(let i=0;i<n;i++){const q=pick(list);let u,v;
+   let x,y,dn,tr=0;do{if(!stain&&R()<cf){const sc=subs[floor(R()*subs.length)];u=sc[0]+(R()+R()-1)*c.rx*.45;v=sc[1]+(R()+R()-1)*c.ry*.45}else{u=(R()+R()+R()-1.5)*c.rx*sp;v=(R()+R()+R()-1.5)*c.ry*sp}
+    x=c.x+u*ca-v*sa;y=c.y+u*sa+v*ca;dn=hyp(u/c.rx,v/c.ry)}while(c.layer===0&&dbOnFlow(x,y)&&++tr<5);if(tr>=5)continue;
+   o.push({t:q[0],x,y,s:lerp(q[2],q[3],Math.pow(R(),1.6)),a:R()*TAU,v:floor(R()*2147483647),p:pal,o:dn*(.55+R()*.9)})}
+  /* piles grow outward: near the centre first */o.sort((a,b)=>a.o-b.o);return o};
+ c.dec={l:mk(rc.L,c.N,false),s:mk(rc.S,c.M,true)};
+ if(c.site.kind==='pellet'&&era()>=7)for(const d of c.dec.l)if(d.t==='pellet'&&drand(d.v)<.5)d.p='dri';
+ return c.dec}
+/* ---------- amounts ---------- */
+const dbEraK=()=>FUT()?.04:.4+.6*dirt();
+function dbDep(s,amt,x,y,R){if(!s||amt<=0)return;const k=amt*dbEraK()*(1-.18*lv('renh'));
+ for(const c of s.cls){let w=c.w*c.vw;if(x!=null){const d=hyp(c.x-x,c.y-y);w*=Math.exp(-d/(R||60))}c.L=min(1,c.L+k*w*(.6+.8*Math.random()));c.P=min(1,c.P+k*w*(DBR[s.kind].ps||.22)*Math.random())}}
+function dbCounts(){const fut=FUT(),cap=fut?.08:1;
+ for(const c of DBX.cl){let on=false;try{on=c.site.on()}catch(_){}let nl=0,ns=0;
+  if(on){const da=dirtAt(c.x,c.y),amb=da?da.dt*.45*c.vw:0,a=clamp(c.L+amb,0,1)*cap;nl=floor(c.N*Math.pow(a,.85));ns=floor(c.M*clamp(c.P+amb*.5,0,1)*cap+.15*(a>.3))}
+  if(nl!==c.nl||ns!==c.ns){const grow=nl>=c.nl&&ns===c.ns;for(const t of dbTilesOf(c)){if(grow)t.pend.add(c);else t.full=true}c.nl=nl;c.ns=ns}}}
+function dbTilesOf(c){if(c.tl)return c.tl;const o=[],T0=DBX.TS;for(let ty=floor(c.by0/T0);ty<=floor(c.by1/T0);ty++)for(let tx=floor(c.bx0/T0);tx<=floor(c.bx1/T0);tx++){const t=DBX.tiles.get(c.layer+','+tx+','+ty);if(t)o.push(t)}return c.tl=o}
+/* ---------- events: watch the plant's state and drop debris where something happened ---------- */
+function dbTick(dt){const pv=DBX.prev,by=id=>DBX.sites.find(s=>s.id===id);
+ for(const s of DBX.sites){if(!s.r)continue;let a=0;try{a=s.on()?s.act():0}catch(_){}if(a>0)dbDep(s,s.r*a*dt)}
+ /* tap: spatter while the stream runs (most round the ladle), a burst when the tap hole opens; a few fresh beads glow */
+ if(F.state==='tapping'&&F.L){const s=by('tap');dbDep(s,.05*dt,F.L.x,F.L.y,70);if(Math.random()<dt*14)dbHot(F.L.x,F.L.y,60);
+  if(pv.fs!=='tapping')dbDep(s,.06,F.L.x,F.L.y,90)}
+ pv.fs=F.state;
+ /* charging: a full box / bucket leaves bits and turnings where it was loaded */
+ if(F.ch&&pv.ch!==F.ch){dbDep(by('drop'),.05);dbDep(by('furn'),.02)}pv.ch=F.ch;
+ if(pv.chg!=null&&S.chg>pv.chg+.01)dbDep(by('drop'),.006*min(20,S.chg-pv.chg));pv.chg=S.chg;
+ /* scrap yards: each lift and drop from the magnet sheds bits */
+ for(const s of DBX.sites)if(s.yard){let t=0;try{t=yardT(s.yard)}catch(_){}const k='y'+s.id;if(pv[k]!=null&&Math.abs(t-pv[k])>.05)dbDep(s,.004*min(30,Math.abs(t-pv[k])));pv[k]=t}
+ /* slag: pouring slag into the pot splashes, the truck tipping spills */
+ if(pv.pot!=null){if(S.pot>pv.pot){dbDep(by('slagdoor'),.035*(S.pot-pv.pot));if(Math.random()<.5)dbHot(SLAGP.x,SLAGP.y,50)}else if(S.pot<pv.pot)dbDep(by('slagyard'),.05)}pv.pot=S.pot;
+ /* teeming: beads round the moulds while pouring; stripping knocks off scale */
+ if(PIT.state==='pour'){dbDep(by('pit'),.03*dt,POS.pit.x,POS.pit.y,120);if(Math.random()<dt*8)dbHot(POS.pit.x,POS.pit.y,90)}
+ if(PIT.state==='strip'&&pv.pit!=='strip')dbDep(by('pit'),.02);pv.pit=PIT.state;
+ /* strand cut-off: every cut leaves slag beads and oxide under the torch (a shear only a few flakes) */
+ if(B_('strang')){const s=by('cut');for(const c of CAST.cut)if(!c._db){c._db=1;if(s){const cl=s.cls.find(q=>q.lane===c.lane);if(cl){const k=(lv('torch')?.05:.025)*dbEraK();cl.L=min(1,cl.L+k*(.6+.8*Math.random())*cl.vw);cl.P=min(1,cl.P+k*.3*Math.random())}
+   if(lv('torch')&&Math.random()<.6)dbHot(CUTX()+10,SY(c.lane)+4,14)}}}
+ /* blast furnace cast: iron and slag spatter along the runners */
+ if(typeof RJ!=='undefined'&&RJ.tapping)dbDep(by('rjtap'),.02*dt)}
+/* fresh hot beads: glow orange, then cool (the baked decal shows the cold bead) */
+function dbHot(x,y,R){if(RM||DBX.hot.length>60)return;const a=Math.random()*TAU,r=R*Math.sqrt(Math.random());DBX.hot.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*.8,t:T,s:.6+Math.random()*1.2})}
+/* ---------- tiles ---------- */
+const dbExt=d=>d.t==='splash'?d.s*3.6:d.t==='rod'||d.t==='wire'?d.s*.6:d.t==='turn'?d.s*1.3:d.t==='speck'||d.t==='powder'?d.s*1.3:d.s*1.2+1;
+function dbBB(t,d){const r=dbExt(d)+1,b=t.bb;b[0]=min(b[0],d.x-r);b[1]=min(b[1],d.y-r);b[2]=max(b[2],d.x+r);b[3]=max(b[3],d.y+r)}
+function dxBake(t,full){const K=DBX.K,W=Math.ceil(DBX.TS*K);if(!t.cv||t.cv.width!==W){t.cv=t.cv||document.createElement('canvas');t.cv.width=t.cv.height=W;full=true}
+ const g=t.cv.getContext&&t.cv.getContext('2d');if(!g){t.full=false;t.pend.clear();return}t.K=K;g.setTransform(K,0,0,K,-t.x0*K,-t.y0*K);
+ if(full){g.clearRect(t.x0,t.y0,DBX.TS,DBX.TS);t.drawn.clear();t.bb=[1e9,1e9,-1e9,-1e9];for(const c of t.cls){if(!c.nl&&!c.ns)continue;const D=dbDecals(c);for(let i=0;i<min(c.ns,D.s.length);i++){dbDraw(g,D.s[i]);dbBB(t,D.s[i])}}
+  for(const c of t.cls){if(!c.nl)continue;const D=dbDecals(c);for(let i=0;i<min(c.nl,D.l.length);i++){dbDraw(g,D.l[i]);dbBB(t,D.l[i])}t.drawn.set(c,c.nl)}t.full=false}
+ else for(const c of t.pend){const D=dbDecals(c),n0=t.drawn.get(c)||0;for(let i=n0;i<min(c.nl,D.l.length);i++){dbDraw(g,D.l[i]);dbBB(t,D.l[i])}t.drawn.set(c,c.nl)}
+ t.pend.clear();t.any=t.cls.some(c=>c.nl||c.ns);
+ /* hand the tile to the GPU once as an ImageBitmap (a plain canvas would be uploaded again on every blit) */
+ t.ver=(t.ver||0)+1;if(t.any&&typeof createImageBitmap==='function'){const v=t.ver;try{createImageBitmap(t.cv).then(bm=>{if(t.ver!==v||!t.cv){bm.close&&bm.close();return}if(t.bm&&t.bm.close)t.bm.close();t.bm=bm;t.bmv=v}).catch(()=>{})}catch(_){}}}
+function debrisDraw(){if(DBX.off)return;const t0=performance.now();
+ if(DBX.S!==S||DBX.sig!==dbSig()){DBX.S=S;DBX.sig=dbSig();DBX.prev={};DBX.hot.length=0;dbBuild();DBX.perf.builds=(DBX.perf.builds||0)+1}
+ const dt=DBX.lastT==null?0:clamp(T-DBX.lastT,0,.5);DBX.lastT=T;if(dt>0&&G.mode==='play')dbTick(dt);
+ DBX.uT-=dt;if(DBX.uT<=0||DBX.force){DBX.uT=.3;DBX.force=0;dbCounts()}
+ DBX.svT+=dt;if(DBX.svT>3){DBX.svT=0;dbSave()}
+ /* bake resolution follows the zoom: sharp close up, light when the whole works is in view */
+ const zd=zoom*dpr,want=[1,1.25,1.5,1.75,2,2.5,3].find(L=>L>=zd*.92)||3;if(want!==DBX.K){DBX.K=want;for(const t of DBX.tiles.values())t.full=true}
+ /* baked at about the screen's own scale: blit without filtering (crisper, and much cheaper on a software renderer) */
+ DBX.sm=Math.abs(DBX.K/max(.01,zd)-1)>.2;
+ /* zoomed far out the bits are below a pixel: leave the look to the floor layer (and save the many tile blits) */
+ DBX.bud=performance.now()+1.2;if(zd>=.62)dbLayer(0);
+ /* memory: at most DBX.CAP tile canvases; the ones seen longest ago give theirs back (rebaked from the seeds when needed) */
+ if((DBX.gcT=(DBX.gcT||0)+dt)>2){DBX.gcT=0;const L=[...DBX.tiles.values()].filter(t=>t.cv);for(const t of L)if(T-t.seen>30)dbFree(t);
+  const M=L.filter(t=>t.cv).sort((a,b)=>a.seen-b.seen);let by=0;for(const t of M)by+=t.cv.width*t.cv.height*4;for(const t of M){if(by<=DBX.CAP)break;if(t.seen>=T)continue;by-=t.cv.width*t.cv.height*4;dbFree(t)}}
+ /* hot beads */
+ if(DBX.hot.length){for(let i=DBX.hot.length-1;i>=0;i--){const h=DBX.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DBX.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;
+  ctx.fillStyle=SK.heat(.95-a*.8);ctx.globalAlpha=1-a*a;ctx.beginPath();ctx.arc(h.x,h.y,h.s,0,TAU);ctx.fill();if(a<.4){ctx.globalAlpha=.25*(1-a/.4);ctx.beginPath();ctx.arc(h.x,h.y,h.s*3,0,TAU);ctx.fill()}}ctx.globalAlpha=1}
+ const ms=performance.now()-t0;DBX.perf.n++;DBX.perf.ms+=ms;DBX.perf.max=max(DBX.perf.max,ms)}
+function dbFree(t){if(t.bm&&t.bm.close)t.bm.close();t.bm=null;t.cv=null;t.full=true;t.drawn.clear()}
+function dbLayer(ly){const TS=DBX.TS,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=!!DBX.sm;try{dbLayer2(ly,TS)}finally{ctx.imageSmoothingEnabled=sm}}
+function dbLayer2(ly,TS){
+ for(const t of DBX.tiles.values()){if(t.layer!==ly||t.x0+TS<VX0||t.x0>VX1||t.y0+TS<VY0||t.y0>VY1)continue;
+  if(t.full||t.pend.size){if(!t.cv&&!t.cls.some(c=>c.nl||c.ns)){t.full=false;t.pend.clear();t.any=false;continue}
+   if(performance.now()<DBX.bud||!t.cv){const b0=performance.now();dxBake(t,t.full);DBX.perf.bakes++;DBX.perf.bakeMs+=performance.now()-b0}}
+  if(t.cv&&t.any){t.seen=T;const src=t.bm&&t.bmv===t.ver?t.bm:t.cv,b=t.bb,x0=max(t.x0,floor(b[0])),y0=max(t.y0,floor(b[1])),x1=min(t.x0+TS,Math.ceil(b[2])),y1=min(t.y0+TS,Math.ceil(b[3])),k=src.width/TS;
+   /* only the part of the tile that has something on it */if(x1>x0&&y1>y0)try{ctx.drawImage(src,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}catch(_){}}}}
+const dbSig=()=>{let s=era()+'|'+FLOW.key+'|'+E_().ch+'|'+(B_('strang')?nStr()+':'+CUTX():'')+'|'+(lv('kalk')>0)+(lv('kull')>0)+'|'+['vv','tc','stel','h2','esf'].map(k=>B_(k)?1:0).join('');try{s+='|'+SRC.filter(q=>q.yard).map(q=>q.id+q.x+','+q.y).join(';')}catch(_){}return s};
+/* ---------- the sweeper picks the loose debris up; burns and rings fade only partly ---------- */
+CLEANCB.push((x,y,R)=>{for(const c of DBX.cl){if(hyp(c.x-x,c.y-y)>R+max(c.rx,c.ry))continue;c.L*=.06;c.P*=.8}DBX.force=1});
+/* ---------- save: two base-36 digits per cluster (loose, stains) in S.dbr, rebuilt from the seed on load ---------- */
+function dbSave(){if(!S||!DBX.cl.length)return;const o={};for(const c of DBX.cl){const id=c.site.id;o[id]=(o[id]||'')+Math.round(c.L*35).toString(36)+Math.round(c.P*35).toString(36)}
+ S.dbr=Object.keys(o).map(k=>k+'='+o[k]).join(',')}
+function dbLoad(){const v=S&&S.dbr;if(typeof v!=='string')return;const m={};for(const p of v.split(',')){const i=p.indexOf('=');if(i>0)m[p.slice(0,i)]=p.slice(i+1)}
+ for(const st of DBX.sites){const q=m[st.id];if(!q)continue;st.cls.forEach((c,k)=>{if(q.length>=k*2+2){c.L=parseInt(q[k*2],36)/35||0;c.P=parseInt(q[k*2+1],36)/35||0}})}}
+/* test / debug helpers */
+window.__debris={DBX,dbDep,dbCounts,draw:()=>debrisDraw(),tick:dt=>dbTick(dt),sig:()=>dbSig(),perf:()=>{const p=DBX.perf,o={frames:p.n,avgMs:+(p.ms/max(1,p.n)).toFixed(3),maxMs:+p.max.toFixed(2),bakes:p.bakes,bakeMs:+p.bakeMs.toFixed(1),tiles:DBX.tiles.size,canvases:[...DBX.tiles.values()].filter(t=>t.cv).length,
+  mb:+([...DBX.tiles.values()].reduce((a,t)=>a+(t.cv?t.cv.width*t.cv.height*4:0),0)/1048576).toFixed(2),clusters:DBX.cl.length,builds:p.builds|0};p.builds=0;p.n=0;p.ms=0;p.max=0;p.bakes=0;p.bakeMs=0;return o},
+ /* run every site as if busy for sec seconds (events as an average rate) */
+ sim:sec=>{for(let t=0;t<sec;t++)for(const s of DBX.sites){let on=false;try{on=s.on()}catch(_){}if(!on)continue;dbDep(s,s.r||(s.tap?.004:s.pit?.003:s.cut?.004:s.rjtap?.003:s.pot?.002:s.yardSlag?.0015:.0025))}DBX.force=1},
+ sites:()=>DBX.sites.map(s=>({id:s.id,kind:s.kind,n:s.cls.length,on:(()=>{try{return s.on()}catch(_){return'err'}})(),L:+(s.cls.reduce((a,c)=>a+c.L,0)/s.cls.length).toFixed(3),vis:s.cls.reduce((a,c)=>a+c.nl,0)}))};
 /* ================= 5e_fut_plant – the future look of the upstream half of the works (eras ≥ 8, FUT()) =================
    From 2040 on the melt shop, the scrap yard, the supply strip, the old ironworks and the Phase 4/5 plots are drawn as a fully
    enclosed, bright, clean plant: light tiled floors with LED lines, white walls with glass panes and a glowing line, white/teal
