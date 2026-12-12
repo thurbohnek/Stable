@@ -7863,7 +7863,7 @@ function save(){S.t=Date.now();
  try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}grimeSave()}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
-setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
+setInterval(save,15000);/* (12.12) the app put away = silence: suspend the sound while hidden, wake it on return */document.addEventListener('visibilitychange',()=>{try{if(AU.ac){if(document.hidden)AU.ac.suspend();else AU.ac.resume().catch(()=>{})}}catch(e){}});addEventListener('pagehide',()=>{try{AU.ac&&AU.ac.suspend()}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
 /* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
    what an offline start would have paid (same formula as the offline earnings at start-up) */
 function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
