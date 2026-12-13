@@ -47,10 +47,10 @@ button{font-family:inherit;color:inherit}
 .hidden{display:none!important}
 
 /* ---------- HUD ---------- */
-.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:calc(var(--u)*16);
+.hud{position:absolute;left:0;right:0;top:0;padding-top:env(safe-area-inset-top);display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:calc(var(--u)*16);
   padding:calc(var(--u)*12) calc(var(--u)*18);background:linear-gradient(rgba(12,13,15,.92),rgba(12,13,15,.55));border-bottom:calc(var(--u)*2) solid rgba(255,208,0,.45);pointer-events:none}
 .hud .blk{display:flex;flex-direction:column;line-height:1.02;min-width:0}
-.lab{font-size:calc(var(--u)*16);color:var(--muted);text-transform:uppercase;letter-spacing:.13em}
+.lab{font-size:max(10px,calc(var(--u)*16));color:var(--muted);text-transform:uppercase;letter-spacing:.13em}
 .val{font-size:calc(var(--u)*34);font-weight:700;font-variant-numeric:tabular-nums}
 .val small{font-size:.55em;color:var(--muted);font-weight:600;margin-left:.2em}
 .chip{display:inline-flex;align-items:center;gap:calc(var(--u)*6);font-size:calc(var(--u)*18);font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:calc(var(--u)*3) calc(var(--u)*10);border-radius:calc(var(--u)*4);background:#2a2d31;color:var(--ink)}
@@ -72,12 +72,12 @@ button{font-family:inherit;color:inherit}
 .fsl.hidden,.fc.hidden{display:none}
 .gchip{font-size:calc(var(--u)*15);letter-spacing:.06em;color:#8fc46a;font-weight:700}
 .gchip.hot{color:#ffb3a3}
-.pause{pointer-events:auto;width:calc(var(--u)*56);height:calc(var(--u)*56);border-radius:calc(var(--u)*8);border:calc(var(--u)*2) solid var(--line);background:rgba(30,32,36,.9);font-size:calc(var(--u)*24);font-weight:700}
+.pause{pointer-events:auto;width:max(38px,calc(var(--u)*56));height:max(38px,calc(var(--u)*56));border-radius:calc(var(--u)*8);border:calc(var(--u)*2) solid var(--line);background:rgba(30,32,36,.9);font-size:calc(var(--u)*24);font-weight:700}
 .gauges{position:absolute;right:calc(var(--u)*10);top:calc(var(--u)*560);display:flex;flex-direction:row;gap:calc(var(--u)*8);align-items:flex-start;pointer-events:none}
 .gcol{display:flex;flex-direction:column;gap:calc(var(--u)*8);align-items:flex-end}
 .feedctl{pointer-events:auto}
 .fc{display:flex;align-items:center;gap:calc(var(--u)*10)}
-.fc button{appearance:none;width:calc(var(--u)*48);height:calc(var(--u)*48);border-radius:calc(var(--u)*24);border:calc(var(--u)*2) solid rgba(241,236,226,.35);background:#25282d;color:var(--ink);font-size:calc(var(--u)*30);font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
+.fc button{appearance:none;width:max(36px,calc(var(--u)*48));height:max(36px,calc(var(--u)*48));border-radius:calc(var(--u)*24);border:calc(var(--u)*2) solid rgba(241,236,226,.35);background:#25282d;color:var(--ink);font-size:calc(var(--u)*30);font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
 .gauge{background:rgba(14,15,17,.82);border:calc(var(--u)*2) solid var(--line);border-radius:calc(var(--u)*10);padding:calc(var(--u)*8) calc(var(--u)*10);display:flex;gap:calc(var(--u)*10);align-items:center}
 .gauge svg{width:calc(var(--u)*92);height:calc(var(--u)*70)}
 .gauge .gv{display:flex;flex-direction:column;line-height:1.05}
@@ -102,7 +102,7 @@ button{font-family:inherit;color:inherit}
 .gauge.hot{border-color:var(--red);animation:blink .6s steps(2) infinite}
 .toast{position:absolute;z-index:6;left:50%;bottom:calc(var(--u)*186);transform:translateX(-50%);width:84%;background:rgba(14,15,17,.94);border-left:calc(var(--u)*8) solid var(--amber);
   padding:calc(var(--u)*12) calc(var(--u)*18);font-size:calc(var(--u)*25);font-weight:600;line-height:1.22;pointer-events:none;opacity:0;transition:opacity .25s;text-wrap:pretty}
-.toast.show{opacity:1}.toast.bad{border-left-color:var(--red)}.toast.good{border-left-color:var(--green)}
+.toast.show{opacity:1;pointer-events:auto}.toast.bad{border-left-color:var(--red)}.toast.good{border-left-color:var(--green)}
 
 /* ---------- tools ---------- */
 .tools{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*8);padding:calc(var(--u)*10) calc(var(--u)*10) calc(var(--u)*14);
@@ -133,7 +133,7 @@ p.lead{font-size:calc(var(--u)*28);max-width:34ch}
 .btn{appearance:none;border:calc(var(--u)*3) solid rgba(241,236,226,.22);background:#25282d;font-weight:700;font-size:calc(var(--u)*27);letter-spacing:.05em;text-transform:uppercase;
   padding:calc(var(--u)*16) calc(var(--u)*24);border-radius:calc(var(--u)*8);cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .btn.pri{background:var(--amber);color:#111;border-color:#fff07a}
-.btn.sm{font-size:calc(var(--u)*20);padding:calc(var(--u)*10) calc(var(--u)*14)}
+.btn.sm{min-height:36px;font-size:max(12px,calc(var(--u)*20));padding:calc(var(--u)*10) calc(var(--u)*14)}
 .btn[disabled]{opacity:.4;cursor:default}
 .btn:focus-visible{outline:calc(var(--u)*4) solid #fff;outline-offset:calc(var(--u)*2)}
 input[type=text]{font-family:var(--ui);font-size:calc(var(--u)*30);padding:calc(var(--u)*14) calc(var(--u)*16);border-radius:calc(var(--u)*8);border:calc(var(--u)*3) solid var(--line);background:#121316;color:var(--ink);width:100%}
@@ -172,6 +172,7 @@ input[type=range]{width:100%;accent-color:var(--amber);height:calc(var(--u)*44)}
 .meter i{display:block;height:100%;background:var(--green)}
 .meter i.w{background:var(--amber)}.meter i.b{background:var(--red)}
 .tabs{display:flex;gap:calc(var(--u)*4);overflow-x:auto;border-bottom:calc(var(--u)*2) solid var(--line);position:sticky;top:0;background:#121316;z-index:2;padding:0 calc(var(--u)*14);scrollbar-width:none}
+.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
 .tabs button{appearance:none;background:none;border:0;border-bottom:calc(var(--u)*5) solid transparent;font-size:calc(var(--u)*21);font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:calc(var(--u)*16) calc(var(--u)*9);color:var(--muted);cursor:pointer;white-space:nowrap}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--amber)}
 .ofhead{padding:calc(var(--u)*22) calc(var(--u)*24) calc(var(--u)*14);background:#121316;display:flex;flex-direction:column;gap:calc(var(--u)*8)}
@@ -908,7 +909,7 @@ const Phys = (() => {
         const a = arb.A.body, b = arb.B.body;
         const da = a.type === DYNAMIC && a.awake, db = b.type === DYNAMIC && b.awake;
         if (da && db) { const ra = find(a), rb = find(b); if (ra !== rb) par.set(ra, rb); }
-        const sv = arb.A.surfaceVel || arb.B.surfaceVel;
+        const svA = arb.A.surfaceVel, svB = arb.B.surfaceVel, sv = (svA && (svA.x || svA.y)) || (svB && (svB.x || svB.y));   // a stopped feeder does not keep rocks awake
         // a moving kinematic body (the swing jaw) or a running conveyor wakes whatever sleeps against it
         const kb = b.type === KINEMATIC && (b.vx || b.vy || b.w), ka = a.type === KINEMATIC && (a.vx || a.vy || a.w);
         if (a.type === DYNAMIC && !a.awake && (kb || sv)) { a.awake = true; a.sleepT = 0; }
@@ -1216,13 +1217,34 @@ const Rocks = (() => {
     }
     return out;
   }
+  // Sprite canvases are pooled by size bucket: a stone breaking makes several new stones a second, and a
+  // new canvas each time is costly (allocation, GPU texture, garbage). The renderer hands the canvas of a
+  // stone that has left the plant back with releaseSprite. The sprite is drawn centred, so a canvas a
+  // little bigger than needed draws the same.
+  const pool = new Map(); let poolPx = 0;
+  const POOL_PX = 6e6, POOL_PER = 12;
+  const bucket = (n) => n <= 64 ? Math.ceil(n / 8) * 8 : n <= 256 ? Math.ceil(n / 16) * 16 : Math.ceil(n / 64) * 64;
+  function takeCanvas(size) {
+    const l = pool.get(size);
+    if (l && l.length) { poolPx -= size * size; return l.pop(); }
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = c.height = size; return c;
+  }
+  function giveCanvas(c) {
+    if (!c || !c.width) return;
+    const n = c.width, l = pool.get(n) || []; pool.set(n, l);
+    if (l.length >= POOL_PER || poolPx + n * n > POOL_PX) { c.width = 0; return; }
+    l.push(c); poolPx += n * n;
+  }
+  function releaseSprite(r) { if (r && r.cv) { giveCanvas(r.cv); r.cv = null; r.cvk = 0; } }
   function renderSprite(r, k, wet) {
     const mat = r.mat, p = r.poly;
     const R = r.rad;
-    const size = Math.max(4, Math.ceil((R * 2 + 6) * k));
-    const c = r.cv || (typeof document !== 'undefined' ? document.createElement('canvas') : null);
+    const size = bucket(Math.max(4, Math.ceil((R * 2 + 6) * k)));
+    let c = r.cv;
+    if (c && c.width !== size) c = null;   // (not pooled: a broken piece may still be drawn from it)
+    if (!c) c = takeCanvas(size);
     if (!c) return;
-    if (c.width !== size) { c.width = size; c.height = size; }
     const g = c.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, size, size);
     g.setTransform(k, 0, 0, k, size / 2, size / 2);
@@ -1334,7 +1356,7 @@ const Rocks = (() => {
     r.cv = c; r.cvk = k; r.dirty = false;
   }
 
-  return { genBlockPoly, genLumpPoly, genSteelPoly, genTex, props, Fcrit, hpJ, bondJ, voronoiCells, lineCells, spallCells, renderSprite };
+  return { genBlockPoly, genLumpPoly, genSteelPoly, genTex, props, Fcrit, hpJ, bondJ, voronoiCells, lineCells, spallCells, renderSprite, releaseSprite, poolInfo: () => ({ px: poolPx, n: [...pool.values()].reduce((a, l) => a + l.length, 0) }) };
 })();
 
 /* ---- machine.js ---- */
@@ -1812,7 +1834,7 @@ class Sim {
   constructor(save, opt = {}) {
     this.save = save;                     // machine part of the career save (tier, css, wear, upgrades)
     this.rng = makeRng(opt.seed ?? (Date.now() & 0xffffff));
-    this.tier = TIERS[save.tier];
+    this.tier = (typeof Career !== 'undefined' && Career.tierLook) ? Career.tierLook(save) : TIERS[save.tier];   // the chosen paint, if any
     this.mmpx = Machine.mmpxOf(this.tier);
     // the side view shows one slice of the chamber: a wider jaw (600, 900, 1200, 1500 mm) has more slices side by side
     this.W = [1, 1.15, 1.3, 1.45][save.tier] || 1; this.TLm = TL * this.W;
@@ -2145,7 +2167,12 @@ class Sim {
 
   // ---------- fines / gravel particles ----------
   addPart(x, y, vx, vy, kg, sizeMm, mat, passed) {
-    if (this.parts.length > 1700) { this.deliver(kg, sizeMm, mat); return; }
+    if (this.parts.length > 1700) {
+      // the oldest grain already on the stacker or the pile makes room; raw material is never counted as product
+      const j = this.parts.findIndex(q => q.st >= 2 && q.st <= 4);
+      if (j >= 0) { const q = this.parts[j]; if (q.st < 4) { if (q.counted) this.pileT = (this.pileT || 0) + q.kg * this.TLm / 1000; else this.deliver(q.kg, q.size, q.mat, q.src); } this.parts.splice(j, 1); }
+      else if (passed) { this.deliver(kg, sizeMm, mat, this._src || 'other'); return; }
+    }
     const r = clamp(sizeMm / this.mmpx * 0.5, 0.8, 5.5);
     this.parts.push({ src: this._src || 'other', x, y, vx, vy, r, kg, size: sizeMm, mat, c: mat.grav ? mat.grav[(this.rng() * mat.grav.length) | 0] : '#999', st: 0, passed: !!passed, rot: this.rng() * 3 });
   }
@@ -2195,7 +2222,7 @@ class Sim {
       if (py0 <= MG.BELT_Y && p.y >= MG.BELT_Y - 1 && p.x > bx0 - 10 && p.x < bx1 + 20) { p.st = 1; p.y = MG.BELT_Y - p.r - this.rng() * 2; p.passed = true; continue; }
       // collide with shapes (point pushed out of convex polygons)
       const l0 = G.get(Math.floor(p.x / cs) * 4096 + Math.floor(p.y / cs)), big = this._big;
-      const l = l0 ? (big.length ? l0.concat(big) : l0) : big;
+      let l = big; if (l0) { if (big.length) { const b2 = this._lb || (this._lb = []); b2.length = 0; for (const q of l0) b2.push(q); for (const q of big) b2.push(q); l = b2; } else l = l0; }
       if (l) for (const s of l) {
         const a = s.aabb; if (p.x < a.x0 || p.x > a.x1 || p.y < a.y0 || p.y > a.y1) continue;
         const wv = s.wv, wn = s.wn; let best = -Infinity, bi = -1;
@@ -2325,7 +2352,7 @@ class Sim {
   flushTransit() {
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i];
-      if (p.st >= 1 && p.st <= 3) { if (p.counted) this.pileT = (this.pileT || 0) + p.kg * this.TLm / 1000; else this.deliver(p.kg, p.size, p.mat, p.src); this.parts.splice(i, 1); }
+      if ((p.st >= 1 && p.st <= 3) || (p.st === 0 && p.passed)) { if (p.counted) this.pileT = (this.pileT || 0) + p.kg * this.TLm / 1000; else this.deliver(p.kg, p.size, p.mat, p.src); this.parts.splice(i, 1); }
       else if (p.st === 5) { this.deliver(p.kg, p.size, p.mat, 'scalp'); this.parts.splice(i, 1); }
     }
     for (const b of this.rocks.slice()) if (b.rock.passed) { this.removeRock(b); this.deliver(b.rock.mass, Sim.sieveSize(b.rock.minW, b.rock.De, b.rock.th * this.mmpx), b.rock.mat); }
@@ -2771,6 +2798,8 @@ class Sim {
     D.kWh = M.energyJ / 3.6e6 * this.TLm;
     D.maxAmps = Math.max(D.maxAmps, M.amps);
     if (M.block > 0.5) D.jamT += dt;
+    // time the jaw ran with nothing to crush (for the advice after the shift)
+    if (this.stepN % 20 === 0 && M.state === 'run') { D.runT = (D.runT || 0) + dt * 20; if (!this.loader.busy && !this.rocks.some(b => !b.rock.passed && !b.rock.steel)) D.idleT = (D.idleT || 0) + dt * 20; }
     if (M.beltSlip > 0) D.slipT = (D.slipT || 0) + dt;
   }
   // early start: the driver has already tipped a load; the stones lie on the feeder pan at 07:00
@@ -2847,7 +2876,7 @@ class Sim {
           // They run out over the tail with the stones (spawned over the tip below), as real grains
           L.fines = true; const share = L.soil ?? 0.1, rockF = L.estMass * 0.06 + (L.gritKg || 0), soilF = L.soilFinesKg || 0;
           const nR = Math.round(clamp(40 + (L.gritKg || 0) / Math.max(1, L.estMass) * 300, 40, 140)), nS = soilF > 0 ? Math.round(clamp(share * 500, 10, 200)) : 0;
-          L.fq = { mat: it.mat, rockKg: rockF / nR, soilKg: nS ? soilF / nS : 0, nR, nS, nR0: nR, nS0: nS };
+          L.fq = { mat: L.rockMat || MATS.gneis, rockKg: rockF / nR, soilKg: nS ? soilF / nS : 0, nR, nS, nR0: nR, nS0: nS };
           this.D.fedT += (rockF + soilF) * this.TLm / 1000;
           if (share > 0.14) { this.D.dirty = (this.D.dirty || 0) + 1; this.emit('dirty', { share }); }
         }
@@ -2922,7 +2951,7 @@ class Sim {
     // stones slide once the bed is steep enough; the ones near the tail and on top go first
     const order = all.slice().sort((p, q) => (p.lx + p.ly * 0.5) - (q.lx + q.ly * 0.5));
     order.forEach((it, i) => { it.thr = 0.25 + 0.3 * (i / Math.max(1, order.length - 1)); it.sl = 0; });
-    L.busy = true; L.t = 0; L.dumpAt = g.T1; L.exT3 = g.T4; L.trT4 = g.T4; L.dumped = false; L.items = all; L.steel = steel; L.fines = false; L.mass = 0; L.estMass = est; L.gritKg = gritKg;
+    L.busy = true; L.t = 0; L.dumpAt = g.T1; L.exT3 = g.T4; L.trT4 = g.T4; L.dumped = false; L.rockMat = (all.find(i => i.mat && !i.mat.steel && !i.mat.soil) || {}).mat; L.items = all; L.steel = steel; L.fines = false; L.mass = 0; L.estMass = est; L.gritKg = gritKg;
     this.emit('loaderCome');
     return true;
   }
@@ -2972,7 +3001,7 @@ const SIEVE = [4, 8, 16, 32, 63, 90, 120, 180, 250, 400, 600, 9999];
 const UPGRADES = [
   { id: 'breaker', group: 'Equipment', name: 'Pedestal-mounted hydraulic breaker', price: 290000, desc: 'Fixed boom at the feed opening. Breaks oversize blocks and clears bridging while the crusher runs, with nobody swinging a sledgehammer.', req: (s) => true },
   { id: 'breaker2', group: 'Equipment', name: 'Heavier hydraulic breaker (2,000 J)', price: 520000, desc: 'Bigger hammer and longer boom. Needed once the blocks are a metre across.', req: (s) => s.up.breaker >= 1 && s.tier >= 2 },
-  { id: 'hydro', group: 'Equipment', name: 'Hydraulic setting and overload protection', price: 0, desc: 'Replaces the toggle plate and shims with cylinders. Passes steel and clears overloads automatically, and empties the chamber in seconds.', req: (s) => s.tier >= 1 },
+  { id: 'hydro', group: 'Equipment', name: 'Hydraulic setting and overload protection', price: 0, desc: 'Replaces the toggle plate and shims with cylinders. Passes steel and clears overloads automatically, and empties the chamber in seconds. Belongs to this crusher.', req: (s) => s.tier >= 1 },
   { id: 'vfd', group: 'Equipment', name: 'Frequency converter for the feeder', price: 38000, desc: 'Variable speed drive on the feeder motors. Replaces the five fixed steps with a slider, so you can set the feed rate to the millimetre per second.', req: (s) => !s.up.vfd },
   { id: 'early', group: 'Equipment', name: 'Early start for the driver', price: 25000, desc: 'The driver starts at 06:00 and has the feeder and hopper loaded when you arrive. Crushing from the first minute. Costs half an hour extra pay per day.', req: (s) => !s.up.early },
   { id: 'autogrease', group: 'Equipment', name: 'Automatic lubrication system', price: 32000, desc: 'A pump and lines to every bearing. The eccentric bearings get their grease every day without you remembering it. The grease itself still costs.', req: (s) => !s.up.autogrease },
@@ -3014,7 +3043,7 @@ const GOALS = [
   { id: 'sikt', name: 'Install the screening plant', how: 'Equipment → Plant. Screened products pay better and open new orders.', check: (s) => s.up.sikt, rep: 3 },
   { id: 't5000', name: 'Deliver 5,000 tonnes in total', how: 'Keep going.', check: (s) => s.stats.totalT >= 5000, rep: 3 },
   { id: 'tier2', name: 'Buy the PE-900×1200', how: 'A primary crusher for a proper quarry.', check: (s) => s.tier >= 2, rep: 5 },
-  { id: 'kjegle', name: 'Install the cone crusher', how: 'Equipment → Plant. Chippings and fine aggregate: the best prices.', check: (s) => s.up.kjegle, rep: 4 },
+  { id: 'kjegle', name: 'Install a secondary crusher', how: 'Equipment → Plant: a cone or an impact crusher. Chippings and fine aggregate: the best prices.', check: (s) => !!(s.up.kjegle || s.up.hsi), rep: 4 },
   { id: 't50000', name: 'Deliver 50,000 tonnes in total', how: 'Two crushing lines help.', check: (s) => s.stats.totalT >= 50000, rep: 4 },
   { id: 'tier3', name: 'Buy the PE-1200×1500', how: 'The biggest jaw in the catalogue.', check: (s) => s.tier >= 3, rep: 6 },
   { id: 'lines', name: 'Run three crushing lines', how: 'Equipment → New crushing line with crew, twice.', check: (s) => s.up.lines >= 2, rep: 5 },
@@ -3043,10 +3072,10 @@ const Career = (() => {
     };
   }
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === VERSION) { const d = newGame(s.company); const out = Object.assign(d, s); out.up = Object.assign(newGame().up, s.up || {}); out.stats = Object.assign(newGame().stats, s.stats || {}); out.tut = s.tut || {}; out.goals = Object.assign({ done: {}, flags: {} }, s.goals || {}); return out; } } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v >= 1 && s.v <= VERSION) { const d = newGame(s.company); const out = Object.assign(d, s); out.up = Object.assign(newGame().up, s.up || {}); out.stats = Object.assign(newGame().stats, s.stats || {}); out.tut = s.tut || {}; out.goals = Object.assign({ done: {}, flags: {} }, s.goals || {}); return out; } } catch (e) {}
     return null;
   }
-  function store(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function store(s) { try { if (s && !s.over) s.lastSeen = Date.now(); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }   // lastSeen: for the production while away
   function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem(SHIFT_KEY); } catch (e) {} }
   // A shift lives in memory until it ends (game.js endShift). So that closing the app mid-shift doesn't throw it away,
   // game.js keeps the shift's tally so far here (a checkpoint, same rc_ prefix as the save, so the cloud backup carries
@@ -3092,7 +3121,35 @@ const Career = (() => {
     for (const k in d0) out[k] = d0[k] * ((k === 'marmor' || k === 'skifer') === soft ? 2.4 : 0.35);
     return out;
   }
+  // ---------- quarries: after the first grand project the company can open new ones ----------
+  const QUARRIES = [
+    { name: 'Rockside Quarry', move: 0, price: 1, demand: 1, haul: 1, desc: 'Where it all started.',
+      grand: { cust: 'Coastline Motorway Consortium', job: 'The Coastal Motorway: the last 12 km', short: 'motorway contract', done: 'All three lots are in. The Coastal Motorway will open on your rock.' } },
+    { name: 'Northern Ridge', move: 450000, price: 1.12, demand: 0.9, haul: 1.15, desc: 'Hard granite and gabbro high on the ridge. Tough on plates, but the rock fetches top prices.',
+      dep: (d) => d < 20000 ? { granitt: 55, gneis: 30, gabbro: 15 } : { granitt: 45, gabbro: 45, gneis: 10 },
+      grand: { cust: 'Northern Rail Partnership', job: 'The Ridge Rail Link: track ballast and formation', short: 'rail contract', done: 'All three lots are in. The first trains will run on your ballast.' } },
+    { name: 'Harbour Cliffs', move: 650000, price: 0.97, demand: 1.3, haul: 0.8, desc: 'Gneiss and schist right by the sea. Short haul and a big market by the harbour, but softer, flakier rock.',
+      dep: (d) => d < 20000 ? { gneis: 50, skifer: 35, marmor: 15 } : { gneis: 60, skifer: 20, granitt: 20 },
+      grand: { cust: 'Port Authority', job: 'The new outer breakwater', short: 'breakwater contract', done: 'All three lots are in. The new breakwater holds back the sea with your rock.' } },
+    { name: 'Black Fell', move: 900000, price: 1.2, demand: 1.05, haul: 1.1, desc: 'Deep dark gabbro. The hardest rock in the region and the best chippings money can buy.',
+      dep: (d) => d < 20000 ? { gabbro: 60, granitt: 30, gneis: 10 } : { gabbro: 75, granitt: 25 },
+      grand: { cust: 'Regional Airport Ltd', job: 'The new runway: 3 km of pavement', short: 'runway contract', done: 'All three lots are in. The first jets will land on your aggregate.' } }
+  ];
+  const Q = (s) => QUARRIES[s.quarry || 0] || QUARRIES[0];
+  // a new quarry opens once the grand project of this one is delivered
+  function quarryMoves(s) { return s.grand && s.grand.state === 'done' ? QUARRIES.map((q, i) => ({ i, q })).filter(x => x.i !== (s.quarry || 0) && !(s.quarriesDone || []).includes(x.i)) : []; }
+  function moveQuarry(s, i) {
+    const q = QUARRIES[i]; if (!q || !quarryMoves(s).some(x => x.i === i)) return 'no';
+    if (s.contracts.length) return 'orders';
+    if (s.money < q.move) return 'money';
+    s.money -= q.move; s.quarriesDone = (s.quarriesDone || []).concat([s.quarry || 0]);
+    s.quarry = i; s.quarryT0 = s.stats.totalT; s.grand = null; s.offers = s.offers.filter(o => !o.grand);
+    s.bench = 'mixed'; s.frames = []; s.tender = null;
+    return 'ok';
+  }
+  function grandInfo(s) { return Q(s).grand; }
   function depositBase(s) {
+    if (s.quarry) return Q(s).dep(s.stats.totalT - (s.quarryT0 || 0));
     const d = s.stats.totalT;   // the more you have taken out, the deeper the bench
     if (d < 2500) return { marmor: 55, skifer: 35, gneis: 10 };
     if (d < 12000) return { marmor: 30, skifer: 20, gneis: 40, granitt: 10 };
@@ -3154,7 +3211,7 @@ const Career = (() => {
     const T = TIERS[s.tier], P = PRODUCTS[key], lo = T.css[0], hi = T.css[1];
     const r = { key, css: null, share: 1, needs: [], note: '' };
     if (['f04', 'f48', 'f816', 'f1632'].includes(key)) {
-      if (!s.up.sikt) r.needs.push('screening plant'); if (!s.up.kjegle) r.needs.push('cone crusher');
+      if (!s.up.sikt) r.needs.push('screening plant'); if (!s.up.kjegle && !s.up.hsi) r.needs.push('cone or impact crusher');
       r.css = Math.round((lo + (hi - lo) * 0.3) / 5) * 5;
       const sh = { f04: 0.2, f48: 0.14, f816: 0.27, f1632: 0.39 }[key];
       r.share = sh * 0.85; r.note = 'The cone crusher makes these from everything over 32 mm. A smaller CSS on the jaw gives the cone less work and more capacity.';
@@ -3185,13 +3242,22 @@ const Career = (() => {
     let t = 0, q = 0; for (const k in byMat) { t += byMat[k]; q += byMat[k] * MATS[k].price; }
     return t ? q / t : 1;
   }
+  // Flakiness index (FI, % flat stones) of the chippings: the jaw alone makes flat, slabby stones,
+  // a cone better, an impactor and a VSI cubical ones. Foliated rock (schist, gneiss) splits flat, and worn plates make it worse.
+  const CHIPS = ['f48', 'f816', 'f1632'];
+  function flakiness(s, byMat) {
+    const base = s.up.vsi ? 9 : (s.up.hsi && !s.up.kjegle) ? 12 : s.up.kjegle ? 17 : 28;
+    let t = 0, f = 0; for (const k in (byMat || {})) { const m = MATS[k]; if (!m || m.soil || m.steel) continue; t += byMat[k]; f += byMat[k] * (1 - (m.fol ?? 1)) * 30; }
+    const rock = t ? f / t : 8;
+    return Math.round(base + rock * (base < 20 ? 0.55 : 1) + (1 - plateLife(s)) * 6);
+  }
   function spotPrice(s, key, day) {
     const r = makeRng(s.seed + day * 31 + key.length * 97);
-    return Math.round(PRODUCTS[key].price * (0.95 + r() * 0.1) * (seasonFactor(day) > 1 ? 1.03 : seasonFactor(day) < 0.7 ? 0.95 : 1));
+    return Math.round(PRODUCTS[key].price * Q(s).price * (0.95 + r() * 0.1) * (seasonFactor(day) > 1 ? 1.03 : seasonFactor(day) < 0.7 ? 0.95 : 1));
   }
   function demand(s, key, day) {
-    const size = (1 + s.tier * 0.6 + s.up.lines * 0.5) * (s.up.stockloader ? 1.5 : 1);   // a bigger plant reaches a wider market, but not without limit
-    return Math.round(PRODUCTS[key].demand * 1.5 * seasonFactor(day) * (0.7 + s.rep / 150) * size);
+    const size = (1 + s.tier * 0.85 + s.up.lines * 0.5) * (s.up.stockloader ? 1.5 : 1);   // a bigger plant reaches a wider market, but not without limit
+    return Math.round(PRODUCTS[key].demand * 1.5 * Q(s).demand * seasonFactor(day) * (0.7 + s.rep / 150) * size);
   }
 
   // ---------- orders ----------
@@ -3209,27 +3275,36 @@ const Career = (() => {
     for (let i = 0; i < n; i++) {
       const [cust, job] = CUSTOMERS[Math.floor(r() * CUSTOMERS.length)];
       // now and then an order for something you cannot make yet — a reason to invest
-      const future = r() < 0.18 && !s.up.kjegle;
+      const future = r() < 0.18 && !(s.up.kjegle || s.up.hsi);
       let pool = future ? (s.up.sikt ? ['f48', 'f816', 'f1632'] : ['f032', 'f3263']) : prods;
-      if (!future && !s.up.sikt && s.lastMain && r() < 0.65) pool = ALLIN.filter(k => fits(s.lastMain, k));
+      if (!future && !s.up.sikt && s.lastMain && r() < 0.65) { const fit = ALLIN.filter(k => fits(s.lastMain, k)); if (fit.length) pool = fit; }
       const key = pool[Math.floor(r() * pool.length)];
+      if (!key || !PRODUCTS[key]) continue;
       const days = future ? 8 + Math.floor(r() * 7) : 2 + Math.floor(r() * 5);
       const t = Math.max(30, Math.round(avg * (0.3 + r() * 0.5) * days / 10) * 10);
       const prem = 1.08 + r() * 0.2 + s.rep / 1000 + (s.up.sales ? 0.06 : 0);
-      s.offers.push({ id: s.day * 10 + i + Math.floor(r() * 1e6), cust, job, key, t, price: Math.round(PRODUCTS[key].price * prem), days, need: future, made: 0 });
+      const o = { id: s.day * 10 + i + Math.floor(r() * 1e6), cust, job, key, t, price: Math.round(PRODUCTS[key].price * Q(s).price * prem), days, need: future, made: 0 };
+      // asphalt and concrete customers ask for cubical chippings
+      if (CHIPS.includes(key) && r() < 0.5) { o.fi = r() < 0.5 ? 20 : 25; o.price = Math.round(o.price * 1.06); }
+      // now and then a regular customer offers a frame agreement: a set amount every week for four weeks
+      if (!future && s.stats.days >= 6 && (s.frames || []).length < 2 && !s.offers.some(x => x.frameOf) && r() < 0.22) {
+        const tw = Math.max(40, Math.round(avg * 0.45 * 5 / 10) * 10);
+        Object.assign(o, { job: 'Frame agreement: ' + tw + ' t every week for 4 weeks', t: tw * 4, price: Math.round(PRODUCTS[key].price * Q(s).price * (1.04 + s.rep / 1000)), days: 20, frameOf: { tw, weeks: 4 } });
+        delete o.fi;
+      }
+      s.offers.push(o);
     }
     s.offersDay = s.day;
   }
   // The grand project: the last stretch of a motorway, three lots at once, the game's final job
-  const GRAND = { cust: 'Coastline Motorway Consortium', job: 'The Coastal Motorway: the last 12 km' };
-  function grandReady(s) { return !s.grand && s.tier >= 3 && s.stats.totalT >= 200000; }
+  function grandReady(s) { return !s.grand && s.tier >= 3 && (s.up.kjegle || s.up.hsi) && s.stats.totalT - (s.quarryT0 || 0) >= (s.quarry ? 120000 : 200000); }
   function offerGrand(s) {
     const mk = canMake(s), pick = (list) => list.find(k => mk.includes(k));
     const keys = [pick(['f816', 'f48', 'f032']), pick(['f1632', 'f3263', 'f032']), pick(['f63120', 'f3263', 'f032'])];
-    const names = ['Lot 1: asphalt chippings', 'Lot 2: base course', 'Lot 3: sub-base and embankment'];
+    const names = ['Lot 1: asphalt chippings', 'Lot 2: base course', 'Lot 3: sub-base and embankment'], GRAND = Q(s).grand;
     const avg = Math.max(1500, s.prodAvg || 2200), days = 24, id0 = s.day * 1000 + 777;
     s.grand = { state: 'offered', day: s.day, lots: 3, done: 0 };
-    s.offers.unshift(...keys.map((k, i) => ({ id: id0 + i, cust: GRAND.cust, job: GRAND.job + ' · ' + names[i], key: k, t: Math.round(avg * 5.5 / 100) * 100, price: Math.round(PRODUCTS[k].price * 1.32), days, need: false, made: 0, grand: true })));
+    s.offers.unshift(...keys.map((k, i) => ({ id: id0 + i, cust: GRAND.cust, job: GRAND.job + ' · ' + names[i], key: k, t: Math.max(1000, Math.round(avg * (1 + s.up.lines * 0.6) * Math.min(0.4, advise(s, k).share) * days * 0.7 / 100) * 100), price: Math.round(PRODUCTS[k].price * Q(s).price * 1.32), days, need: false, made: 0, grand: true, fi: i === 0 ? 25 : undefined })));
   }
   function acceptOffer(s, id) {
     const i = s.offers.findIndex(o => o.id === id); if (i < 0) return 'gone';
@@ -3240,7 +3315,14 @@ const Career = (() => {
       s.grand.state = 'active'; s.grand.start = s.day;
       return 'ok';
     }
-    if (s.contracts.filter(c => !c.grand).length >= 4) return 'full';
+    if (s.offers[i].frameOf) {
+      if ((s.frames || []).length >= 2) return 'full';
+      const o = s.offers.splice(i, 1)[0], F = o.frameOf;
+      s.frames = (s.frames || []).concat([{ id: o.id, cust: o.cust, key: o.key, tw: F.tw, price: o.price, weeks: F.weeks, left: F.weeks, done: 0, week: 0, next: s.day }]);
+      framesTick(s, null);
+      return 'ok';
+    }
+    if (s.contracts.filter(c => !c.grand && !c.frame).length >= 4) return 'full';
     const o = s.offers.splice(i, 1)[0];
     o.due = s.day + o.days; o.made = 0; s.contracts.push(o);
     return 'ok';
@@ -3338,6 +3420,7 @@ const Career = (() => {
     // production into stock
     const prod = classify(s, D.hist, D.tonnes);
     const qm = quality(D.byMat);
+    rep.fi = Object.keys(prod).some(k => CHIPS.includes(k)) ? flakiness(s, D.byMat) : null;
     { let tot = 0; for (const k in D.byMat) tot += D.byMat[k]; const soil = tot ? (D.byMat.jord || 0) / tot : 0; rep.soil = soil;
       if (soil > 0.08) rep.events.push({ good: false, text: `${Math.round(soil * 100)}% of today's product was soil and gravel from dirty loads. Customers pay less for it.` + (!s.up.scalper ? ' A scalper under the grizzly keeps it out of the product' + (s.strip ? '.' : ', and stripping the overburden (Workshop) keeps it out of the loads.') : '') });
       if (D.fillT > 0.5) { s.stock.fill = (s.stock.fill || 0) + D.fillT; rep.fillT = D.fillT; } }
@@ -3346,8 +3429,10 @@ const Career = (() => {
     let linesT = 0;
     if (s.up.lines) {
       linesT = s.up.lines * 0.6 * Math.max(D.tonnes, s.prodAvg * 0.8);
-      const share = classify(s, D.hist.map ? D.hist : D.hist, 1);
-      for (const k in share) s.stock[k] = (s.stock[k] || 0) + share[k] * linesT;
+      // the lines crush the same rock at the same setting: today's grading scaled to their tonnes
+      const H = Array.from(D.hist), tot = H.reduce((a, b) => a + b, 0) || 1;
+      const add = classify(s, H.map(v => v / tot * linesT), linesT);
+      for (const k in add) s.stock[k] = (s.stock[k] || 0) + add[k];
     }
     // contracts get stock first
     let income = 0;
@@ -3356,16 +3441,17 @@ const Career = (() => {
       const srcs = ALLIN.includes(c.key) ? [c.key, ...ALLIN.slice(0, ALLIN.indexOf(c.key)).reverse()] : [c.key];
       let take = 0;
       for (const k of srcs) { const need = c.t - c.made - take, have = s.stock[k] || 0, tk = Math.min(need, have); if (tk > 0) { take += tk; s.stock[k] = have - tk; } }
-      if (take > 0) { c.made += take; const kr = take * c.price * qOf(c.key); income += kr; rep.deliveries.push({ c, take, kr }); }
+      if (take > 0) { c.made += take; const bad = c.fi && rep.fi > c.fi, kr = take * c.price * qOf(c.key) * (bad ? 0.8 : 1); income += kr; rep.deliveries.push({ c, take, kr, bad });
+        if (bad) { s.rep = Math.max(0, s.rep - 1); rep.events.push({ good: false, text: `${c.cust} wanted FI ≤ ${c.fi}, but today's chippings measured FI ${rep.fi}: 20% off the price. An impact crusher or a VSI makes more cubical stones, and so do fresh plates.` }); } }
     }
     function qOf(k) { return k === 'fill' ? 1 : qm * (s.up.hsi && !s.up.kjegle && (k === 'f48' || k === 'f816' || k === 'f1632') ? 1.07 : 1); }
     const done = [], late = [];
     for (const c of s.contracts) {
-      if (c.made >= c.t - 0.5) { done.push(c); s.rep = Math.min(100, s.rep + 3); s.stats.ordersDone = (s.stats.ordersDone || 0) + 1; rep.events.push({ good: true, text: `${c.cust}: the order for ${Math.round(c.t)} t ${PRODUCTS[c.key].name} is delivered.` });
-        if (c.grand && s.grand) { s.grand.done = (s.grand.done || 0) + 1; if (s.grand.done >= s.grand.lots) { s.grand.state = 'done'; s.grand.end = day; s.grand.late = Math.max(0, day - c.due); rep.events.push({ good: true, text: 'All three lots are in. The Coastal Motorway will open on your rock.' }); } } }
+      if (c.made >= c.t - 0.5) { done.push(c); s.rep = Math.min(100, s.rep + 3); if (c.frame) income += frameWeekDone(s, c, rep); s.stats.ordersDone = (s.stats.ordersDone || 0) + 1; rep.events.push({ good: true, text: `${c.cust}: the order for ${Math.round(c.t)} t ${PRODUCTS[c.key].name} is delivered.` });
+        if (c.grand && s.grand) { s.grand.done = (s.grand.done || 0) + 1; if (s.grand.done >= s.grand.lots) { s.grand.state = 'done'; s.grand.end = day; s.grand.late = Math.max(0, day - c.due); rep.events.push({ good: true, text: Q(s).grand.done }); if (s.quarry) { const g = 400000 + 200000 * (s.quarriesDone || []).length; income += g; s.rep = Math.min(100, s.rep + 8); rep.lines.push(['Completion bonus, ' + Q(s).grand.short, g]); } if (quarryMoves(s).length) rep.events.push({ good: true, text: 'Word is out. Landowners are offering you new quarries: see Overview.' }); } } }
       else if (day >= c.due) {
         const over = day - c.due + 1;
-        if (over >= 3 && !c.grand) { late.push(c); s.rep = Math.max(0, s.rep - 9); s.stats.ordersLate = (s.stats.ordersLate || 0) + 1; rep.events.push({ good: false, text: `${c.cust} cancelled the order: three days late.` }); }
+        if (over >= 3 && !c.grand) { late.push(c); s.rep = Math.max(0, s.rep - 9); if (c.frame) frameBroken(s, c, rep); s.stats.ordersLate = (s.stats.ordersLate || 0) + 1; rep.events.push({ good: false, text: `${c.cust} cancelled the order: three days late.` }); }
         else { const fee = Math.round(c.t * c.price * (c.grand ? 0.01 : 0.04)); rep.costs.push(['Daily penalty, late order (' + c.cust + ')', -fee]); s.rep = Math.max(0, s.rep - 2); }
       }
     }
@@ -3383,13 +3469,14 @@ const Career = (() => {
     // costs
     const fedT = Math.max(0, D.fedT - (D.leftT || 0)) + linesT * 1.08;
     const bl = Sim.blastSpec(s), blastKr = fedT * (28 + bl.kr);
-    const loaderKr = [4400, 6900, 11200][s.up.loader] * (1 + s.up.lines * 0.8) * (s.up.mobile ? 0.6 : 1) * (s.up.truck2 ? 1.85 : 1);
+    const loaderKr = [4400, 6900, 11200][s.up.loader] * Q(s).haul * (1 + s.up.lines * 0.8) * (s.up.mobile ? 0.6 : 1) * (s.up.truck2 ? 1.85 : 1);
     const energyKr = (D.kWh * (1 + s.up.lines * 0.6)) * 1.35 + (s.up.sikt ? 600 : 0) + (s.up.kjegle ? 2400 : 0) + (s.up.hsi ? 2100 : 0) + (s.up.vsi ? 1800 : 0) + (s.up.scalper ? 150 : 0);
     const royalty = (D.tonnes + linesT) * 8;
     const fixed = [1400, 2600, 5200, 9800][s.tier] + (s.up.sikt ? 800 : 0) + (s.up.kjegle ? 1900 : 0) + (s.up.hsi ? 1500 : 0) + (s.up.vsi ? 1200 : 0) + s.up.lines * 6500;
     const crew = s.up.lines * 7800;
+    if (s.up.autogrease && !s.greased) s.greased = true;   // the pump greases before the costs are summed
     const grease = s.greased ? [150, 220, 380, 600][s.tier] : 0;
-    const interest = Math.round(s.loan * 0.075 / 250 + Math.max(0, -s.money) * 0.12 / 250);
+    const interest = Math.round(s.loan * LOAN_RATE / 250 + Math.max(0, -s.money) * 0.18 / 250);
     const repairs = D.toggles * (s.spareToggle >= 0 ? 0 : 0);
     const wearKr = (D.tonnes + linesT) * 9;            // liners, screens, hydraulic oil, service
     const wage = 3400;                                  // your own day's pay (operator)
@@ -3416,7 +3503,10 @@ const Career = (() => {
     if (D.scrap) income += D.scrap * 450, rep.lines.push(['Scrap iron (' + D.scrap + ' pcs)', D.scrap * 450]);
     // "Double Pay" (in-app purchase crusher_pay2x, set by game.js): every shift's income counts twice
     { const pm = (typeof globalThis !== 'undefined' && typeof globalThis.rcPayMul === 'function') ? globalThis.rcPayMul() : 1;
+      rep.baseIncome = income;
       if (pm > 1 && income > 0) { const b = income * (pm - 1); income += b; rep.lines.push(['Double Pay', b]); } }
+    // after a rescue the investor takes a share of the income for a while
+    if (s.investor && income > 0) { if (day <= s.investor.until) rep.costs.push([`Investor's share of income (${Math.round(s.investor.share * 100)}%, until day ${s.investor.until})`, -Math.round(income * s.investor.share)]); else s.investor = null; }
     void repairs;
     const costs = -rep.costs.reduce((a, c) => a + c[1], 0);
     // dust complaints: dry, windy days without water spray
@@ -3427,7 +3517,6 @@ const Career = (() => {
     if (D.tonnes > 5) { const tot = D.hist.reduce ? Array.from(D.hist).reduce((x, y) => x + y, 0) : 0; if (tot > 0) { s.lastHist = Array.from(D.hist).map(v => v / tot); s.lastCss = s.css; } }
     rep.prod = prod; rep.qm = qm; { const mk = Object.entries(prod).sort((a, b) => b[1] - a[1])[0]; if (mk) s.lastMain = mk[0]; } rep.tonnes = D.tonnes; rep.linesT = linesT; rep.d95 = d95(Array.from(D.hist));
     // wear & maintenance
-    if (s.up.autogrease && !s.greased) { s.greased = true; rep.costs.push(['Grease (automatic lubrication)', -[150, 220, 380, 600][s.tier]]); }
     if (!s.greased) { s.bearing = Math.max(0, s.bearing - 0.07); if (day - s.lastGrease > 2) rep.events.push({ good: false, text: 'The bearings were not greased. The temperature is rising and the bearings are wearing.' }); }
     else { s.lastGrease = day; s.bearing = Math.min(1, s.bearing + 0.01); }
     s.greased = false;
@@ -3446,10 +3535,144 @@ const Career = (() => {
     s.day++;
     s.offers = s.offers.filter(o => o.grand || Math.random() < 0.6);
     // the grand project: offered once the quarry is big enough; declined, it comes back ten days later
-    if (grandReady(s) || (s.grand && s.grand.state === 'declined' && s.day - s.grand.day >= 10)) { offerGrand(s); rep.events.push({ good: true, text: 'The Coastline Motorway Consortium wants your quarry for the last stretch of the motorway: three big lots at a premium price. See Orders.' }); }
+    if (grandReady(s) || (s.grand && s.grand.state === 'declined' && (s.up.kjegle || s.up.hsi) && s.day - s.grand.day >= 10)) { offerGrand(s); rep.events.push({ good: true, text: Q(s).grand.cust + ' wants your quarry for ' + Q(s).grand.job.replace(/^The /, 'the ').split(':')[0] + ': three big lots at a premium price. See Orders.' }); }
     genOffers(s);
+    framesTick(s, rep);
+    tenderTick(s, rep);
     return rep;
   }
+
+  // ---------- frame agreements: a regular customer takes a set amount every week ----------
+  function framesTick(s, rep) {
+    for (const f of (s.frames || [])) {
+      if (f.left <= 0 || s.day < f.next) continue;
+      f.left--; f.next = s.day + 5; f.week++;
+      s.contracts.push({ id: s.day * 100 + 71 + f.week + (f.id % 7), cust: f.cust, job: `Frame agreement, week ${f.week} of ${f.weeks}`, key: f.key, t: f.tw, price: f.price, days: 5, due: s.day + 5, made: 0, frame: f.id });
+      rep && rep.events.push({ good: true, text: `${f.cust}: this week's ${f.tw} t ${PRODUCTS[f.key].name} under the frame agreement is on the order list.` });
+    }
+  }
+  function frameWeekDone(s, c, rep) {
+    const f = (s.frames || []).find(x => x.id === c.frame); if (!f) return 0;
+    f.done++;
+    if (f.done >= f.weeks) { const b = Math.round(f.tw * f.weeks * f.price * 0.05); s.rep = Math.min(100, s.rep + 5); rep.lines.push(['Bonus, frame agreement completed (' + f.cust + ')', b]); rep.events.push({ good: true, text: `${f.cust} is pleased: every week delivered. 5% bonus and a better reputation.` }); s.frames = s.frames.filter(x => x !== f); s.stats.frames = (s.stats.frames || 0) + 1; return b; }
+    return 0;
+  }
+  function frameBroken(s, c, rep) {
+    const f = (s.frames || []).find(x => x.id === c.frame); if (!f) return;
+    s.frames = s.frames.filter(x => x !== f); s.rep = Math.max(0, s.rep - 6);
+    rep.events.push({ good: false, text: `${f.cust} ended the frame agreement: a weekly delivery was three days late.` });
+  }
+  // ---------- tenders: once a week a big job goes out to tender; you bid a price ----------
+  const BIDS = [{ k: 'low', m: 0.92, name: 'Sharp' }, { k: 'mid', m: 1.0, name: 'List' }, { k: 'high', m: 1.12, name: 'Premium' }];
+  function bidChance(s, b) { const r = s.rep / 100; return Math.max(0.05, Math.min(0.95, { low: 0.62, mid: 0.38, high: 0.16 }[b] + r * 0.3)); }
+  function tenderTick(s, rep) {
+    const T = s.tender;
+    if (T && s.day > T.closes) {
+      if (T.bid) {
+        const r = makeRng(s.seed + T.id * 13)(), b = BIDS.find(x => x.k === T.bid);
+        if (r < bidChance(s, T.bid)) { s.contracts.push({ id: T.id, cust: T.cust, job: T.job + ' (tender)', key: T.key, t: T.t, price: Math.round(T.base * b.m), days: T.days, due: s.day + T.days, made: 0, tender: true }); rep.events.push({ good: true, text: `You won the tender from ${T.cust}: ${T.t} t ${PRODUCTS[T.key].name}. It is on your order list.` }); s.stats.tendersWon = (s.stats.tendersWon || 0) + 1; }
+        else rep.events.push({ good: false, text: `${T.cust} gave the tender to another quarry.` });
+      }
+      s.tender = null;
+    }
+    // a new tender on Mondays, from the first upgrade on
+    if (!s.tender && s.tier >= 1 && dateOf(s.day).getUTCDay() === 1) {
+      const r = makeRng(s.seed + s.day * 977), mk = canMake(s).filter(k => PRODUCTS[k].demand >= 90), key = mk[Math.floor(r() * mk.length)];
+      if (!key) return;
+      const [cust, job] = CUSTOMERS[Math.floor(r() * CUSTOMERS.length)];
+      const avg = Math.max(150, s.prodAvg || 300), days = 8 + Math.floor(r() * 5);
+      s.tender = { id: s.day * 1000 + 313, cust, job, key, t: Math.round(avg * Math.min(0.6, advise(s, key).share + 0.2) * days * 0.8 / 50) * 50, base: Math.round(PRODUCTS[key].price * Q(s).price * (1.22 + r() * 0.1)), days, closes: s.day + 1, bid: null };
+      rep && rep.events.push({ good: true, text: `${cust} has put out a tender for ${s.tender.t} t ${PRODUCTS[key].name}. Bids close tomorrow: see Orders.` });
+    }
+  }
+  function placeBid(s, k) { if (!s.tender || !BIDS.some(b => b.k === k)) return 'no'; s.tender.bid = k; return 'ok'; }
+
+  // ---------- rescue: when the bank pulls the plug, an investor can step in (on hard terms) ----------
+  function rescueTerms(s) {
+    const debt = Math.max(0, -s.money), n = s.rescues || 0;
+    // equipment is sold at half price, most valuable first, until the overdraft is covered,
+    // but never a piece that another machine you keep depends on
+    const sold = []; let cover = 0;
+    const own = UPGRADES.filter(u => owned(s, u.id)).map(u => ({ u, v: Math.round(priceOf(s, u) * 0.5) })).sort((a, b) => b.v - a.v);
+    const up = JSON.parse(JSON.stringify(s.up));
+    // the smallest piece that covers what is left, else the biggest that may be sold, and so on
+    const free = (x) => { const t = JSON.parse(JSON.stringify(up)); sellUp(t, x.u.id); const s1 = Object.assign({}, s, { up }), s2 = Object.assign({}, s, { up: t }); return !own.some(y => y !== x && !sold.includes(y) && owned(s2, y.u.id) && y.u.req(s1) && !y.u.req(s2)); };
+    while (cover < debt) {
+      const can = own.filter(x => !sold.includes(x) && free(x)); if (!can.length) break;
+      const x = can.filter(c => c.v >= debt - cover).sort((a, b) => a.v - b.v)[0] || can[0];
+      sellUp(up, x.u.id); sold.push(x); cover += x.v;
+    }
+    if (cover < debt && s.up.lines) { const v = Math.round(UPGRADES.find(u => u.id === 'line').price * 0.5); while (cover < debt && up.lines > 0) { up.lines--; cover += v; sold.push({ u: { id: 'line', name: 'Extra line' }, v }); } }
+    return { debt, sold, cover, up, loan: Math.max(0, debt - cover) + 40000, share: Math.min(0.5, 0.2 + n * 0.1), days: 40 + n * 20, rep: 15 };
+  }
+  function sellUp(up, id) {
+    if (id === 'breaker2') up.breaker = Math.min(up.breaker, 1); else if (id === 'breaker') up.breaker = 0;
+    else if (id === 'loader3') up.loader = Math.min(up.loader, 1); else if (id === 'loader2') up.loader = 0;
+    else if (id === 'line') up.lines = Math.max(0, up.lines - 1); else up[id] = false;
+  }
+  function rescue(s) {
+    if (!s.over) return 'no';
+    const R = rescueTerms(s);
+    s.up = R.up; s.money = Math.max(0, s.money + R.cover) + 40000; s.loan += R.loan; s.rep = Math.max(0, s.rep - R.rep);
+    s.over = false; s.neg = 0; s.rescues = (s.rescues || 0) + 1;
+    s.investor = { share: R.share, until: s.day + R.days };
+    s.contracts = []; s.frames = []; s.tender = null;
+    return R;
+  }
+
+  // ---------- looks: paint and a company decal, bought with the money you earn (no real money) ----------
+  const PAINTS = [
+    { id: 'factory', name: 'Factory colours', rgb: null, price: 0 },
+    { id: 'yellow', name: 'Safety yellow', rgb: [218, 170, 38], price: 60000 },
+    { id: 'orange', name: 'Signal orange', rgb: [214, 108, 36], price: 60000 },
+    { id: 'green', name: 'Quarry green', rgb: [72, 102, 64], price: 60000 },
+    { id: 'red', name: 'Oxide red', rgb: [138, 54, 40], price: 60000 },
+    { id: 'graphite', name: 'Graphite', rgb: [62, 66, 70], price: 90000 },
+    { id: 'white', name: 'Fleet white', rgb: [200, 202, 196], price: 90000 }
+  ];
+  const DECAL_PRICE = 45000;
+  function cos(s) { if (!s.cos) s.cos = { own: ['factory'], paint: 'factory', decal: false, decalOn: false }; return s.cos; }
+  function buyPaint(s, id) {
+    const p = PAINTS.find(x => x.id === id), c = cos(s); if (!p) return 'no';
+    if (!c.own.includes(id)) { if (s.money < p.price) return 'money'; s.money -= p.price; c.own.push(id); }
+    c.paint = id; return 'ok';
+  }
+  function buyDecal(s) { const c = cos(s); if (!c.decal) { if (s.money < DECAL_PRICE) return 'money'; s.money -= DECAL_PRICE; c.decal = true; c.decalOn = true; } else c.decalOn = !c.decalOn; return 'ok'; }
+  // the crusher's look for the drawing: the tier with the chosen paint
+  function tierLook(s) {
+    const T = TIERS[s.tier], p = s.cos && PAINTS.find(x => x.id === s.cos.paint);
+    if (!p || !p.rgb) return T;
+    return Object.assign({}, T, { paint: [p.rgb, p.rgb.map(v => Math.round(v * 0.68))] });
+  }
+
+  // ---------- while you were away: a small crew keeps one line going ----------
+  function awayProduction(s, hours) {
+    if (!s.lastHist || !s.hist.length || s.over || hours < 1) return null;
+    const h = Math.min(14, hours), t = Math.round(h / 8 * (s.prodAvg || 0) * (0.2 + 0.35 * s.up.lines));
+    if (t < 1) return null;
+    return { hours: h, t, prod: classify(s, s.lastHist.map(v => v * t), t) };
+  }
+  function addStock(s, prod, k = 1) { for (const key in prod) s.stock[key] = (s.stock[key] || 0) + prod[key] * k; }
+
+  // ---------- the foreman's tip after a shift: the one thing most worth changing ----------
+  function advice(s, rep, D) {
+    const run = Math.max(1, D.runT || 0), tips = [];
+    if (D.toggles > 0 && !s.up.hydro) tips.push(s.up.magnet ? 'Steel broke the toggle plate today. Keep a spare in stock; hydraulic overload protection (Equipment) passes tramp steel by itself.' : 'Steel broke the toggle plate today. A magnet over the feeder (Equipment) catches most of it before the jaw.');
+    if (D.trips >= 2) tips.push(`The overload relay tripped ${D.trips} times. Slow the feeder with − when the ammeter turns red, or open the CSS a little.`);
+    if (D.jamT / run > 0.15) tips.push(`Rock was stuck in the feed opening ${Math.round(D.jamT / run * 100)}% of the time. ${s.up.breaker ? 'Use the breaker on the big blocks sooner,' : 'Hit the blocks with the sledge sooner, or buy a breaker,'} and a finer blast plan (Workshop) gives smaller blocks.`);
+    if ((D.idleT || 0) / run > 0.35 && rep.tonnes > 1) tips.push(`The jaw ran empty ${Math.round(D.idleT / run * 100)}% of the shift. Turn on AUTO on Tip load${s.up.loader < 2 ? ', or a bigger loader (Equipment)' : ''}${!s.up.truck2 ? ' or a second truck' : ''} to keep it fed.`);
+    if (plateLife(s) < 0.22) tips.push('The jaw plates are nearly worn through. Turn or replace them in the Workshop before the next shift.');
+    if (!s.up.autogrease && day0(s) - s.lastGrease > 1) tips.push('The bearings have not been greased for a while. Grease them in the Workshop, it takes no time.');
+    const late = s.contracts.find(c => c.due - s.day <= 1 && c.t - c.made > Math.max(20, (s.prodAvg || 0) * 0.8));
+    if (late) tips.push(`${late.cust} needs ${Math.round(late.t - late.made)} t more by day ${late.due}. Set the CSS for ${PRODUCTS[late.key].name} and run a full shift, with overtime if needed.`);
+    const stockT = Object.values(s.stock).reduce((a, b) => a + b, 0);
+    if (stockT > Math.max(400, (s.prodAvg || 0) * 2.5)) tips.push('Your stockpile is growing faster than the market buys. Take more orders, or invest so you can make more products.');
+    if (rep.fi && rep.fi > 22 && s.contracts.some(c => c.fi)) tips.push(`Your chippings measure FI ${rep.fi}. An impact crusher or VSI makes them more cubical.`);
+    if (tips.length) return tips[0];
+    const g = nextGoal(s);
+    return rep.netDay > 0 ? 'A clean shift. ' + (g ? 'Next: ' + g.how : 'Keep the plates fresh and the orders flowing.') : 'No big mistakes, but the day did not pay. Check the costs above: wear and blasting are paid per tonne, sold or not.';
+  }
+  const day0 = (s) => s.day;
   // milestones: returns the goals completed just now (and applies their rewards)
   function checkGoals(s, D) {
     if (!s.goals) s.goals = { done: {}, flags: {} };
@@ -3467,14 +3690,17 @@ const Career = (() => {
   // the next goal to show: the first not done (tutorial goals in order, later ones as they come)
   function nextGoal(s) { if (!s.goals) return null; return GOALS.find(g => !s.goals.done[g.id]) || null; }
   function goalsDone(s) { return s.goals ? Object.keys(s.goals.done).length : 0; }
-  function takeLoan(s, amt) { const lim = loanLimit(s); const a = Math.min(amt, lim - s.loan); if (a <= 0) return 'limit'; s.loan += a; s.money += a; return 'ok'; }
+  const LOAN_RATE = 0.12, LOAN_FEE = 0.02;
+  function takeLoan(s, amt) { const lim = loanLimit(s); const a = Math.min(amt, lim - s.loan); if (a <= 0) return 'limit'; s.loan += a; s.money += a - Math.round(a * LOAN_FEE); return 'ok'; }
   function repay(s, amt) { const a = Math.min(amt, s.loan, Math.max(0, s.money)); if (a <= 0) return 'no'; s.loan -= a; s.money -= a; return 'ok'; }
 
   return {
     VERSION, newGame, load, store, wipe, storeShift, loadShift, clearShift, dateOf, dateStr, month, weather, deposit, depositName, seasonFactor,
     d95, classify, canMake, fits, passing, advise, ALLIN, quality, spotPrice, demand, genOffers, acceptOffer, declineOffer, cancelTerms, cancelContract,
     machineValue, loanLimit, owned, priceOf, buyUpgrade, buyTier, tierOffer, turnPlates, newPlates, buySpareToggle, newBelts, newGuard, grease, bearingService, plateLife, healthFactor,
-    endDay, takeLoan, repay, GOALS, checkGoals, nextGoal, goalsDone
+    endDay, takeLoan, repay, GOALS, checkGoals, nextGoal, goalsDone, LOAN_RATE, LOAN_FEE,
+    PAINTS, DECAL_PRICE, cos, buyPaint, buyDecal, tierLook,
+    QUARRIES, quarryMoves, moveQuarry, grandInfo, flakiness, CHIPS, BIDS, bidChance, placeBid, rescueTerms, rescue, awayProduction, addStock, advice
   };
 })();
 
@@ -3684,12 +3910,14 @@ const Sound = (() => {
   function click() { return buf(0.04, (d, n) => { let lp = 0; for (let i = 0; i < n; i++) { const t = i / SR; lp += ((rnd() * 2 - 1) - lp) * 0.3; d[i] = lp * Math.exp(-t / 0.006) + 0.4 * Math.sin(6.283 * 1800 * t) * Math.exp(-t / 0.004); } norm(d, 0.7); }); }
 
   function impulseResponse() {
-    // quarry: a few discrete reflections from rock faces, then a dark diffuse tail
-    return buf(2.4, (d, n, c) => {
+    // quarry: a few discrete reflections from rock faces, then a dark diffuse tail.
+    // 1.2 s (was 2.4 s: the convolver's cost grows with the length); the last 0.3 s fade out so the tail does not stop dead
+    const sec = 1.2;
+    return buf(sec, (d, n, c) => {
       const taps = [[0.031, .5], [0.047, .35], [0.068, .42], [0.093, .3], [0.121, .26], [0.166, .2], [0.214, .14]];
       for (const [t, a] of taps) { const i = Math.floor((t + (c ? 0.004 : 0)) * SR); d[i] += a * (c ? 0.9 : 1); }
       let lp = 0;
-      for (let i = 0; i < n; i++) { const t = i / SR; const k = 0.5 * Math.exp(-t * 1.4); lp += ((rnd() * 2 - 1) - lp) * (0.35 * Math.exp(-t * 1.2) + 0.05); d[i] += lp * k * (t > 0.02 ? 1 : 0); }
+      for (let i = 0; i < n; i++) { const t = i / SR; const k = 0.5 * Math.exp(-t * 1.4) * Math.min(1, (sec - t) / 0.3); lp += ((rnd() * 2 - 1) - lp) * (0.35 * Math.exp(-t * 1.2) + 0.05); d[i] += lp * k * (t > 0.02 ? 1 : 0); }
       norm(d, 0.7);
     }, 2);
   }
@@ -3700,7 +3928,7 @@ const Sound = (() => {
   function unlock() {
     if (!ac) return;
     try {
-      if (ac.state !== 'running') ac.resume();
+      if (ac.state !== 'running' && on) ac.resume();   // sound off: the context stays asleep (see update)
       const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(ac.destination); s.start(0);
     } catch (e) { /* ignore */ }
   }
@@ -3777,6 +4005,7 @@ const Sound = (() => {
   function test() {
     init(); unlock();
     if (!ac) return 'none';
+    try { if (ac.state !== 'running') ac.resume(); } catch (e) { /* ignore */ }
     try {
       const t = ac.currentTime + 0.05;
       for (const [f, d] of [[660, 0], [880, 0.18]]) {
@@ -3800,7 +4029,10 @@ const Sound = (() => {
     }
   }
   const GAIN = 2.2;
-  function setOn(v) { on = v; if (out) out.gain.setTargetAtTime(v ? GAIN : 0, ac.currentTime, 0.05); }
+  // sound off: the output fades, and a second later the whole context is suspended (the oscillators, noise
+  // loops, reverb and compressors then cost nothing); turning it on again (a tap) wakes it
+  let mutedT = 0;
+  function setOn(v) { on = v; mutedT = 0; if (out) out.gain.setTargetAtTime(v ? GAIN : 0, ac.currentTime, 0.05); if (v && ac && ac.state !== 'running') { try { ac.resume(); } catch (e) { /* ignore */ } } }
 
   function play(b, o = {}) {
     if (!ac || !ready || !b) return;
@@ -3820,7 +4052,7 @@ const Sound = (() => {
   // ---------- live loops ----------
   function osc(type, f, g, dest) { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; const gg = ac.createGain(); gg.gain.value = g; o.connect(gg).connect(dest); o.start(); return { o, g: gg }; }
   function noiseLoop(k, dest, gain, filt) {
-    const s = ac.createBufferSource(); s.buffer = noiseBuf(2, k); s.loop = true;
+    const s = ac.createBufferSource(); s.buffer = banks['noise' + k] || (banks['noise' + k] = noiseBuf(2, k)); s.loop = true;
     const f = ac.createBiquadFilter(); f.type = filt[0]; f.frequency.value = filt[1]; f.Q.value = filt[2] || 0.7;
     const g = ac.createGain(); g.gain.value = gain; s.connect(f).connect(g).connect(dest); s.start(); return { s, f, g };
   }
@@ -3831,7 +4063,30 @@ const Sound = (() => {
     if (filt) { const f = ac.createBiquadFilter(); f.type = filt[0]; f.frequency.value = filt[1]; f.Q.value = filt[2] || 0.7; node.connect(f); node = f; }
     node.connect(g).connect(dest); s.start(); return { s, g };
   }
-  function startLoops() {
+  // The machine loops (motor, feeder, loader, belt ...) only exist while the plant can be heard: a second
+  // after the shift is left (office, title, pause) they are faded out over 50 ms, stopped and disconnected,
+  // and built again (silent, then eased up by update) when the shift resumes. Wind and rain stay.
+  const MACH = ['motorBus', 'hum50', 'hum100', 'hum150', 'whine', 'motor', 'feeder', 'engine', 'hyd', 'slide', 'pile', 'fly', 'squeal', 'squeal2', 'beltHum', 'diesel', 'beep', 'hiss', 'crushBed'];
+  let machOn = false, idleT = 0;
+  function startLoops() { startMachine(); startAmb(); }
+  function startAmb() {
+    live.wind = noiseLoop(0.02, buses.amb, 0.25, ['bandpass', 420, 0.6]);
+    live.rain = noiseLoop(0.9, buses.amb, 0, ['highpass', 2500]);
+  }
+  function stopMachine() {
+    const t = ac.currentTime, nodes = [];
+    for (const k of MACH) {
+      const n = live[k]; if (!n) continue; delete live[k];
+      const g = n.g ? n.g.gain : n.gain;
+      try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 0.05); } catch (e) { /* ignore */ }
+      try { if (n.s) n.s.stop(t + 0.08); if (n.o) n.o.stop(t + 0.08); } catch (e) { /* ignore */ }
+      nodes.push(n.g || n, ...(n.x || []));
+    }
+    machOn = false;
+    setTimeout(() => { for (const x of nodes) try { x.disconnect(); } catch (e) { /* ignore */ } }, 200);
+  }
+  function startMachine() {
+    machOn = true;
     const m = ac.createGain(); m.gain.value = 0; m.connect(buses.mach); live.motorBus = m;
     live.hum50 = osc('sine', 50, 0.1, m); live.hum100 = osc('sine', 100, 0.35, m); live.hum150 = osc('triangle', 150, 0.05, m);
     live.whine = osc('sine', 740, 0.015, m);
@@ -3839,19 +4094,17 @@ const Sound = (() => {
     live.feeder = bufLoop(banks.feederLoop, buses.mach, 0, ['highpass', 140]);
     live.engine = bufLoop(banks.dieselLoop, buses.mach, 0, ['lowpass', 1800]);
     live.hyd = osc('sawtooth', 190, 0, buses.mach);
-    { const hf = ac.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 950; hf.Q.value = 2.5; live.hyd.g.disconnect(); live.hyd.g.connect(hf); hf.connect(buses.mach); }
+    { const hf = ac.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 950; hf.Q.value = 2.5; live.hyd.g.disconnect(); live.hyd.g.connect(hf); hf.connect(buses.mach); live.hyd.x = [hf]; }
     live.slide = noiseLoop(0.25, buses.sfx, 0, ['bandpass', 900, 0.6]);
     live.pile = noiseLoop(0.6, buses.amb, 0, ['bandpass', 2600, 0.9]);
     live.fly = noiseLoop(0.05, m, 0.0, ['bandpass', 140, 1.2]);
     live.squeal = osc('sawtooth', 1650, 0, buses.mach); live.squeal2 = osc('sawtooth', 2310, 0, buses.mach);
     const sf = ac.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 2000; sf.Q.value = 3;
-    live.squeal.g.disconnect(); live.squeal2.g.disconnect(); live.squeal.g.connect(sf); live.squeal2.g.connect(sf); sf.connect(buses.mach);
+    live.squeal.g.disconnect(); live.squeal2.g.disconnect(); live.squeal.g.connect(sf); live.squeal2.g.connect(sf); sf.connect(buses.mach); live.squeal.x = [sf];
     live.beltHum = noiseLoop(0.08, buses.mach, 0, ['bandpass', 420, 0.8]);
     live.diesel = osc('sawtooth', 42, 0, buses.mach);   // kept as sub-bass for headphones
-    const df = ac.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 380; live.diesel.g.disconnect(); live.diesel.g.connect(df); df.connect(buses.mach); live.dieselF = df;
+    const df = ac.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 380; live.diesel.g.disconnect(); live.diesel.g.connect(df); df.connect(buses.mach); live.dieselF = df; live.diesel.x = [df];
     live.beep = osc('square', 1180, 0, buses.mach);
-    live.wind = noiseLoop(0.02, buses.amb, 0.25, ['bandpass', 420, 0.6]);
-    live.rain = noiseLoop(0.9, buses.amb, 0, ['highpass', 2500]);
     live.hiss = noiseLoop(0.9, buses.mach, 0, ['highpass', 3500]);
     live.crushBed = noiseLoop(0.12, buses.mach, 0, ['bandpass', 380, 0.8]);
   }
@@ -3860,13 +4113,17 @@ const Sound = (() => {
   let lastTheta = 0, ambT = 3, beepT = 0, chainT = 0, feedT = 1, pileR = 0, slideG = 0, ovT = 0, ovNext = 0;
   function update(sim, view, dt) {
     if (!ac || !ready || !sim) return;
+    if (!on) { if ((mutedT += dt) > 1 && ac.state === 'running') { try { ac.suspend(); } catch (e) { /* ignore */ } } } else mutedT = 0;
     const t = ac.currentTime, M = sim.m, T = sim.tier;
     // the office and title screens are quiet: no machine running in the background
     if (view.active === false) {
-      for (const k of ['motorBus', 'feeder', 'engine', 'crushBed', 'beltHum', 'slide', 'pile', 'squeal', 'squeal2', 'hyd', 'diesel', 'beep', 'hiss']) { const n = live[k]; if (n) (n.g || n).gain.setTargetAtTime(0, t, 0.3); }
+      if (machOn) for (const k of ['motorBus', 'feeder', 'engine', 'crushBed', 'beltHum', 'slide', 'pile', 'squeal', 'squeal2', 'hyd', 'diesel', 'beep', 'hiss']) { const n = live[k]; if (n) (n.g || n).gain.setTargetAtTime(0, t, 0.3); }
+      if (machOn && (idleT += dt) > 1) stopMachine();
       for (const e of sim.fx) e._a = 1;
       return;
     }
+    idleT = 0;
+    if (!machOn) startMachine();
     const run = M.state === 'run' || M.state === 'relief';
     const w01 = M.w / M.w0;
     const loadF = clamp(M.power / M.Prated, 0, 2.5);
@@ -4103,8 +4360,9 @@ const Render = (() => {
     return { top: mixc([58, 110, 172], [80, 112, 160], 0.2), mid: mixc([140, 180, 214], L.col, 0.12), hor: mixc([222, 226, 222], L.col, 0.35), over };
   }
   // the sky fills the whole screen; the sun sits where the light comes from
-  function buildBg(save, weather, hour) {
-    const c = off(W * RS, H * RS), g = c.getContext('2d'); g.setTransform(RS, 0, 0, RS, 0, 0);
+  // k: pixels per unit (the sky is only ever drawn at half resolution, so it is built at that size)
+  function buildBg(save, weather, hour, k = RS) {
+    const c = off(W * k, H * k), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
     const L = lightAt(hour, weather), S = skyCols(weather, L);
     const sky = g.createLinearGradient(0, 0, 0, H * 0.75);
     sky.addColorStop(0, rgb(S.top)); sky.addColorStop(0.45, rgb(S.mid)); sky.addColorStop(1, rgb(S.hor));
@@ -4138,8 +4396,8 @@ const Render = (() => {
     return c;
   }
   // mountains and forest beyond the quarry rim: fractal ridges with snow above a ragged snow line
-  function buildRange(save, weather, L) {
-    const RW = 1600, RH = 460, c = off(RW * RS, RH * RS), g = c.getContext('2d'); g.setTransform(RS, 0, 0, RS, 0, 0);
+  function buildRange(save, weather, L, k = RS) {
+    const RW = 1600, RH = 460, c = off(RW * k, RH * k), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
     const N = makeNoise(77), S = skyCols(weather, L), month = Career.month(save ? save.day : 1), winter = month <= 3 || month >= 10;
     const ridge = (base, amp, freq, col, haze, snowLine, sd) => {
       const pts = []; for (let x = 0; x <= RW; x += 4) { const u = x / RW; const f = N.fbm(u * freq + sd, sd, 6); let y = base - amp * (0.35 + 0.65 * Math.pow(f, 1.6) * 1.6 + 0.25 * Math.pow(1 - Math.abs(N.n2(u * freq * 2.3, sd + 1) * 2 - 1), 3)) * 0.75; pts.push([x, y]); }
@@ -4271,43 +4529,49 @@ const Render = (() => {
     return c;
   }
   // draws sky, range and face for a camera; returns the screen y of the face's top (for the caller)
-  function drawFar(g, sim, weather, C, L) {
+  // B: the screen box to fill (a cache plane can be bigger than the screen) and which parts to draw
+  const SCREEN = { x0: 0, x1: 720, y0: 0, y1: 1280, range: true, face: true };
+  function faceTopOf(sim, C) { return C.oy + C.Z * 1130 - FACE.Hm * 1000 * C.Z * 0.3 / sim.mmpx - 4; }
+  const rangeScale = (Z) => clamp(0.7 + Z * 0.6, 0.72, 1.2);
+  function drawFar(g, sim, weather, C, L, B = SCREEN) {
     const mm = sim.mmpx, Z = C.Z, gy = C.oy + Z * 1130, kp = 0.3;
     const sf = Z * kp / mm;                                   // screen px per mm on the face
     const camMm = C.cx * mm;                                  // camera centre in mm
     const faceH = FACE.Hm * 1000 * sf, faceTop = gy - faceH - 4;
     // the mountains: they barely move, and they sit on the quarry rim
-    const RW = 1600, RH = 460, rs = clamp(0.7 + Z * 0.6, 0.72, 1.2), rx = 360 - RW * rs / 2 - (camMm * 0.00001) % 200;
-    if (faceTop > -10) g.drawImage(layers.range, rx, faceTop + 12 - RH * rs, RW * rs, RH * rs);
-    if (faceTop < 1290) {
+    const RW = 1600, RH = 460, rs = rangeScale(Z), rx = 360 - RW * rs / 2 - (camMm * 0.00001) % 200;
+    if (B.range && faceTop > B.y0 - 10) g.drawImage(layers.range, rx, faceTop + 12 - RH * rs, RW * rs, RH * rs);
+    if (B.face && faceTop < B.y1 + 10) {
       const x0 = 360 + (-150000 - camMm) * sf;   // the face spans −150 m … +150 m around the plant, seen with parallax
       const fw = FACE.Wm * 1000 * sf, fh = faceH;
       // the face is 300 m wide; repeat it if the view is wider
-      for (let rep = -1; rep <= 1; rep++) { const xx = x0 + rep * fw; if (xx > 720 || xx + fw < 0) continue; g.drawImage(layers.face, 0, 0, layers.face.width, FACE.Hm * FACE.ppm, xx, faceTop, fw, fh); }
+      for (let rep = -1; rep <= 1; rep++) { const xx = x0 + rep * fw; if (xx > B.x1 || xx + fw < B.x0) continue; g.drawImage(layers.face, 0, 0, layers.face.width, FACE.Hm * FACE.ppm, xx, faceTop, fw, fh); }
       // close up the face is mostly blur: lay a fine rock grain over it so it reads as stone
       if (false && sf > 0.012) { g.save(); g.globalAlpha = clamp((sf - 0.012) * 8, 0, 0.18); const pt = g.createPattern(tex.rockgrain, 'repeat'), k = 2000 * sf / 256; pt.setTransform(new DOMMatrix([k, 0, 0, k, x0, faceTop])); g.fillStyle = pt; g.globalCompositeOperation = 'overlay'; g.fillRect(0, Math.max(0, faceTop), 720, Math.min(1280, gy) - Math.max(0, faceTop)); g.restore(); }
       // seen close, the face is far behind the plant: haze it back (and it hides the blur)
-      if (sf > 0.008) { const S = skyCols(weather, L); g.fillStyle = rgb(mixc(S.hor, [190, 190, 186], 0.4), clamp((sf - 0.008) * 6, 0, 0.42)); g.fillRect(0, Math.max(0, faceTop), 720, Math.max(0, gy - Math.max(0, faceTop))); }
+      const ft = Math.max(B.y0, faceTop), fH = Math.max(0, gy - ft);
+      if (sf > 0.008) { const S = skyCols(weather, L); g.fillStyle = rgb(mixc(S.hor, [190, 190, 186], 0.4), clamp((sf - 0.008) * 6, 0, 0.42)); g.fillRect(B.x0, ft, B.x1 - B.x0, fH); }
       // the sun on the face: a warm wash from its side, darker under the berms
       const lg = g.createLinearGradient(0, 0, 720, 0), a = 0.12 * L.contrast;
       if (L.lx < 0) { lg.addColorStop(0, rgb(L.col, a)); lg.addColorStop(1, 'rgba(20,24,30,' + a + ')'); } else { lg.addColorStop(0, 'rgba(20,24,30,' + a + ')'); lg.addColorStop(1, rgb(L.col, a)); }
-      g.fillStyle = lg; g.fillRect(0, Math.max(0, faceTop), 720, Math.max(0, gy - Math.max(0, faceTop)));
+      g.fillStyle = lg; g.fillRect(B.x0, ft, B.x1 - B.x0, fH);
     }
     return { faceTop, gy };
   }
   // the yard: the gravel tile at true size, hazier towards the face, tyre tracks to the ramp
-  function drawYard(g, sim, weather, C) {
-    const mm = sim.mmpx, Z = C.Z, gy = C.oy + Z * 1130;
-    if (gy >= 1280) return;
+  function drawYard(g, sim, weather, C, B = SCREEN) {
+    const mm = sim.mmpx, Z = C.Z, gy = C.oy + Z * 1130, X0 = B.x0, Wd = B.x1 - B.x0, Y1 = B.y1;
+    if (gy >= Y1) return;
     const pt = g.createPattern(layers.gravel, 'repeat'), k = 2000 / mm * Z / 512;
     pt.setTransform(new DOMMatrix([k, 0, 0, k * 0.8, C.ox, gy]));
-    g.fillStyle = pt; g.fillRect(0, gy, 720, 1280 - gy);
+    g.fillStyle = pt; g.fillRect(X0, gy, Wd, Y1 - gy);
+    // (the gradient stops where it did on the screen: its far end is the bottom of the screen at most)
     const dg = g.createLinearGradient(0, gy, 0, Math.min(1280, gy + 9000 / mm * Z)); dg.addColorStop(0, 'rgba(196,196,190,.35)'); dg.addColorStop(0.15, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(30,24,18,.28)');
-    g.fillStyle = dg; g.fillRect(0, gy, 720, 1280 - gy);
+    g.fillStyle = dg; g.fillRect(X0, gy, Wd, Y1 - gy);
     // tyre tracks: two darker ruts across the yard
     const tw = 600 / mm * Z;
-    if (tw > 0.6) { g.fillStyle = weather && weather.wet > 0.5 ? 'rgba(40,34,28,.28)' : 'rgba(60,52,44,.16)'; for (const o of [1400, 3300]) { const y = gy + o / mm * Z * 0.8; if (y < 1280) g.fillRect(0, y, 720, tw * 0.5); } }
-    if (weather && weather.wet > 0.5) { g.fillStyle = 'rgba(150,168,180,.35)'; for (let i = 0; i < 6; i++) { const x = C.ox + ((i * 4300 + 900) / mm) * Z, y = gy + ((700 + (i % 3) * 1500) / mm) * Z * 0.8, rx = 1400 / mm * Z, ry = 120 / mm * Z; if (x > -rx && x < 720 + rx) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); } } }
+    if (tw > 0.6) { g.fillStyle = weather && weather.wet > 0.5 ? 'rgba(40,34,28,.28)' : 'rgba(60,52,44,.16)'; for (const o of [1400, 3300]) { const y = gy + o / mm * Z * 0.8; if (y < Y1) g.fillRect(X0, y, Wd, tw * 0.5); } }
+    if (weather && weather.wet > 0.5) { g.fillStyle = 'rgba(150,168,180,.35)'; for (let i = 0; i < 6; i++) { const x = C.ox + ((i * 4300 + 900) / mm) * Z, y = gy + ((700 + (i % 3) * 1500) / mm) * Z * 0.8, rx = 1400 / mm * Z, ry = 120 / mm * Z; if (x > X0 - rx && x < B.x1 + rx) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); } } }
   }
 
   // ---------- static machine art ----------
@@ -4386,6 +4650,14 @@ const Render = (() => {
     // cut face hatching where the casting is sectioned
     g.save(); g.beginPath(); g.rect(G.FX + 34, 262, 26, G.BOT - 212); g.clip(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; for (let y = 200; y < G.BOT + 100; y += 12) { g.beginPath(); g.moveTo(G.FX + 30, y); g.lineTo(G.FX + 70, y - 40); g.stroke(); } g.restore();
     for (let y = 330; y < G.BOT; y += 110) bolt(g, G.FX + 72, y, 9);
+    // the company's name on the frame (bought under Equipment · Looks): stencilled paint, a little worn
+    { const C = sim.save && sim.save.cos; if (C && C.decal && C.decalOn && sim.save.company) {
+      const txt = String(sim.save.company).toUpperCase().slice(0, 24); let fs = 34;
+      g.font = `700 ${fs}px "Barlow Condensed", "Arial Narrow", sans-serif`; const w = g.measureText(txt).width; if (w > 150) { fs = Math.max(14, fs * 150 / w); g.font = `700 ${fs}px "Barlow Condensed", "Arial Narrow", sans-serif`; }
+      g.textAlign = 'left'; g.fillStyle = 'rgba(0,0,0,.28)'; g.fillText(txt, 553, 611); g.fillStyle = 'rgba(238,233,220,.9)'; g.fillText(txt, 552, 610);
+      const N = makeNoise(txt.length * 7 + 3); g.fillStyle = rgb(paint);
+      for (let i = 0; i < 70; i++) { const x = 550 + N.r() * 156, y = 610 - fs * 0.8 + N.r() * fs * 0.9; g.globalAlpha = 0.35 + N.r() * 0.5; g.fillRect(x, y, 1 + N.r() * 2.5, 1 + N.r() * 1.5); }
+      g.globalAlpha = 1; } }
     // type plate
     g.fillStyle = '#d6cfbe'; g.fillRect(552, 640, 150, 92); g.strokeStyle = '#3a372f'; g.lineWidth = 2; g.strokeRect(555, 643, 144, 86);
     g.fillStyle = '#2a2721'; g.font = '700 21px "Barlow Condensed", "Arial Narrow", sans-serif'; g.textAlign = 'left'; g.fillText(T.name, 564, 668);
@@ -4475,16 +4747,110 @@ const Render = (() => {
   }
   function lookAt(sim, wx, wy, Z) { cam.uz = Z / baseZ(sim); cam.cx = wx; cam.cy = wy; cam.zT = 0.35; }
   function isZoomed() { return cam.uz !== 1 || cam.cx !== null; }
-  // the surroundings only change when the camera moves: cache them as one screen-sized image
-  let sceneC = null, farC = null, sceneKey = '';
-  function drawSceneCached(sim, weather, C, sx, sy, L) {
+  // the surroundings only change when the camera moves: cache them as one screen-sized image.
+  // While the camera moves (pan, pinch, the finale pull-out) that image would have to be repainted every
+  // frame; instead the surroundings are kept as planes that each move the way their content moves on
+  // the screen (the sky stays, the mountains only rise and fall, the quarry face moves at the parallax
+  // rate, the yard and the plant move with the world). The planes are painted with a margin and only
+  // placed while the camera moves; a plane is repainted when the view leaves its margin or the zoom
+  // has changed more than ~25–40 %. Once the camera has been still for a moment the exact image is
+  // painted again.
+  let sceneC = null, farC = null, sceneKey = '', camPrev = '', camStill = 0, planeIdle = 0;
+  const planes = {}, PM = 110;                                  // margin of a plane, in screen units
+  const PLANE_FAR_PX = 1.6e6, PLANE_NEAR_PX = 4e6;
+  let gradeTmp = null;
+  // soft-light grade on a canvas with transparent parts: grade, then cut back to the original alpha
+  function gradeA(c, col) {
+    if (!gradeTmp || gradeTmp.width < c.width || gradeTmp.height < c.height) { drop(gradeTmp); gradeTmp = off(c.width, c.height); }
+    const t = gradeTmp.getContext('2d'); t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, c.width, c.height); t.drawImage(c, 0, 0);
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'soft-light'; g.fillStyle = rgb(col, 0.22); g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(gradeTmp, 0, 0); g.globalCompositeOperation = 'source-over';
+  }
+  // where a plane painted for camera P sits for camera C: screen = t + k · (screen at P)
+  function planeMap(name, sim, P, C) {
+    if (name === 'sky') return { k: 1, tx: 0, ty: 0 };
+    if (name === 'range') { const k = rangeScale(C.Z) / rangeScale(P.Z), y0 = faceTopOf(sim, P) + 12, y1 = faceTopOf(sim, C) + 12; return { k, tx: 360 - 360 * k, ty: y1 - y0 * k }; }
+    const k = C.Z / P.Z;
+    if (name === 'face') return { k, tx: (252 + 0.3 * C.ox) - (252 + 0.3 * P.ox) * k, ty: (C.oy - 4) - (P.oy - 4) * k };
+    return { k, tx: C.ox - P.ox * k, ty: C.oy - P.oy * k };   // yard and the plant: locked to the world
+  }
+  function paintPlane(name, sim, weather, C, L, baseK) {
+    const near = name === 'near', m = name === 'sky' ? 0 : PM, vw = W + 2 * m, vh = H + 2 * m;
+    const s = Math.min(near ? RS : RS / 2, Math.sqrt((near ? PLANE_NEAR_PX : PLANE_FAR_PX) / (vw * vh)));
+    let p = planes[name];
+    if (!p || p.c.width !== Math.round(vw * s) || p.c.height !== Math.round(vh * s)) { if (p) drop(p.c); p = planes[name] = { c: off(vw * s, vh * s) }; }
+    const g = p.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, p.c.width, p.c.height);
+    const B = { x0: -m, x1: W + m, y0: -m, y1: H + m, range: name === 'range', face: name === 'face' };
+    if (name === 'sky') {
+      const u = baseK.u; g.imageSmoothingQuality = 'low';
+      g.drawImage(layers.bgA, 0, 0, p.c.width, p.c.height);
+      if (u > 0.01) { g.globalAlpha = u; g.drawImage(layers.bgB, 0, 0, p.c.width, p.c.height); g.globalAlpha = 1; }
+      g.globalCompositeOperation = 'soft-light'; g.fillStyle = rgb(L.col, 0.22); g.fillRect(0, 0, p.c.width, p.c.height); g.globalCompositeOperation = 'source-over';
+    } else if (near) drawScene(g, sim, weather, C, m * s, m * s, s);
+    else {
+      g.setTransform(s, 0, 0, s, m * s, m * s);
+      if (name === 'yard') drawYard(g, sim, weather, C, B); else drawFar(g, sim, weather, C, L, B);
+      gradeA(p.c, L.col);
+    }
+    p.cam = { Z: C.Z, ox: C.ox, oy: C.oy }; p.key = baseK.key; p.s = s; p.m = m; p.band = false;
+    if (name === 'range' || name === 'face') { const ft = faceTopOf(sim, C), y0 = name === 'range' ? ft + 12 - 460 * rangeScale(C.Z) : ft, y1 = name === 'range' ? ft + 12 : C.oy + C.Z * 1130; p.band = y0 >= -m && y1 <= H + m; }
+  }
+  function planeFor(name, sim, weather, C, L, baseK) {
+    let p = planes[name], M = p && p.key === baseK.key ? planeMap(name, sim, p.cam, C) : null;
+    if (M && p.m) {   // still covers the view, not scaled too far?
+      const a0 = M.k * -p.m, a1x = M.k * (W + p.m), a1y = M.k * (H + p.m);
+      // the mountains and the face are bands: if the whole band was inside the plane, there is nothing
+      // above or below it to miss, and only the sides must stay covered
+      const vOk = p.band || (M.ty + a0 <= 0 && M.ty + a1y >= H);
+      if (M.k < 0.75 || M.k > 1.4 || M.tx + a0 > 0 || M.tx + a1x < W || !vOk) M = null;
+    }
+    if (!M) { paintPlane(name, sim, weather, C, L, baseK); p = planes[name]; M = { k: 1, tx: 0, ty: 0 }; }
+    return { p, M };
+  }
+  // unscaled, a plane is put on whole pixels: a plain copy (an offset by a fraction of a pixel is filtered,
+  // which costs several times more and blurs it)
+  function place(g, c, k, x, y) {
+    if (Math.abs(k - 1) < 1e-6) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, Math.round(x), Math.round(y)); }
+    else { g.setTransform(k, 0, 0, k, x, y); g.drawImage(c, 0, 0); }
+  }
+  // while moving: the far planes are put together at half size (as the far scene always was), then the
+  // plant plane on top at full size
+  function drawPlanes(sim, weather, C, sx, sy, L, baseK) {
+    const DB = DEV() ? window.RC_DBG || {} : {};
+    const hw = Math.ceil(cv.width / 2), hh = Math.ceil(cv.height / 2);
+    if (!farC || farC.width !== hw || farC.height !== hh) { drop(farC); farC = off(hw, hh); }
+    const f = farC.getContext('2d'), h = RS / 2;
+    const ft = faceTopOf(sim, C), gy = C.oy + C.Z * 1130;
+    for (const name of ['sky', 'range', 'face', 'yard']) {
+      if ((name === 'range' || name === 'face') && DB.far) continue; if (name === 'yard' && DB.yard) continue;
+      // a band that is off the screen now is not placed (nor repainted)
+      if (name === 'range' && (ft + 12 < 0 || ft + 12 - 460 * rangeScale(C.Z) > H || ft <= -10)) continue;
+      if (name === 'face' && (gy < 0 || ft > H + 10)) continue;
+      if (name === 'yard' && gy >= H) continue;
+      const { p, M } = planeFor(name, sim, weather, C, L, baseK), k = h * M.k / p.s;
+      place(f, p.c, k, (M.tx - M.k * p.m) * h, (M.ty - M.k * p.m) * h);
+    }
+    ctx.setTransform(1, 0, 0, 1, sx * 0.5, sy * 0.5); ctx.drawImage(farC, 0, 0, cv.width, cv.height);
+    if (DB.sc) return;
+    const { p, M } = planeFor('near', sim, weather, C, L, baseK), k = RS * M.k / p.s;
+    place(ctx, p.c, k, (M.tx - M.k * p.m) * RS + sx * 0.5, (M.ty - M.k * p.m) * RS + sy * 0.5);
+  }
+  function drawSceneCached(sim, weather, C, sx, sy, L, dt) {
     const u = Math.round(clamp((view.hour - 7.5) / 7, 0, 1) * 40) / 40;
-    const key = [C.Z.toFixed(4), C.ox.toFixed(1), C.oy.toFixed(1), RS, weather.kind, sim.tier.id, sim.up.loader, u, lastKey].join('|');
+    const base = [RS, weather.kind, sim.tier.id, sim.up.loader, u, layerGen].join('|');
+    const camK = C.Z.toFixed(4) + '|' + C.ox.toFixed(1) + '|' + C.oy.toFixed(1);
+    if (camK !== camPrev) { camPrev = camK; camStill = 0; } else camStill += dt || 0.016;
+    const key = camK + '|' + base;
+    // moving: place the planes (the first frame of a move paints them)
+    if (key !== sceneKey && sceneC && camStill < 0.12) { drawPlanes(sim, weather, C, sx, sy, L, { key: base, u }); planeIdle = 0; return; }
+    // still for a while: let the planes go
+    if ((planeIdle += dt || 0.016) > 3) for (const n in planes) { drop(planes[n].c); delete planes[n]; }
     if (key !== sceneKey || !sceneC) {
-      if (!sceneC || sceneC.width !== cv.width || sceneC.height !== cv.height) sceneC = off(cv.width, cv.height);
+      if (!sceneC || sceneC.width !== cv.width || sceneC.height !== cv.height) { drop(sceneC); sceneC = off(cv.width, cv.height); }
       // the far scene (sky, mountains, quarry face, yard) is soft anyway: paint it at half resolution
       const hw = Math.ceil(cv.width / 2), hh = Math.ceil(cv.height / 2);
-      if (!farC || farC.width !== hw || farC.height !== hh) farC = off(hw, hh);
+      if (!farC || farC.width !== hw || farC.height !== hh) { drop(farC); farC = off(hw, hh); }
       const f = farC.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.imageSmoothingQuality = 'low';
       f.drawImage(layers.bgA, 0, 0, hw, hh);
       if (u > 0.01) { f.globalAlpha = u; f.drawImage(layers.bgB, 0, 0, hw, hh); f.globalAlpha = 1; }
@@ -4542,13 +4908,13 @@ const Render = (() => {
       for (const wx of [x0 + P(1100), x0 + L - P(1100)]) { g.fillStyle = dark; g.beginPath(); g.arc(wx, gy - wr, wr, 0, TAU); g.fill(); g.fillStyle = '#8e9296'; g.beginPath(); g.arc(wx, gy - wr, wr * 0.5, 0, TAU); g.fill(); }
     }
   }
-  function drawScene(g, sim, weather, C, sx, sy) {
-    const cam = C, mm = sim.mmpx, G = Machine.G, Z = cam.Z;
-    const pat = (n) => g.createPattern(tex[n], 'repeat');
+  // k: device pixels per unit (RS on the screen; a cache plane may use less)
+  function drawScene(g, sim, weather, C, sx, sy, k = RS) {
+    const cam = C, mm = sim.mmpx, G = Machine.G, Z = cam.Z;   // pat(): the cached patterns (a pattern can be used on any canvas)
     const wet = weather && weather.wet > 0.5, winter = weather && (weather.kind === 'snow' || weather.kind === 'frost');
     const gy = cam.oy + Z * 1130; void gy; void pat; void wet; void winter;
     // world space at the camera
-    g.setTransform(RS * Z, 0, 0, RS * Z, cam.ox * RS + sx, cam.oy * RS + sy);
+    g.setTransform(k * Z, 0, 0, k * Z, cam.ox * k + sx, cam.oy * k + sy);
     const T = sim.tier, paint = T.paint[0];
     // hopper side walls above the frame
     // supports of the operator platform on the left
@@ -4711,10 +5077,14 @@ const Render = (() => {
   // clipped to a profile at the angle of repose with a flared toe and a soft crest; lit from the sun's
   // side, damp and dark at the base, with avalanche streaks, the big stones rolled down to the toe,
   // a contact shadow and a few strays on the ground.
-  const aggTiles = {};
+  // A tile costs ~150 ms and ~1 MB, so colours are rounded coarsely (the mix of rocks drifts all shift)
+  // and only the last few tiles are kept: the cache cannot grow over a long session
+  const aggTiles = new Map();
   function aggTile(sz, col, soil) {
-    const ck = sz.join(',') + '|' + col.map(v => (v / 6 | 0) * 6).join(',') + (soil ? 's' : '');
-    if (aggTiles[ck]) return aggTiles[ck];
+    col = col.map(v => Math.round(v / 20) * 20);
+    const ck = sz.join(',') + '|' + col.join(',') + (soil ? 's' : '');
+    const hit = aggTiles.get(ck); if (hit) { aggTiles.delete(ck); aggTiles.set(ck, hit); return hit; }
+    while (aggTiles.size >= 6) { const [k0, v0] = aggTiles.entries().next().value; aggTiles.delete(k0); for (const m of v0.mips) m.width = 0; }
     const n = 512, T = Math.max(sz[1] * 12, soil ? 500 : 700), c = off(n, n), g = c.getContext('2d'), N = makeNoise(sz[1] * 31 + 7);
     const base = soil ? col : mixc(col, [0, 0, 0], 0.18);
     g.fillStyle = rgb(mixc(base, [0, 0, 0], 0.35)); g.fillRect(0, 0, n, n);
@@ -4739,23 +5109,58 @@ const Render = (() => {
     }
     // prefiltered copies for distance (a pattern does not mipmap)
     const mips = [c]; let prev = c; for (const m of [128, 32]) { const q = off(m, m), qg = q.getContext('2d'); qg.imageSmoothingQuality = 'high'; qg.drawImage(prev, 0, 0, m, m); mips.push(q); prev = q; }
-    return (aggTiles[ck] = { mips, T });
+    const tile = { mips, T }; aggTiles.set(ck, tile); return tile;
   }
   function pileColor(sim) {
     let t = 0, c = [0, 0, 0]; const bm = sim.D.byMat || {};
     for (const k in bm) { const m = MATS[k]; if (!m || m.steel || m.soil) continue; const w = bm[k]; const col = mixc(m.base, m.fresh, 0.55); c = [c[0] + col[0] * w, c[1] + col[1] * w, c[2] + col[2] * w]; t += w; }
     return t > 0 ? c.map(v => v / t) : [160, 156, 148];
   }
+  const strHash = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003; return h; };
   const pileEdge = {};
   // sz: [smallest, typical, biggest] stone in mm
+  // A pile is painted once into a sprite and placed every frame (the texture, ~50 gradients and the
+  // noise were redone 60 times a second before). The sprite is repainted when the pile has grown by
+  // more than ~1 % in volume, when the zoom crosses a step (2^¼, painted at the step above so it is
+  // only ever shrunk a little) or when the light changes by a step; in between it is stretched to the
+  // pile's current size. A pile that would need a huge sprite (seen very close) is drawn directly.
+  const pileSpr = {}, PILE_PX = 3e6; let frameNo = 0;
+  function sweepPiles() { for (const id in pileSpr) if (frameNo - pileSpr[id].used > 120) { drop(pileSpr[id].c); delete pileSpr[id]; } }
   function drawPile(sim, id, cx, R, Hh, top, sz, L, wet, colIn) {
     if (R < 2 || Hh < 1) return;
-    const ground = 1130, mm = sim.mmpx, Z = view.camZ || 0.3, soil = !!colIn;
+    const mm = sim.mmpx, Z = view.camZ || 0.3, ground = 1130;
     let col = colIn || pileColor(sim); if (wet) col = mixc(col, [38, 36, 34], 0.3);
+    col = col.map(v => Math.round(v / 4) * 4);
+    const Lq = { lx: L.lx < 0 ? -1 : 1, contrast: Math.round(L.contrast * 40) / 40 };
+    const zs = Math.pow(2, Math.ceil(Math.log2(Z) * 4) / 4), s = zs * RS;
+    const big = sz[2] / mm, toe = R * 0.1, jit = Math.min(sz[1] * 1.4 / mm, Hh * 0.025);
+    const pad = 4 / zs + big;
+    const bx0 = -R * 1.25 - toe - pad, bx1 = R * 1.25 + toe + pad, by0 = -Hh - jit * 3 - pad, by1 = Math.max(R * 0.13, big) + pad;
+    const pw = (bx1 - bx0) * s, ph = (by1 - by0) * s;
+    if (pw * ph > PILE_PX) { drawPileArt(sim, id, cx, R, Hh, top, sz, Lq, wet, colIn, col, Z); return; }
+    const key = [zs, RS, col.join(','), Lq.lx, Lq.contrast, wet ? 1 : 0, sz.join(',')].join('|');
+    let S = pileSpr[id], V = R * R * Hh;
+    if (S && (S.key !== key || Math.abs(V / S.V - 1) > 0.01 || Math.abs(top / R - S.tr) > 0.01)) S = null;
+    if (!S) {
+      const old = pileSpr[id], w = Math.ceil(pw), h = Math.ceil(ph);
+      const c = old && old.c.width >= w && old.c.height >= h && old.c.width < w * 1.3 && old.c.height < h * 1.3 ? old.c : (old && drop(old.c), off(w, h));
+      const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+      g.setTransform(s, 0, 0, s, -bx0 * s, -by0 * s);
+      const keep = ctx; ctx = g; try { drawPileArt(sim, id, 0, R, Hh, top, sz, Lq, wet, colIn, col, zs, 0); } finally { ctx = keep; }
+      S = pileSpr[id] = { c, key, V, R, H: Hh, tr: top / R, bx0, by0, s }; if (DEV()) window.__pileN = (window.__pileN || 0) + 1;
+    }
+    S.used = frameNo;
+    // stretched to the pile as it is now (at most ~0.5 % off)
+    const fx = R / S.R, fy = Hh / S.H;
+    ctx.drawImage(S.c, cx + S.bx0 * fx, ground + S.by0 * fy, S.c.width / S.s * fx, S.c.height / S.s * fy);
+  }
+  // gy: where the ground is in the frame drawn into (1130 on the screen, 0 in a sprite)
+  function drawPileArt(sim, id, cx, R, Hh, top, sz, L, wet, colIn, col, Z, gy = 1130) {
+    const ground = gy, mm = sim.mmpx, soil = !!colIn;
     const toe = R * 0.1;
     const prof = (d) => { d = Math.abs(d); if (d >= R) return 0; if (d <= top) return Hh; const u = (R - d) / Math.max(1, R - top); let h = Hh * u; const tz = toe * 2.2; if (R - d < tz) h *= 0.78 + 0.22 * (R - d) / tz; if (u > 0.9) h -= Hh * 0.035 * (u - 0.9) / 0.1; return h; };
     // a ragged outline at the scale of the stones (fixed per pile so it does not crawl)
-    let E = pileEdge[id]; if (!E) { E = pileEdge[id] = []; const N = makeNoise(id.length * 131 + 5); for (let i = 0; i <= 160; i++) E.push(N.fbm(i * 0.22, 3, 3) - 0.5); }
+    let E = pileEdge[id]; if (!E) { E = pileEdge[id] = []; const N = makeNoise(strHash(id) * 131 + 5); for (let i = 0; i <= 160; i++) E.push(N.fbm(i * 0.22, 3, 3) - 0.5); }
     const jit = Math.min(sz[1] * 1.4 / mm, Hh * 0.025);
     const path = () => { ctx.beginPath(); ctx.moveTo(cx - R - toe * 0.4, ground); for (let i = 0; i <= 160; i++) { const x = -R + 2 * R * i / 160, h = prof(x); ctx.lineTo(cx + x, ground - Math.max(0, h + (h > 0 ? E[i] * jit * 2 : 0))); } ctx.lineTo(cx + R + toe * 0.4, ground); ctx.closePath(); };
     // contact shadow
@@ -4778,7 +5183,7 @@ const Render = (() => {
     const ver = ctx.createLinearGradient(0, ground - Hh, 0, ground); ver.addColorStop(0, 'rgba(255,255,255,.1)'); ver.addColorStop(0.25, 'rgba(0,0,0,0)'); ver.addColorStop(0.8, 'rgba(0,0,0,0)'); ver.addColorStop(1, wet ? 'rgba(18,14,10,.45)' : 'rgba(30,24,18,.3)');
     ctx.fillStyle = ver; ctx.fillRect(cx - R - toe, ground - Hh - jit * 3, 2 * (R + toe), Hh + jit * 3 + 2);
     // avalanche streaks down the flanks (fixed per pile)
-    const Nn = makeNoise(id.length * 17 + 3);
+    const Nn = makeNoise(strHash(id) * 17 + 3);
     for (let i = 0; i < 26; i++) {
       const side = i % 2 ? 1 : -1, d0 = top + (R - top) * Nn.r() * 0.8, x0 = cx + side * d0, y0 = ground - prof(d0), len = (R - d0) * (0.35 + Nn.r() * 0.6);
       ctx.strokeStyle = Nn.r() < 0.55 ? `rgba(0,0,0,${0.07 + Nn.r() * 0.08})` : `rgba(255,255,255,${0.05 + Nn.r() * 0.06})`;
@@ -4985,12 +5390,16 @@ const Render = (() => {
     const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
     const poly = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); };
     const lin = (x0, y0, x1, y1, stops) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([t, c]) => gr.addColorStop(t, c)); return gr; };
-    // a tyre with lugs, a dished steel rim and wheel nuts; mud on the lower half
+    // a tyre with lugs, a dished steel rim and wheel nuts; mud on the lower half.
+    // The shading (the gradients, lit from a fixed side) is cached per tyre size and zoom step in three
+    // sprites; only the lugs and the wheel nuts, which turn, are drawn each frame.
+    const zs = Math.pow(2, Math.ceil(Math.log2(view.camZ || 0.3) * 4) / 4);
     const tyre = (x, r, rimCol, lug = 'chevron') => {
       const cy = -r;
-      ctx.fillStyle = '#121212'; ctx.beginPath(); ctx.arc(x, cy, r, 0, TAU); ctx.fill();
-      const sw = ctx.createRadialGradient(x - r * 0.25, cy - r * 0.3, r * 0.2, x, cy, r); sw.addColorStop(0, '#3a3a3a'); sw.addColorStop(0.75, '#1c1c1c'); sw.addColorStop(1, '#0c0c0c');
-      ctx.fillStyle = sw; ctx.beginPath(); ctx.arc(x, cy, r * 0.94, 0, TAU); ctx.fill();
+      const rr = r * (lug === 'chevron' ? 0.52 : 0.58);
+      const T = tyreSpr(r, rimCol, lug, dirt, zs / mm, rr);
+      const D = r * 1.06;
+      ctx.drawImage(T[0], x - D, cy - D, D * 2, D * 2);
       // tread lugs round the rim
       const n = lug === 'chevron' ? 22 : 30, a0 = roll / r;
       ctx.fillStyle = '#0a0a0a'; ctx.beginPath();
@@ -4998,16 +5407,10 @@ const Render = (() => {
         ctx.moveTo(x + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a + sk) * r1, cy + Math.sin(a + sk) * r1); ctx.lineTo(x + Math.cos(a + sk + w) * r1, cy + Math.sin(a + sk + w) * r1); ctx.lineTo(x + Math.cos(a + w) * r0, cy + Math.sin(a + w) * r0); ctx.closePath(); }
       ctx.fill();
       // rim
-      const rr = r * (lug === 'chevron' ? 0.52 : 0.58);
-      const rg = ctx.createRadialGradient(x - rr * 0.3, cy - rr * 0.35, rr * 0.1, x, cy, rr); rg.addColorStop(0, rgb(mixc(rimCol, [255, 255, 255], 0.35))); rg.addColorStop(0.7, rgb(rimCol)); rg.addColorStop(1, rgb(mixc(rimCol, [0, 0, 0], 0.45)));
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, cy, rr, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,.45)'; lw(rr * 0.05); ctx.beginPath(); ctx.arc(x, cy, rr * 0.78, 0, TAU); ctx.stroke();
-      ctx.fillStyle = rgb(mixc(rimCol, [0, 0, 0], 0.35)); ctx.beginPath(); ctx.arc(x, cy, rr * 0.36, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#c9c9c4'; for (let i = 0; i < 8; i++) { const a = a0 + i / 8 * TAU; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr * 0.5, cy + Math.sin(a) * rr * 0.5, rr * 0.05, 0, TAU); ctx.fill(); }
-      ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.arc(x, cy, rr * 0.16, 0, TAU); ctx.fill();
-      // mud and dust caked on the bottom half
-      const md = ctx.createLinearGradient(0, cy, 0, 0); md.addColorStop(0, dirt + '0)'); md.addColorStop(1, dirt + '.55)');
-      ctx.fillStyle = md; ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI); ctx.fill();
+      ctx.drawImage(T[1], x - D, cy - D, D * 2, D * 2);
+      ctx.fillStyle = '#c9c9c4'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = a0 + i / 8 * TAU, nx = x + Math.cos(a) * rr * 0.5, ny = cy + Math.sin(a) * rr * 0.5; ctx.moveTo(nx + rr * 0.05, ny); ctx.arc(nx, ny, rr * 0.05, 0, TAU); } ctx.fill();
+      // hub, and mud and dust caked on the bottom half
+      ctx.drawImage(T[2], x - D, cy - D, D * 2, D * 2);
     };
     // grime: a dusty wash rising from the bottom of a box
     const grime = (x, y0, w, y1, a = 0.45) => { const gr = ctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, dirt + '0)'); gr.addColorStop(1, dirt + a + ')'); ctx.fillStyle = gr; ctx.fillRect(x, y0, w, y1 - y0); };
@@ -5142,6 +5545,30 @@ const Render = (() => {
     ctx.restore();
   }
 
+  // the fixed (not turning) layers of a tyre: [black tyre + lit sidewall, rim + ring + hub, centre + mud]
+  // k: sprite pixels per millimetre. Kept for the last few sizes only.
+  const tyreC = new Map();
+  function tyreSpr(r, rimCol, lug, dirt, k, rr) {
+    const key = [r, rimCol.join(','), lug, dirt, k, RS].join('|');
+    let T = tyreC.get(key); if (T) return T;
+    const D = r * 1.06, n = clamp(Math.ceil(D * 2 * k * RS), 4, 384), f = n / (D * 2);   // (only shading: soft is fine seen very close)
+    const mk = (draw) => { const c = off(n, n), g = c.getContext('2d'); g.setTransform(f, 0, 0, f, D * f, D * f); draw(g); return c; };
+    T = [
+      mk((g) => { g.fillStyle = '#121212'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+        const sw = g.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.2, 0, 0, r); sw.addColorStop(0, '#3a3a3a'); sw.addColorStop(0.75, '#1c1c1c'); sw.addColorStop(1, '#0c0c0c');
+        g.fillStyle = sw; g.beginPath(); g.arc(0, 0, r * 0.94, 0, TAU); g.fill(); }),
+      mk((g) => { const rg = g.createRadialGradient(-rr * 0.3, -rr * 0.35, rr * 0.1, 0, 0, rr); rg.addColorStop(0, rgb(mixc(rimCol, [255, 255, 255], 0.35))); rg.addColorStop(0.7, rgb(rimCol)); rg.addColorStop(1, rgb(mixc(rimCol, [0, 0, 0], 0.45)));
+        g.fillStyle = rg; g.beginPath(); g.arc(0, 0, rr, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = rr * 0.05; g.beginPath(); g.arc(0, 0, rr * 0.78, 0, TAU); g.stroke();
+        g.fillStyle = rgb(mixc(rimCol, [0, 0, 0], 0.35)); g.beginPath(); g.arc(0, 0, rr * 0.36, 0, TAU); g.fill(); }),
+      mk((g) => { g.fillStyle = '#2a2a2a'; g.beginPath(); g.arc(0, 0, rr * 0.16, 0, TAU); g.fill();
+        const md = g.createLinearGradient(0, 0, 0, r); md.addColorStop(0, dirt + '0)'); md.addColorStop(1, dirt + '.55)');
+        g.fillStyle = md; g.beginPath(); g.arc(0, 0, r, 0, Math.PI); g.fill(); })
+    ];
+    tyreC.set(key, T);
+    if (tyreC.size > 16) { const k0 = tyreC.keys().next().value; for (const c of tyreC.get(k0)) c.width = 0; tyreC.delete(k0); }
+    return T;
+  }
   // ---------- excavator feeding the hopper (true size; tracks and cab stand behind the crusher) ----------
   function drawLoadRock(it, x, y, a, wet) {
     if (!it.cv || it.cvk !== QK) { if (spriteBudget <= 0 && it.cv) { /* keep old */ } else { it.cracks = it.cracks || []; it.fresh = 0; it.tox = it.toy = 0; spriteBudget--; Rocks.renderSprite(it, QK, wet); } }
@@ -5217,19 +5644,42 @@ const Render = (() => {
   }
 
   // ---------- frame ----------
+  // The layers are built in groups, each with its own key, so a zoom step does not repaint the sky and an
+  // upgrade does not repaint the quarry face. save.up is compared as a string at most 4 times a second.
+  // A machine layer is a full 720×1280 picture: its pixel count is capped (~4 Mpx, ~16 MB) so a big iPad
+  // zoomed in does not hold two 28 MB canvases; old canvases are emptied (width 0) before new ones are made.
+  const LAYER_PX = 4e6, kCap = Math.sqrt(LAYER_PX / (W * H));
+  let upStr = '', upObj = null, upT = 0, layerGen = 0;
+  const drop = (c) => { if (c) c.width = 0; };
   function ensureLayers(sim, save, weather, dt) {
     // detail follows the zoom once the pinch has settled
     if (cam.zT > 0) cam.zT -= dt; else cam.zSettled = camFor(sim).Z;
     const zq = clamp(Math.ceil(cam.zSettled * 4) / 4, 0.75, 1.5);
     QK = RS * zq;
-    const key = [RS, zq, save ? save.day : 0, sim.tier.id, weather.kind, save ? Object.keys(save.stock || {}).length : 0, save && save.up ? JSON.stringify(save.up) : ''].join('|');
+    const up = save && save.up; upT -= dt;
+    if (up !== upObj || upT <= 0) { upStr = up ? JSON.stringify(up) : ''; upObj = up; upT = 0.25; }
+    const day = save ? save.day : 0;
+    const skyK = [RS, day, weather.kind].join('|');
+    const faceK = [day, weather.kind, save ? Career.depositName(save) : ''].join('|');
+    const machK = [Math.min(QK, kCap), sim.tier.id, sim.tier.paint[0].join(','), save && save.cos && save.cos.decalOn ? 'd' + save.company : ''].join('|');   // paint and decal: Equipment · Looks
+    const key = [skyK, faceK, machK, save ? Object.keys(save.stock || {}).length : 0, upStr].join('|');
     if (key === lastKey) return;
-    lastKey = key;
-    layers.bgA = buildBg(save, weather, 7.5); layers.bgB = buildBg(save, weather, 14.5);
-    { const fk = [save ? save.day : 0, weather.kind, save ? Career.depositName(save) : ''].join('|'); if (layers.faceKey !== fk) { layers.face = buildFace(save, weather); layers.gravel = buildGravel(weather); layers.faceKey = fk; } layers.range = buildRange(save, weather, lightAt(10, weather)); }
-    layers.k = QK; layers.back = buildMachineBack(sim, QK); layers.front = buildMachineFront(sim, QK);
-    { const G = Machine.G, k = QK, c = off(420 * k, (G.BOT + 50 - 242) * k), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -690 * k, -252 * k); painted(g, [[700, 262], [1100, 262], [1100, G.BOT + 50], [700, G.BOT + 50]], sim.tier.paint[0], 0.85, sim.tier.rust); layers.ext = c; }
-    for (const b of sim.rocks) b.rock.dirty = true;
+    lastKey = key; layerGen++;
+    if (layers.skyKey !== skyK) {
+      drop(layers.bgA); drop(layers.bgB); drop(layers.range);
+      layers.bgA = buildBg(save, weather, 7.5, RS / 2); layers.bgB = buildBg(save, weather, 14.5, RS / 2);
+      layers.range = buildRange(save, weather, lightAt(10, weather), RS * 0.6);   // drawn at most at 0.6 × RS (half-size far scene, ≤ 1.2 scale)
+      layers.skyKey = skyK;
+    }
+    if (layers.faceKey !== faceK) { drop(layers.face); drop(layers.gravel); layers.face = buildFace(save, weather); layers.gravel = buildGravel(weather); layers.faceKey = faceK; }
+    if (layers.machKey !== machK) {
+      const k = Math.min(QK, kCap);
+      drop(layers.back); drop(layers.front); drop(layers.ext); layers.back = layers.front = layers.ext = null;
+      layers.k = k; layers.back = buildMachineBack(sim, k); layers.front = buildMachineFront(sim, k);
+      { const G = Machine.G, c = off(420 * k, (G.BOT + 50 - 242) * k), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -690 * k, -252 * k); painted(g, [[700, 262], [1100, 262], [1100, G.BOT + 50], [700, G.BOT + 50]], sim.tier.paint[0], 0.85, sim.tier.rust); layers.ext = c; }
+      layers.machKey = machK;
+    }
+    // (rock sprites follow QK on their own: drawRock repaints a sprite whose scale is not QK)
   }
 
   function frame(sim, save, weather, opt) {
@@ -5239,6 +5689,8 @@ const Render = (() => {
     spriteBudget = 4;
     const L = lightAt(view.hour, weather);
     consumeFx(sim, L);
+    sweepSprites(sim, dt);
+    if (++frameNo % 60 === 0) sweepPiles();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const shake = opt.shake || 0;
     // background crossfade through the day
@@ -5250,7 +5702,7 @@ const Render = (() => {
     const LT = () => ctx.setTransform(lk, 0, 0, lk, cam.ox * RS + sx, cam.oy * RS + sy);             // cached world layers
     // surroundings at true scale (quarry floor, conveyor, catwalk, people's things) behind the machine
     const DB = DEV() ? window.RC_DBG || {} : {};
-    if (!DB.scene) drawSceneCached(sim, weather, cam, sx, sy, L);
+    if (!DB.scene) drawSceneCached(sim, weather, cam, sx, sy, L, dt);
     WT();
     drawTracks(sim);
     if (!DB.pile) drawStacker(sim, L);
@@ -5283,21 +5735,38 @@ const Render = (() => {
     drawWeather(weather, dt);
     // grade: warm/cool tint and a soft vignette
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = rgb(L.col, 0.05); ctx.fillRect(0, 0, cv.width, cv.height);
-    if (L.dark > 0.01) drawDark(sim, cam, L.dark);
-    if (!layers.vig || layers.vig.width !== cv.width) { const v = off(cv.width, cv.height), g = v.getContext('2d'); const rg = g.createRadialGradient(cv.width / 2, cv.height * 0.45, cv.height * 0.3, cv.width / 2, cv.height * 0.5, cv.height * 0.78); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,0.42)'); g.fillStyle = rg; g.fillRect(0, 0, v.width, v.height); layers.vig = v; }
+    // by day the 5 % tint is baked into the vignette (one full-screen pass instead of two); the light
+    // colour drifts slowly, so it is rounded and the vignette repainted only when it changes.
+    // At night the tint has to go under the dark veil, so it stays a pass of its own.
+    const night = L.dark > 0.01, tc = L.col.map(v => Math.round(v / 3) * 3);
+    if (night) { ctx.fillStyle = rgb(L.col, 0.05); ctx.fillRect(0, 0, cv.width, cv.height); drawDark(sim, cam, L.dark); }
+    const vk = cv.width + 'x' + cv.height + (night ? '' : '|' + tc.join(','));
+    if (!layers.vig || layers.vigK !== vk) {
+      const v = layers.vig && layers.vig.width === cv.width && layers.vig.height === cv.height ? layers.vig : (drop(layers.vig), off(cv.width, cv.height)), g = v.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, v.width, v.height);
+      if (!night) { g.fillStyle = rgb(tc, 0.05); g.fillRect(0, 0, v.width, v.height); }
+      const rg = g.createRadialGradient(cv.width / 2, cv.height * 0.45, cv.height * 0.3, cv.width / 2, cv.height * 0.5, cv.height * 0.78); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,0.42)'); g.fillStyle = rg; g.fillRect(0, 0, v.width, v.height);
+      layers.vig = v; layers.vigK = vk;
+    }
     ctx.drawImage(layers.vig, 0, 0);
     drawScaleBar(sim, cam);
   }
   // night: a blue-black veil over everything; with floodlight masts the hopper and the belt stay lit
   const LAMPS = [{ x: -560, y: -620, ax: 230, ay: 320 }, { x: 1080, y: -520, ax: 620, ay: 380 }];
   function lampPos(sim, i) { const l = LAMPS[i]; return i === 1 ? { x: Machine.G.FEED.x0 + 560, y: l.y, ax: l.ax, ay: l.ay } : l; }
-  let darkC = null;
+  // the veil is repainted only when the camera moves or the darkness changes by 0.02
+  let darkC = null, darkK = '';
   function drawDark(sim, cam, dk) {
-    if (!darkC || darkC.width !== cv.width || darkC.height !== cv.height) darkC = off(cv.width, cv.height);
+    dk = Math.round(dk * 50) / 50;
+    const lit = sim.up && sim.up.lights;
+    const key = [cv.width, cv.height, cam.Z.toFixed(4), cam.ox.toFixed(1), cam.oy.toFixed(1), dk, lit ? 1 : 0, Machine.G.FEED.x0].join('|');
+    if (!darkC || darkC.width !== cv.width || darkC.height !== cv.height) { drop(darkC); darkC = off(cv.width, cv.height); darkK = ''; }
+    if (key !== darkK) { darkK = key; paintDark(sim, cam, dk, lit); }
+    drawDarkTop(sim, cam, dk, lit);
+  }
+  function paintDark(sim, cam, dk, lit) {
     const g = darkC.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height);
-    const lit = sim.up && sim.up.lights;
     g.fillStyle = `rgba(8,12,28,${(lit ? 0.62 : 0.7) * dk})`; g.fillRect(0, 0, cv.width, cv.height);
     const toS = (x, y) => ({ x: (cam.ox + x * cam.Z) * RS, y: (cam.oy + y * cam.Z) * RS });
     if (lit) {
@@ -5314,6 +5783,10 @@ const Render = (() => {
       const rg = g.createRadialGradient(a.x, a.y, 0, a.x, a.y, R); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = rg; g.fillRect(a.x - R, a.y - R, R * 2, R * 2);
     }
+    g.globalCompositeOperation = 'source-over';
+  }
+  function drawDarkTop(sim, cam, dk, lit) {
+    const toS = (x, y) => ({ x: (cam.ox + x * cam.Z) * RS, y: (cam.oy + y * cam.Z) * RS });
     ctx.drawImage(darkC, 0, 0);
     // the lamps themselves: warm glow and a beam cone
     if (lit) {
@@ -5518,6 +5991,16 @@ const Render = (() => {
   }
 
   // ---------- rocks ----------
+  // stones whose sprite came from the pool: once a stone has left the simulation (crushed, delivered,
+  // scrapped) its canvas goes back, unless a broken piece is still drawn cut out of it
+  const sprOwn = new Set(); let sprSweepT = 0, sprSim = null;
+  function sweepSprites(sim, dt) {
+    if ((sprSweepT -= dt) > 0 && sprSim === sim) return;
+    sprSweepT = 0.25; sprSim = sim;
+    const live = new Set(), held = new Set();
+    for (const b of sim.rocks) { live.add(b.rock); if (b.rock.pcv) held.add(b.rock.pcv); }
+    for (const r of sprOwn) if (!live.has(r)) { if (!r.cv || !held.has(r.cv)) { Rocks.releaseSprite(r); sprOwn.delete(r); } }
+  }
   function drawRockShadows(sim, L) {
     ctx.fillStyle = `rgba(10,8,6,${L.shadow})`;
     for (const b of sim.rocks) {
@@ -5529,7 +6012,7 @@ const Render = (() => {
     const r = b.rock;
     const wet = weather && weather.wet > 0.5;
     // sprites are costly to paint: a few per frame, the rest wait a frame (flat fill meanwhile)
-    if ((r.dirty || !r.cv || r.cvk !== QK || r.cvWet !== wet) && spriteBudget > 0) { spriteBudget--; Rocks.renderSprite(r, QK, wet); r.cvWet = wet; }
+    if ((r.dirty || !r.cv || r.cvk !== QK || r.cvWet !== wet) && spriteBudget > 0) { spriteBudget--; Rocks.renderSprite(r, QK, wet); r.cvWet = wet; if (r.cv) sprOwn.add(r); }
     if (!r.cv && r.pcv) {
       const ps = r.pcv.width / (r.pcvk || QK);
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.beginPath(); r.poly.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.clip();
@@ -5748,11 +6231,15 @@ const Render = (() => {
     ctx.globalAlpha = 1;
     for (let i = fxp.flashes.length - 1; i >= 0; i--) { const f = fxp.flashes[i]; f.life += dt; if (f.life > f.max) fxp.flashes.splice(i, 1); }
   }
+  // tinted puff sprites: the light colour drifts all shift, so the tint is rounded (steps of 6) before it
+  // is used as the key, and the cache is small (least recently used goes; its canvas is emptied)
   const puffCache = new Map();
   function tintedPuff(col, L) {
-    const lc = mixc(col, L.col, 0.35), key = (lc[0] | 0) + ',' + (lc[1] | 0) + ',' + (lc[2] | 0);
+    const lc = mixc(col, L.col, 0.35).map(v => Math.round(v / 6) * 6), key = lc[0] + ',' + lc[1] + ',' + lc[2];
     let c = puffCache.get(key);
-    if (!c) { c = off(64, 64); const g = c.getContext('2d'); g.drawImage(tex.puff, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = rgb(lc); g.fillRect(0, 0, 64, 64); puffCache.set(key, c); if (puffCache.size > 60) puffCache.delete(puffCache.keys().next().value); }
+    if (c) { puffCache.delete(key); puffCache.set(key, c); return c; }
+    c = off(64, 64); const g = c.getContext('2d'); g.drawImage(tex.puff, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = rgb(lc); g.fillRect(0, 0, 64, 64); puffCache.set(key, c);
+    if (puffCache.size > 24) { const k0 = puffCache.keys().next().value; puffCache.get(k0).width = 0; puffCache.delete(k0); }
     return c;
   }
   function drawWeather(w, dt) {
@@ -5917,7 +6404,7 @@ const Render = (() => {
     next();
   }
   function officeCoach() {
-    if (!save || save.tut.coachOffice || save.day > 2 || (window.RC_NOTOUR && DEV())) return;
+    if (!save || mode !== 'office' || save.tut.coachOffice || (save.day > 2 && !save.tut.again) || (window.RC_NOTOUR && DEV())) return;
     save.tut.coachOffice = 1; Career.store(save); studioEv('tutorial', { step: 'office' });
     coach([
       { el: null, text: `Welcome to ${save.company}. This is your office: between shifts you plan, maintain and invest here.` },
@@ -5927,7 +6414,7 @@ const Render = (() => {
     ]);
   }
   function shiftCoach() {
-    if (!save || save.tut.coachShift || (window.RC_NOTOUR && DEV())) return;
+    if (!save || mode !== 'shift' || paused || save.tut.coachShift || (window.RC_NOTOUR && DEV())) return;
     save.tut.coachShift = 1; Career.store(save); studioEv('tutorial', { step: 'shift' });
     coach([
       { el: 'tFeed', text: 'Tip load calls the tractor with a load of shot rock. Tap it to start. AUTO keeps the loads coming by itself.' },
@@ -5939,8 +6426,12 @@ const Render = (() => {
 
   // ---------- title ----------
   // (the Studio.grane intro comes from the studio kit, studio-kit/runtime/05-intro.js – the game has none of its own)
+  // a second tap within 350 ms on a redrawn office (same spot, new button) is not a second purchase
+  let lastTap = 0;
+  function tapOk() { const n = performance.now(); if (n - lastTap < 350) return false; lastTap = n; return true; }
   function title() {
-    mode = 'title'; Render.resetView();
+    mode = 'title'; paused = false; Render.resetView();
+    $('goal').classList.add('hidden'); $('bOT').classList.add('hidden'); tq.length = 0; clearTimeout(toastT); $('toast').classList.remove('show');
     if (!sim || !sim.demo) sim = demoSim();
     show('hud', false); show('gauges', false); show('tools', false); show('bView', false);
     const ov = $('ovMain'); ov.className = 'ov clear'; ov.classList.remove('hidden');
@@ -5952,14 +6443,15 @@ const Render = (() => {
       <div class="haz" aria-hidden="true"></div>
       <p class="lead">Your own aggregate quarry. A used jaw crusher with a vibrating feeder, a tractor with a tipping trailer and a quarry in the mountains. Crush shot rock, keep the machine alive, deliver orders and grow the plant.</p>
       <div class="row">
-        ${cont ? `<button class="btn pri" id="bCont">Continue · ${save.company}, day ${save.day}</button>` : ''}
+        ${cont ? `<button class="btn pri" id="bCont">Continue · ${save.company}, day ${save.day}</button>` : ''}${save && save.over ? `<button class="btn pri" id="bResc">${esc(save.company)}: rescue offer</button>` : ''}
         <button class="btn ${cont ? '' : 'pri'}" id="bNew">New company</button>
         <button class="btn" id="bBook">Handbook</button>
         <button class="btn" id="bSet">Settings</button>
         <button class="btn sm" id="bSnd">${(save ? save.sound : true) ? 'Sound on' : 'Sound off'}</button>
       </div>
       <div class="copy">© 2026 Studio.grane · All rights reserved</div></div>`;
-    if (cont) $('bCont').onclick = () => { Sound.init(); Sound.setOn(save.sound); const cp = Career.loadShift(save); if (cp) shiftLeft(cp); else office(); };
+    if ($('bResc')) $('bResc').onclick = () => { Sound.init(); Sound.setOn(save.sound); gameOver(); };
+    if (cont) $('bCont').onclick = () => { Sound.init(); Sound.setOn(save.sound); const cp = Career.loadShift(save); if (cp) shiftLeft(cp); else { office(); awayCheck(); } };
     $('bNew').onclick = () => { Sound.init(); newCompany(); };
     $('bBook').onclick = () => { Sound.init(); handbook(() => title()); };
     $('bSet').onclick = () => { Sound.init(); settings(() => title()); };
@@ -6019,6 +6511,8 @@ const Render = (() => {
       <div class="pad" id="tabBody"></div>
       <div class="foot"><button class="btn pri" id="bShift">${save.hist.length ? 'Start shift · 07:00' : 'Start first shift · 07:00'}</button></div>`;
     ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; renderOffice(); });
+    { const tb = $('tabsBar'), on = tb.querySelector('.on'), fade = () => tb.classList.toggle('more', tb.scrollLeft + tb.clientWidth < tb.scrollWidth - 4);   // a fading edge shows the row scrolls
+      if (on && on.offsetLeft + on.offsetWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - 20; fade(); tb.onscroll = fade; }
     $('bShift').onclick = startShift;
     const body = $('tabBody');
     ({ overview: tabOverview, orders: tabOrders, workshop: tabWorkshop, equipment: tabUpgrades, bank: tabBank, hb: tabBook, set: (el) => { el.innerHTML = settingsHTML(); wireSettings(() => renderOffice()); } })[tab](body);
@@ -6045,8 +6539,10 @@ const Render = (() => {
       <h3>Stockpile</h3>
       ${stock.length ? `<table class="st"><tbody>${stock.map(([k, t]) => `<tr><td>${PRODUCTS[k].name}</td><td>${tt(t)} t</td><td>${pt(Career.spotPrice(save, k, save.day))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nothing in stock. What you produce is sold or goes to orders after the shift.</p>'}
       ${(() => { const tot = stock.reduce((a, [, t]) => a + t, 0); return tot > Math.max(300, (save.prodAvg || 0) * 2) ? '<p class="card" style="border-color:var(--amber)">The stockpile is growing: the market cannot take everything you crush. Take more orders, or invest in a screen and cone crusher so you can sell more products. Blasting and wear are paid per tonne, sold or not.</p>' : ''; })()}
-      <h3>The quarry</h3>
+      ${quarriesHTML()}
+      <h3>The quarry${save.quarry ? ' · ' + Career.QUARRIES[save.quarry].name : ''}</h3>
       <p>The bench now yields mostly ${Career.depositName(save)}. The deeper you go, the harder and more abrasive the rock gets.</p>
+      ${save.investor ? `<p class="muted">The investor takes ${Math.round(save.investor.share * 100)}% of your income until day ${save.investor.until}.</p>` : ''}
       <h3>The machine</h3>
       <div class="card">
         <div class="t">${TIERS[save.tier].name}</div>
@@ -6055,24 +6551,51 @@ const Render = (() => {
         ${meter(save.vbelt, 'V-belts')}
         <div class="spec">Spare toggle plates in stock: ${save.spareToggle} · CSS ${save.css} mm</div>
       </div>`;
+    el.querySelectorAll('[data-mv]').forEach(b => { let armed = false; b.onclick = () => {
+      if (!armed) { armed = true; b.textContent = 'Yes, move the company'; return; }
+      const r = Career.moveQuarry(save, +b.dataset.mv); Career.store(save);
+      if (r === 'ok') { studioEv('quarry', { q: save.quarry }); Sound.ui('goal'); toast('Welcome to ' + Career.QUARRIES[save.quarry].name + '. New rock, new customers, and one day a new grand project.', 4200, 'good'); }
+      else toast(r === 'orders' ? 'Finish or cancel your orders first.' : 'Not enough money in the account.', 2600, 'bad');
+      renderOffice(); }; });
+  }
+  function quarriesHTML() {
+    const mv = Career.quarryMoves(save); if (!mv.length) return '';
+    return `<h3>New quarries</h3><p class="muted">Your name is made. Landowners offer you the rights to new quarries. You take the machines, the stockpile and your reputation with you; moving costs money, and you cannot have active orders when you go.</p>
+      ${mv.map(({ i, q }) => `<div class="card"><div class="t">${q.name}</div><div class="d">${q.desc}</div><div class="spec">Prices ×${q.price.toFixed(2)} · market ×${q.demand.toFixed(2)} · haulage ×${q.haul.toFixed(2)} · its own grand project: ${esc(q.grand.job)}</div>
+        <div class="row"><button class="btn sm pri" data-mv="${i}" ${save.money < q.move || save.contracts.length ? 'disabled' : ''}>Move here · ${kr(q.move)}</button></div></div>`).join('')}`;
   }
   function tabOrders(el) {
     const prodName = (k) => PRODUCTS[k].name;
     el.innerHTML = `
-      <h3>Active orders (${save.contracts.length}/4)</h3>
+      ${tenderHTML()}
+      ${(save.frames || []).length ? `<h3>Frame agreements</h3>${save.frames.map(f => `<div class="card"><div class="hd"><div><div class="t">${esc(f.cust)}</div><div class="d">${tt(f.tw)} t ${prodName(f.key)} every week · ${pt(f.price)}</div></div><div class="spec">week ${f.week}/${f.weeks}</div></div><div class="meter"><i style="width:${f.done / f.weeks * 100}%"></i></div><div class="spec">${f.done} of ${f.weeks} weeks delivered · 5% bonus when all are in · a week three days late ends the agreement</div></div>`).join('')}` : ''}
+      <h3>Active orders (${save.contracts.filter(c => !c.grand && !c.frame).length}/4)</h3>
       ${save.contracts.length ? save.contracts.map(c => `<div class="card tap${c.grand ? ' grand' : ''}" data-od="${c.id}" role="button" tabindex="0"><div class="hd"><div>${c.grand ? '<div class="lab" style="color:var(--amber)">★ Grand project</div>' : ''}<div class="t">${esc(c.cust)}</div><div class="d">${esc(c.job)}</div></div><div class="spec">due day ${c.due}</div></div>
-        <div class="row" style="justify-content:space-between"><span>${prodName(c.key)}</span><b>${tt(c.made)} / ${tt(c.t)} t</b></div>
+        <div class="row" style="justify-content:space-between"><span>${prodName(c.key)}${c.fi ? ` <span class="chip ${lastFI() && lastFI() > c.fi ? 'warn' : 'run'}">FI ≤ ${c.fi}</span>` : ''}${c.frame ? ' <span class="chip run">weekly</span>' : ''}</span><b>${tt(c.made)} / ${tt(c.t)} t</b></div>
         <div class="meter"><i style="width:${Math.min(100, c.made / c.t * 100)}%"></i></div><div class="spec">${pt(c.price)} · ${c.due - save.day <= 0 ? 'due today' : (c.due - save.day) + ' working days left'}</div><div class="more">Tap for details and settings ›</div></div>`).join('') : '<p class="muted">No active orders. Without orders you sell at spot price, and demand is limited.</p>'}
       <h3>Requests</h3>
       ${save.offers.length ? save.offers.map(o => `<div class="card tap${o.grand ? ' grand' : ''}" data-od="${o.id}" role="button" tabindex="0"><div class="hd"><div>${o.grand ? '<div class="lab" style="color:var(--amber)">★ Grand project</div>' : ''}<div class="t">${esc(o.cust)}</div><div class="d">${esc(o.job)}</div></div>
-        <div class="row" style="flex-wrap:nowrap;flex-shrink:0"><button class="btn sm pri" data-acc="${o.id}" ${!o.grand && save.contracts.filter(c => !c.grand).length >= 4 ? 'disabled' : ''}>${o.grand ? 'Accept all 3' : 'Accept'}</button><button class="btn sm" data-dec="${o.id}">Decline</button></div></div>
-        <div class="row" style="justify-content:space-between"><span>${prodName(o.key)}${o.need ? ' <span class="chip warn">needs new equipment</span>' : save.lastMain && !save.up.sikt ? (Career.fits(save.lastMain, o.key) ? ' <span class="chip run">matches your output</span>' : ' <span class="chip warn">needs finer CSS</span>') : ''}</span><b>${tt(o.t)} t</b></div>
+        <div class="row" style="flex-wrap:nowrap;flex-shrink:0"><button class="btn sm pri" data-acc="${o.id}" ${!canAccept(o) ? 'disabled' : ''}>${o.grand ? 'Accept all 3' : o.frameOf ? 'Sign' : 'Accept'}</button><button class="btn sm" data-dec="${o.id}">Decline</button></div></div>
+        <div class="row" style="justify-content:space-between"><span>${prodName(o.key)}${o.fi ? ` <span class="chip ${lastFI() && lastFI() > o.fi ? 'warn' : 'run'}">FI ≤ ${o.fi}</span>` : ''}${o.frameOf ? ' <span class="chip run">regular customer</span>' : ''}${o.need ? ' <span class="chip warn">needs new equipment</span>' : save.lastMain && !save.up.sikt ? (Career.fits(save.lastMain, o.key) ? ' <span class="chip run">matches your output</span>' : ' <span class="chip warn">needs finer CSS</span>') : ''}</span><b>${tt(o.t)} t</b></div>
         <div class="spec">${pt(o.price)} (spot ${pt(Career.spotPrice(save, o.key, save.day))}) · deliver within ${o.days} working days · late delivery costs 4% per day</div><div class="more">Tap for details and settings ›</div></div>`).join('') : '<p class="muted">No new requests today.</p>'}
       ${save.lastMain ? `<p>Last shift you made mostly <b>${prodName(save.lastMain)}</b>. Finer material can be delivered where the customer asks for coarser (0/63 is fine as 0/90), but not the other way round. Set the CSS in the Workshop.</p>` : ''}
       <p class="muted">After each shift, output goes first to orders that need the same product. The product is set by the grading curve: with only a jaw crusher everything is sold as one mix, and the top size (D95) decides what it's called.</p>`;
     el.querySelectorAll('[data-od]').forEach(c => c.onclick = (e) => { if (e.target.closest('button')) return; orderDetail(el, +c.dataset.od); });
-    el.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { if (Career.acceptOffer(save, +b.dataset.acc) === 'ok') { save.goals.flags.order = 1; Sound.ui('click'); } Career.store(save); goalsTick(null); renderOffice(); });
+    el.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { if (!tapOk()) return; if (Career.acceptOffer(save, +b.dataset.acc) === 'ok') { save.goals.flags.order = 1; Sound.ui('click'); } Career.store(save); goalsTick(null); renderOffice(); });
     el.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { Career.declineOffer(save, +b.dataset.dec); Career.store(save); renderOffice(); });
+    el.querySelectorAll('[data-bid]').forEach(b => b.onclick = () => { if (!tapOk()) return; Career.placeBid(save, b.dataset.bid); Career.store(save); Sound.ui('click'); studioEv('tender-bid', { b: b.dataset.bid }); renderOffice(); });
+  }
+  const lastFI = () => save.lastFI || null;
+  // order book: four ordinary orders; the grand project and frame agreements (at most two) come on top
+  function canAccept(o) { return o.grand ? true : o.frameOf ? (save.frames || []).length < 2 : save.contracts.filter(c => !c.grand && !c.frame).length < 4; }
+  function tenderHTML() {
+    const T = save.tender; if (!T) return '';
+    const P = PRODUCTS[T.key];
+    return `<h3>Tender</h3><div class="card" style="border-color:var(--amber)"><div class="hd"><div><div class="lab" style="color:var(--amber)">Open tender · bids close after today's shift</div><div class="t">${esc(T.cust)}</div><div class="d">${esc(T.job)}</div></div></div>
+      <div class="row" style="justify-content:space-between"><span>${P.name}</span><b>${tt(T.t)} t</b></div>
+      <div class="spec">Deliver within ${T.days} working days of winning. The buyer's guide price is ${pt(T.base)}: bid lower and you are more likely to win.</div>
+      <div class="row">${Career.BIDS.map(b => `<button class="btn sm ${T.bid === b.k ? 'pri' : ''}" data-bid="${b.k}">${b.name} ${pt(Math.round(T.base * b.m))} · ${Math.round(Career.bidChance(save, b.k) * 100)}%</button>`).join('')}</div>
+      ${T.bid ? `<div class="spec">Your bid is in. The result comes after the shift.</div>` : ''}</div>`;
   }
   // one order in full: what it is, what to set the crusher to, and whether you can make it in time
   function orderDetail(el, id) {
@@ -6093,6 +6616,7 @@ const Render = (() => {
         <div class="ledger"><span>Product</span><span>${P.name}</span><span>Grading</span><span>${range}</span><span>Amount</span><span>${tt(o.t)} t${c ? ` (delivered ${tt(c.made)} t)` : ''}</span>
         <span>Price</span><span>${pt(o.price)} · spot today ${pt(spot)}</span><span>Order value</span><span>${kr(val)}</span>
         <span>Deadline</span><span>${c ? 'day ' + c.due + ' (' + Math.max(0, c.due - save.day) + ' working days left)' : 'within ' + o.days + ' working days of accepting'}</span>
+        ${o.fi ? `<span>Shape</span><span>Flakiness index FI ≤ ${o.fi}${lastFI() ? ' (your last chippings: FI ' + lastFI() + ')' : ''}. Flakier chippings are paid 20% less.</span>` : ''}
         <span>If late</span><span>${o.grand ? kr(val * 0.01) + ' per day per lot; the consortium waits, but your reputation drops' : kr(val * 0.04) + ' per day; cancelled after 3 days late, and your reputation drops'}</span></div></div>
       <h3>How to make it</h3>
       <div class="card">
@@ -6107,12 +6631,12 @@ const Render = (() => {
         <div class="ledger"><span>Needed per day</span><span>${tt(perDay)} t of ${P.name}</span><span>You make per day</span><span>about ${tt(mine)} t of it (from ~${tt(avg)} t in total)</span></div>
         <div class="d">${verdict}</div>
       </div>
-      ${!c ? `<div class="row"><button class="btn pri" id="bOdAcc" ${!o.grand && save.contracts.filter(c => !c.grand).length >= 4 ? 'disabled' : ''}>${o.grand ? 'Accept the motorway contract (all 3 lots)' : 'Accept order'}</button><button class="btn" id="bOdDec">Decline</button></div>` : ''}
+      ${!c ? `<div class="row"><button class="btn pri" id="bOdAcc" ${!canAccept(o) ? 'disabled' : ''}>${o.grand ? 'Accept the ' + Career.grandInfo(save).short + ' (all 3 lots)' : o.frameOf ? 'Sign the frame agreement' : 'Accept order'}</button><button class="btn" id="bOdDec">Decline</button></div>` : ''}
       ${c ? (() => { const T = Career.cancelTerms(save, id); return `<h3>Cancel</h3><div class="card"><div class="d">${T.fee ? `The customer charges ${kr(T.fee)} (10% of what is still undelivered)${T.set.length > 1 ? ' for all three lots' : ''}, and your reputation drops by ${T.rep}.` : 'You took it today and nothing is delivered yet: cancelling is free.'}${c.grand ? ' The motorway contract is cancelled as a whole; the consortium asks again in ten days.' : ''} What you have already delivered stays paid.</div><div class="row"><button class="btn sm" id="bOdCan" style="border-color:var(--red)">${c.grand ? 'Cancel the motorway contract' : 'Cancel order'}</button></div></div>`; })() : ''}
       <p class="muted">Estimates come from your last shift's grading, scaled to the new setting. Rock type, worn plates and how full you keep the chamber all change it a little.</p>`;
     $('bOdBack').onclick = () => tabOrders(el);
     if ($('bOdCss')) $('bOdCss').onclick = () => { save.css = a.css; Career.store(save); toast(save.up.hydro ? `CSS set to ${a.css} mm.` : `Shims changed: CSS ${a.css} mm.`, 2400, 'good'); orderDetail(el, id); };
-    if ($('bOdAcc')) $('bOdAcc').onclick = () => { if (Career.acceptOffer(save, id) === 'ok') { save.goals.flags.order = 1; Sound.ui('click'); } Career.store(save); goalsTick(null); renderOffice(); };
+    if ($('bOdAcc')) $('bOdAcc').onclick = () => { if (!tapOk()) return; if (Career.acceptOffer(save, id) === 'ok') { save.goals.flags.order = 1; Sound.ui('click'); } Career.store(save); goalsTick(null); renderOffice(); };
     if ($('bOdDec')) $('bOdDec').onclick = () => { Career.declineOffer(save, id); Career.store(save); renderOffice(); };
     if ($('bOdCan')) { let armed = false; $('bOdCan').onclick = () => {
       if (!armed) { armed = true; $('bOdCan').textContent = 'Yes, cancel it'; $('bOdCan').classList.add('pri'); Sound.ui('click'); return; }
@@ -6157,7 +6681,7 @@ const Render = (() => {
         <div class="row"><button class="btn sm" id="bTog">Buy one · ${kr(T.toggle)}</button></div></div>`;
     const sld = $('iCss');
     sld.oninput = () => { save.css = +sld.value; const top = save.css * 1.45; $('cssV').textContent = save.css + ' mm'; $('cssP').textContent = `expected top size approx. ${Math.round(top)} mm · ${save.up.sikt ? 'screened product' : PRODUCTS[top <= 63 ? 'k063' : top <= 90 ? 'k090' : top <= 120 ? 'k0120' : 'k0250'].name}`; Career.store(save); };
-    const act = (id, fn) => { const b = $(id); if (b) b.onclick = () => { const r = fn(); if (r === 'money') toast('Not enough money in the account.', 2400, 'bad'); else Sound.ui('click'); Career.store(save); goalsTick(null); renderOffice(); }; };
+    const act = (id, fn) => { const b = $(id); if (b) b.onclick = () => { if (!tapOk()) return; const r = fn(); if (r === 'money') toast('Not enough money in the account.', 2400, 'bad'); else Sound.ui('click'); Career.store(save); goalsTick(null); renderOffice(); }; };
     act('bGrease', () => { save.goals.flags.grease = 1; return Career.grease(save); }); act('bTurnM', () => { const r = Career.turnPlates(save, 'M'); if (r === 'ok') save.goals.flags.plates = 1; return r; }); act('bTurnF', () => { const r = Career.turnPlates(save, 'F'); if (r === 'ok') save.goals.flags.plates = 1; return r; });
     for (const k in Sim.BLAST) act('bBl_' + k, () => { save.blastPlan = k; return 'ok'; });
     act('bStrip', () => { save.strip = !save.strip; return 'ok'; });
@@ -6208,6 +6732,11 @@ const Render = (() => {
     let html = `<h3>Crusher sizes</h3><div class="card">${sizeSVG(save.tier)}<div class="spec">All four drawn to the same scale. Height and weight under each. The figure is a 1.8 m person.</div></div>`;
     if (to) html += `<h3>New crusher</h3><div class="card"><div class="hd"><div><div class="t">${to.next.name}</div><div class="d">${to.next.note}</div></div><button class="btn sm ${save.money >= to.price ? 'pri' : ''}" id="bTier" ${save.money >= to.price ? '' : 'disabled'}>${kr(to.price)}</button></div>
       <div class="spec">Feed opening ${to.next.gape} mm · max block ${to.next.feed} mm · CSS ${to.next.css[0]}–${to.next.css[1]} mm · ${to.next.cap[0]}–${to.next.cap[1]} t/h · ${to.next.kw} kW · ${to.next.rpm} rpm · ${to.next.weight} t · trade-in −${kr(to.trade)}</div></div>`;
+    const C = Career.cos(save);
+    html += `<h3>Looks</h3><div class="card"><div class="d">Paint the crusher and the plant in your own colours. Paid with what you earn; it changes nothing but the look.</div>
+      <div class="row" style="flex-wrap:wrap">${Career.PAINTS.map(p => { const own = C.own.includes(p.id), on = C.paint === p.id, col = p.rgb || TIERS[save.tier].paint[0];
+        return `<button class="btn sm ${on ? 'pri' : ''}" data-paint="${p.id}" ${!own && save.money < p.price ? 'disabled' : ''}><span style="display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.15em;margin-right:.4em;background:rgb(${col.join(',')});border:1px solid rgba(255,255,255,.4)"></span>${p.name}${own ? '' : ' · ' + kr(p.price)}</button>`; }).join('')}</div>
+      <div class="row"><button class="btn sm ${C.decalOn ? 'pri' : ''}" id="bDecal" ${!C.decal && save.money < Career.DECAL_PRICE ? 'disabled' : ''}>${C.decal ? (C.decalOn ? 'Company name on the crusher: on' : 'Company name on the crusher: off') : 'Company name on the crusher · ' + kr(Career.DECAL_PRICE)}</button></div></div>`;
     const groups = {};
     for (const u of UPGRADES) { if (!u.req(save) && !Career.owned(save, u.id)) continue; (groups[u.group] = groups[u.group] || []).push(u); }
     for (const g in groups) {
@@ -6221,7 +6750,9 @@ const Render = (() => {
     html += `<p class="muted">Short of money? Borrow from the bank with the machines as security.</p>`;
     el.innerHTML = html;
     if ($('bTier')) $('bTier').onclick = () => { if (Career.buyTier(save) === 'ok') { studioEv('tier', { tier: save.tier }); Sound.ui('cash'); toast(`${TIERS[save.tier].name} delivered and installed. The plates are new. It swallows the rock the old one choked on, and eats it faster: a bigger truck or a second one keeps it fed, and a coarser blast plan (Workshop → Quarry) makes the rock cheaper.`, 7000, 'good'); Career.store(save); goalsTick(null); renderOffice(); } };
-    el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const r = Career.buyUpgrade(save, b.dataset.buy); if (r === 'ok') { studioEv('upgrade', { k: b.dataset.buy, money: Math.round(save.money) }); Sound.ui('cash'); toast('Delivered and installed.', 2200, 'good'); } Career.store(save); goalsTick(null); renderOffice(); });
+    el.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { if (!tapOk()) return; const r = Career.buyPaint(save, b.dataset.paint); if (r === 'money') toast('Not enough money in the account.', 2400, 'bad'); else { Sound.ui('click'); studioEv('paint', { p: b.dataset.paint }); } Career.store(save); renderOffice(); });
+    if ($('bDecal')) $('bDecal').onclick = () => { if (!tapOk()) return; const r = Career.buyDecal(save); if (r === 'money') toast('Not enough money in the account.', 2400, 'bad'); else Sound.ui('click'); Career.store(save); renderOffice(); };
+    el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (!tapOk()) return; const r = Career.buyUpgrade(save, b.dataset.buy); if (r === 'ok') { studioEv('upgrade', { k: b.dataset.buy, money: Math.round(save.money) }); { const mk = Career.canMake(save), lost = save.contracts.filter(c => !mk.includes(c.key) && !(save.stock[c.key] >= c.t - c.made)); if (lost.length) setTimeout(() => toast(`With the new plant you no longer make ${[...new Set(lost.map(c => PRODUCTS[c.key].name))].join(', ')}. ${lost.length === 1 ? 'That order' : 'Those orders'} can only be filled from stock; cancel under Orders if needed.`, 6000), 400); } Sound.ui('cash'); toast('Delivered and installed.', 2200, 'good'); } Career.store(save); goalsTick(null); renderOffice(); });
   }
   function tabBank(el) {
     const lim = Career.loanLimit(save);
@@ -6229,15 +6760,15 @@ const Render = (() => {
     const room = Math.max(0, lim - save.loan), room1 = Math.min(100000, room), room5 = Math.min(500000, room);
     el.innerHTML = `
       <div class="card"><div class="t">Investment loan</div>
-        <div class="d">The bank lends against the machines as security. Interest 7.5% a year, charged daily. The account can go down to ${kr(-100000)} on overdraft (12%), but five days below that means bankruptcy.</div>
-        <div class="ledger"><span>Current loan</span><span>${kr(save.loan)}</span><span>Loan limit</span><span>${kr(lim)}</span><span>Interest per day</span><span>${kr(save.loan * 0.075 / 250)}</span></div>
+        <div class="d">The bank lends against the machines as security. Interest ${Math.round(Career.LOAN_RATE * 100)}% a year, charged daily, and a ${Math.round(Career.LOAN_FEE * 100)}% arrangement fee on each new loan. The account can go down to ${kr(-100000)} on overdraft (18%), but five days below that means bankruptcy.</div>
+        <div class="ledger"><span>Current loan</span><span>${kr(save.loan)}</span><span>Loan limit</span><span>${kr(lim)}</span><span>Interest per day</span><span>${kr(save.loan * Career.LOAN_RATE / 250)}</span>${save.investor ? `<span>Investor</span><span>${Math.round(save.investor.share * 100)}% of income until day ${save.investor.until}</span>` : ''}</div>
         <div class="row"><button class="btn sm" id="bL1" ${room1 > 0 ? '' : 'disabled'}>Borrow ${kr(Math.max(room1, 0) || 100000)}</button>${room5 > room1 ? `<button class="btn sm" id="bL5">Borrow ${kr(room5)}</button>` : ''}<button class="btn sm" id="bR1" ${save.loan > 0 ? '' : 'disabled'}>Repay ${kr(100000)}</button><button class="btn sm" id="bRA" ${save.loan > 0 ? '' : 'disabled'}>Repay all</button></div>
       </div>
       <h3>Statistics</h3>
       <div class="ledger"><span>Days worked</span><span>${save.stats.days}</span><span>Total tonnes delivered</span><span>${tt(save.stats.totalT)} t</span><span>Total revenue</span><span>${kr(save.stats.totalKr)}</span><span>Best day</span><span>${tt(save.stats.bestDay)} t</span><span>Orders delivered</span><span>${save.stats.ordersDone || 0}${save.stats.ordersLate ? ` (${save.stats.ordersLate} lost)` : ''}</span><span>Rocks crushed in the jaw</span><span>${save.stats.crushes.toLocaleString('en-GB')}</span><span>Sledgehammer blows</span><span>${save.stats.blows.toLocaleString('en-GB')}</span><span>Blocks split by hand</span><span>${(save.stats.splits || 0).toLocaleString('en-GB')}</span></div>
       <h3>Milestones · ${Career.goalsDone(save)}/${Career.GOALS.length}</h3>
       <div class="ms">${Career.GOALS.map(g => { const d = save.goals && save.goals.done[g.id]; return `<div class="msi ${d ? 'ok' : ''}"><span class="tick">${d ? '✓' : '○'}</span><div><b>${g.name}</b>${d ? `<span class="spec">day ${d}</span>` : `<span class="spec">${g.how}</span>`}</div></div>`; }).join('')}</div>`;
-    const a = (id, fn) => $(id).onclick = () => { const r = fn(); if (r === 'limit') toast('The bank says no: loan limit reached.', 2600, 'bad'); Career.store(save); renderOffice(); };
+    const a = (id, fn) => $(id).onclick = () => { if (!tapOk()) return; const r = fn(); if (r === 'limit') toast('The bank says no: loan limit reached.', 2600, 'bad'); Career.store(save); renderOffice(); };
     a('bL1', () => Career.takeLoan(save, room1)); if ($('bL5')) a('bL5', () => Career.takeLoan(save, room5)); a('bR1', () => Career.repay(save, 100000)); a('bRA', () => Career.repay(save, save.loan));
   }
   function bookHTML() {
@@ -6285,6 +6816,12 @@ const Render = (() => {
         <dt>Secondary crushers</dt><dd>Cone crusher: compressive, little wear in hard rock. Impact crusher (HSI): cubical chippings that pay more, but the blow bars wear fast in hard, abrasive rock. VSI: rock-on-rock, makes manufactured sand.</dd>
         <dt>Mobile crusher</dt><dd>On crawler tracks the jaw walks to the face: a short haul, less diesel, and you choose the bench: soft rock on top, hard rock deep down.</dd>
         <dt>Seasons</dt><dd>Short days in winter: without floodlight masts the plant is dark in the morning and overtime ends at sunset. Rain makes the rock slippery, frost and snow slow the market down.</dd>
+        <dt>Flakiness (FI)</dt><dd>The share of flat, slabby stones in the chippings. Asphalt and concrete want cubical stones, FI 20–25 or less. A jaw alone makes flat stones; a cone is better, an impact crusher or VSI best. Schist and gneiss split flat, and worn plates make it worse.</dd>
+        <dt>Frame agreements</dt><dd>A regular customer takes a set amount every week for four weeks at a fixed price. Deliver every week for a 5% bonus; a week three days late ends the agreement.</dd>
+        <dt>Tenders</dt><dd>On Mondays a big job may go out to tender. Bid sharp, at list or at a premium: the lower the price, the better your chance. Reputation helps. The result comes after the next shift.</dd>
+        <dt>While you are away</dt><dd>A small crew keeps one line going, up to 14 hours: the output goes to the stockpile. Extra lines make it more.</dd>
+        <dt>Bankruptcy</dt><dd>Five days below the overdraft limit and the bank pulls the plug. An investor can rescue the company on hard terms: equipment sold at half price, more loan, and a share of your income for a while.</dd>
+        <dt>New quarries</dt><dd>After the first grand project, landowners offer you new quarries with other rock, prices and markets, each with its own grand project.</dd>
         <dt>Keyboard</dt><dd>1 sledge · 2 pry bar · 3 chain · Space tip load · A auto feed · S start/stop · P pause.</dd>
       </dl></div>`;
   }
@@ -6332,7 +6869,7 @@ const Render = (() => {
     if ($('sRest')) $('sRest').onclick = async () => { const k = kitIap(); if (!k) return; try { await k.iap.restore(); } catch (e) {} redraw(); };
     if ($('sPriv')) $('sPriv').onclick = () => { const k = window.Studio; if (adChoices()) k.ads.privacy(); };
     if ($('sStats')) $('sStats').onclick = () => { Studio.stats.setEnabled(!Studio.stats.enabled()); redraw(); };
-    if ($('sTut')) $('sTut').onclick = () => { save.tut = {}; Career.store(save); toast('The tips and the guided tour will show again.', 2600, 'good'); };
+    if ($('sTut')) $('sTut').onclick = () => { save.tut = { again: 1 }; Career.store(save); toast('The tips and the guided tour will show again.', 2600, 'good'); };
     if ($('sDel')) { let armed = false; $('sDel').onclick = () => { if (!armed) { armed = true; $('sDel').textContent = 'Really delete?'; $('sDelTxt').textContent = 'Tap again to delete the company for good.'; return; } Career.wipe(); save = null; title(); }; }
   }
   function settings(back) {
@@ -6381,7 +6918,7 @@ const Render = (() => {
   let otEnd = OT_MAX;   // today's limit (sunset without floodlights), as a fraction of the shift
   function otRate() { return Math.round((3400 / 8 + [4400, 6900, 11200][save.up.loader] / 8) * 1.5); }
   function askOvertime() {
-    otAsked = true; paused = true;
+    otAsked = true; paused = true; tq.length = 0; clearTimeout(toastT); $('toast').classList.remove('show'); tCur = null;
     const stuck = sim.m.state !== 'run' || sim.m.block > 0.5;
     Sound.ui('shiftEnd');
     // without floodlights the day ends when it gets dark
@@ -6398,7 +6935,7 @@ const Render = (() => {
     $('bOtNo').onclick = () => { paused = false; endShift(false); };
   }
   $('bOT').onclick = () => { if (mode === 'shift') endShift(false); };
-  function endShift(early) {
+  function endShift(early, note) {
     if (mode !== 'shift') return;
     mode = 'report';
     tq.length = 0; clearTimeout(toastT); $('toast').classList.remove('show'); tCur = null;
@@ -6406,15 +6943,17 @@ const Render = (() => {
     sim.D.otHours = otOn ? Math.max(0, (shiftT - DAY_LEN) / DAY_LEN * 8) : 0;
     sim.pry = null; sim.lift = null;
     sim.flushTransit();
-    closeDay(sim.D, early, null);
+    closeDay(sim.D, early, note || null);
   }
   // the books for one shift: from endShift, or on the next start for a shift the player left (shiftLeft)
   function closeDay(D, early, note) {
     const rep = Career.endDay(save, D, sim);
+    if (rep.fi) save.lastFI = rep.fi;
     save.carryT = D.leftT || 0;
     lastReport = rep;
     if (note) rep.events.unshift(note);
     const got = Career.checkGoals(save, null);
+    try { rep.tip = Career.advice(save, rep, D); } catch (e) { rep.tip = null; }
     for (const g of got) rep.events.push({ good: true, text: `Milestone reached: ${g.name}.${g.rep ? ' Reputation +' + g.rep + '.' : ''}${g.grant ? ' The regional business fund pays out a ' + kr(g.grant) + ' start-up grant.' : ''}` });
     rep.money = save.money; // PTL M-01: milestone grants are paid in checkGoals, after endDay set rep.money
     if (got.length) Sound.ui('goal');
@@ -6424,19 +6963,19 @@ const Render = (() => {
     studioEv('shift', { day: rep.day || save.day, t: Math.round(rep.tonnes * 10) / 10, net: Math.round(rep.netDay), money: Math.round(save.money), early: early ? 1 : 0, left: note ? 1 : 0, ot: Math.round((rep.otHours || 0) * 10) / 10, goals: got.map(g => g.id), over: save.over ? 1 : 0 });
     showReport(rep, early);
     if ((got.length || rep.newBest) && window.Studio && Studio.goodMoment) setTimeout(() => { if (mode === 'report' && !adUp()) Studio.goodMoment(got.length ? 'goal' : 'best'); }, 1500);   /* only on good shifts (Ørjan 5.12) */
-    if (got.some(g => g.final) && !save.finalShown) { save.finalShown = 1; Career.store(save); $('bOff').onclick = () => finale(); }
+    if (got.some(g => g.final) && !save.finalShown) { save.finalShown = 1; Career.store(save); pendingFinale = true; }
   }
   // ---------- the finale ----------
   // When the last milestone falls: the player's own plant at dusk, the camera pulling out from the
   // jaw to the whole quarry, the story in four lines, rolling credits with the company's numbers,
   // and a rank. Tap to skip ahead. Afterwards the quarry runs on, or a new company starts with a bonus.
-  let fin = null, legacyNext = 0;
+  let fin = null, legacyNext = 0, pendingFinale = false;
   function finale() {
     mode = 'finale'; paused = false;
     show('hud', false); show('gauges', false); show('tools', false); show('bView', false); $('goal').classList.add('hidden');
     tq.length = 0; clearTimeout(toastT); $('toast').classList.remove('show');
     const s2 = JSON.parse(JSON.stringify(save));
-    let d = save.day; for (let i = 0; i < 90; i++) { const w = Career.weather(save, save.day + i); if (w.kind === 'sol' || w.kind === 'klart') { d = save.day + i; break; } }
+    let d = save.day; for (let i = 0; i < 90; i++) { const w = Career.weather(save, save.day + i); if (w.kind === 'sun' || w.kind === 'clear') { d = save.day + i; break; } }
     weather = Career.weather(save, d);
     sim = newSim(s2, 2027); sim.demo = true; sim.finale = true;
     Render.resetView();
@@ -6529,12 +7068,14 @@ const Render = (() => {
       <h3>Costs</h3>
       <div class="ledger">${rep.lines.map(l => row(l[0], kr(l[1]), 'pos')).join('')}${rep.costs.map(c => row(c[0], kr(c[1]), 'neg')).join('')}
         <span class="tot">Result</span><span class="tot ${rep.netDay < 0 ? 'neg' : 'pos'}">${kr(rep.netDay)}</span><span>In the account</span><span>${kr(rep.money)}</span></div>
+      ${rep.fi ? `<p class="muted">Chippings shape: flakiness index FI ${rep.fi} (lower is more cubical).</p>` : ''}
+      ${rep.tip ? `<div class="card" style="border-color:var(--amber)"><div class="lab" style="color:var(--amber)">Foreman's tip</div><div class="d">${esc(rep.tip)}</div></div>` : ''}
       ${rep.events.length ? `<h3>Events</h3>${rep.events.map(e => `<p style="color:${e.good ? 'var(--green)' : '#ffb3a3'}">${esc(e.text)}</p>`).join('')}` : ''}
       ${(() => { const w = Career.weather(save, save.day), m = Career.month(save.day), hm = (h) => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0'); const dl = Render.sunrise(m) > 7.2 || Render.sunset(m) < 17 ? ` · daylight ${hm(Render.sunrise(m))}–${hm(Render.sunset(m))}` : ''; return `<h3>Tomorrow</h3><p class="muted">${cap(Career.dateStr(save.day))}: ${{ sun: 'sunny', clear: 'clear', overcast: 'overcast', rain: 'rain', snow: 'snow', frost: 'frost', fog: 'fog' }[w.kind]}, ${w.temp} °C${w.wet ? ' · wet rock slides more easily' : ''}${w.wind > 0.72 && !w.wet && !save.up.dust ? ' · windy: dust complaints likely without water spray' : ''}${dl}</p>`; })()}
-      <div class="row">${kitAds() && rep.income > 0 && !rep.vid ? `<button class="btn" id="bVid">▶ Watch a video: double today's pay (+${kr(rep.income)})</button>` : ''}<button class="btn pri" id="bOff">To the office</button></div></div>`;
+      <div class="row">${kitAds() && rep.income > 0 && !rep.vid ? `<button class="btn" id="bVid">▶ Watch a video: double today's pay (+${kr(rep.baseIncome ?? rep.income)})</button>` : ''}<button class="btn pri" id="bOff">To the office</button></div></div>`;
     if ($('bVid')) $('bVid').onclick = async () => {
       const k = kitAds(); if (!k || rep.vid || adOn) return;
-      const add = rep.income;   // the amount the button offered
+      const add = rep.baseIncome ?? rep.income;   // the amount the button offered
       $('bVid').disabled = true; adOn = true;
       let ok = false; try { ok = !!(await k.ads.rewarded()); } catch (e) {} finally { setTimeout(() => { adOn = false; }, 1000); }
       if (!ok || rep.vid) { if ($('bVid')) $('bVid').disabled = false; if (!rep.vid) adCard('No bonus this time', '', 'The video did not finish, so nothing was added. Today\'s pay is already in the account, and you can try the video again.', false); return; }
@@ -6543,20 +7084,54 @@ const Render = (() => {
       const top = $('ovMain').scrollTop; showReport(rep, early); $('ovMain').scrollTop = top;
       adCard('Pay doubled', '+' + kr(add), 'Added to the account. You now have ' + kr(save.money) + '.', true);
     };
-    $('bOff').onclick = () => { if (save.over) gameOver(); else { tab = 'overview'; office(); $('ovMain').scrollTop = 0; } };
+    $('bOff').onclick = () => { if (pendingFinale) { pendingFinale = false; finale(); return; } if (save.over) gameOver(); else { tab = 'overview'; office(); $('ovMain').scrollTop = 0; } };
+  }
+  // ---------- while you were away: a small crew kept a line going (idea 6); a video doubles it ----------
+  function awayCheck() {
+    if (!save || save.over || mode !== 'office' || !save.lastSeen || $('adCard')) return;
+    const hours = (Date.now() - save.lastSeen) / 3.6e6, a = Career.awayProduction(save, hours);
+    save.lastSeen = Date.now();   // claimed once, whatever happens next
+    if (!a) { Career.store(save); return; }
+    Career.addStock(save, a.prod); Career.store(save); studioEv('away', { h: Math.round(a.hours), t: a.t });
+    const prodTxt = Object.entries(a.prod).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k, t]) => tt(t) + ' t ' + PRODUCTS[k].name).join(' and ');
+    adCard('While you were away', '+' + tt(a.t) + ' t', `${save.up.lines ? 'Your extra lines' : 'A small crew'} kept crushing for ${Math.round(a.hours)} h: ${prodTxt}. It is in the stockpile and goes to orders and the market after your next shift.`, true);
+    if (kitAds()) {
+      const b = document.createElement('button'); b.className = 'btn'; b.id = 'bAwayVid'; b.textContent = '▶ Watch a video: double it (+' + tt(a.t) + ' t)';
+      $('adCardOk').parentNode.insertBefore(b, $('adCardOk'));
+      b.onclick = async () => {
+        const k = kitAds(); if (!k || adOn || a.vid) return;
+        b.disabled = true; adOn = true; let ok = false;
+        try { ok = !!(await k.ads.rewarded()); } catch (e) {} finally { setTimeout(() => { adOn = false; }, 1000); }
+        if (!ok || a.vid) { b.disabled = false; b.textContent = 'The video did not finish. Try again?'; return; }
+        a.vid = 1; Career.addStock(save, a.prod); Career.store(save); Sound.ui('cash'); studioEv('ad', { what: 'away' });
+        adCard('Doubled', '+' + tt(a.t * 2) + ' t', 'The crew\'s output is doubled. It is all in the stockpile.', true);
+        if (mode === 'office') renderOffice();
+      };
+    }
+    if (tab === 'overview') renderOffice();
   }
   function gameOver() {
     const ov = $('ovMain'); ov.className = 'ov'; ov.classList.remove('hidden');
+    const R = Career.rescueTerms(save);
     ov.innerHTML = `<div class="pad"><h2>Bankrupt</h2><p class="lead">The bank has closed the overdraft. ${esc(save.company)} ran for ${save.stats.days} days and delivered ${tt(save.stats.totalT)} tonnes.</p>
-      <div class="row"><button class="btn pri" id="bNew2">Start a new company</button></div></div>`;
+      <div class="card" style="border-color:var(--amber)"><div class="lab" style="color:var(--amber)">Rescue offer</div><div class="t">An investor will keep the quarry going</div>
+        <div class="d">On hard terms: equipment is sold at half price to clear the overdraft, the rest becomes a loan, and the investor takes a share of your income for a while.</div>
+        <div class="ledger"><span>Overdraft to clear</span><span>${kr(R.debt)}</span>
+          <span>Equipment sold</span><span>${R.sold.length ? R.sold.map(x => esc(x.u.name) + ' (' + kr(x.v) + ')').join(', ') : 'nothing'}</span>
+          <span>Added to the loan</span><span>${kr(R.loan)} (incl. ${kr(40000)} working capital)</span>
+          <span>Investor's share</span><span>${Math.round(R.share * 100)}% of income for ${R.days} working days</span>
+          <span>Reputation</span><span>−${R.rep}</span><span>Orders</span><span>all active orders are lost</span></div>
+        <div class="row"><button class="btn pri" id="bResc2">Accept the rescue</button></div></div>
+      <div class="row"><button class="btn" id="bNew2">Start a new company instead</button></div></div>`;
     $('bNew2').onclick = newCompany;
+    $('bResc2').onclick = () => { if (!tapOk()) return; const r = Career.rescue(save); Career.store(save); studioEv('rescue', { n: save.rescues, sold: r.sold.length }); Sound.ui('cash'); tab = 'overview'; office(); toast('The investor is in. The quarry runs again: keep the account above the overdraft limit.', 4200, 'good'); };
   }
   // PTL M-04: the phone's Back button (Android WebView history) opens the pause menu during a shift instead of closing the app
   const armBack = () => { try { if (!(history.state && history.state.rcShift)) history.pushState({ rcShift: 1 }, ''); } catch (e) { /* no history API */ } };
   window.addEventListener('popstate', () => { if (mode === 'shift') { if (!paused) pauseMenu(); armBack(); } });
   function pauseMenu() {
     if (mode !== 'shift') return;
-    paused = true;
+    paused = true; tq.length = 0; clearTimeout(toastT); $('toast').classList.remove('show'); tCur = null;
     const ov = $('ovMain'); ov.className = 'ov clear'; ov.classList.remove('hidden');
     ov.innerHTML = `<div class="pad" style="margin-top:auto"><h2>Pause</h2>
       <div class="row"><button class="btn pri" id="bRes">Continue</button><button class="btn" id="bEnd">End shift now</button><button class="btn" id="bHB">Handbook</button><button class="btn" id="bSetP">Settings</button><button class="btn sm" id="bSnd2">${save.sound ? 'Sound on' : 'Sound off'}</button><button class="btn sm" id="bSndT">Test sound</button></div><p class="muted" id="sndSt"></p>
@@ -6564,7 +7139,7 @@ const Render = (() => {
       <div class="row">${SPEEDS.map(([v, n]) => `<button class="btn sm ${(save.speed === 2 ? 2 : 1) === v ? 'pri' : ''}" data-spd="${v}">${n}</button>`).join('')}</div>
       <p class="muted">If you end the shift early, what you've delivered so far counts, but fixed costs run for the whole day.</p></div>`;
     $('bRes').onclick = () => { paused = false; ov.classList.add('hidden'); };
-    $('bEnd').onclick = () => { paused = false; endShift(true); };
+    { let armed = false; $('bEnd').onclick = () => { if (!armed) { armed = true; $('bEnd').textContent = 'Yes, end the shift'; return; } paused = false; endShift(true); }; }
     $('bHB').onclick = () => handbook(() => pauseMenu());
     $('bSetP').onclick = () => settings(() => pauseMenu());
     ov.querySelectorAll('[data-spd]').forEach(x => x.onclick = () => { save.speed = +x.dataset.spd; Career.store(save); spdUi(); pauseMenu(); });
@@ -6575,7 +7150,7 @@ const Render = (() => {
   function spdUi() { const two = save && save.speed === 2; $('bSpd').textContent = two ? '2×' : '1×'; $('bSpd').classList.toggle('on', two); }
   $('bSpd').onclick = () => { if (!save) return; save.speed = save.speed === 2 ? 1 : 2; Career.store(save); spdUi(); };
   $('bPause').onclick = pauseMenu;
-  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'shift') { checkpoint(); if (!paused) pauseMenu(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'shift') { checkpoint(); if (!paused) pauseMenu(); } if (document.hidden && mode === 'office' && save) Career.store(save); if (!document.hidden && mode === 'office') awayCheck(); });
 
   // ---------- leaving mid-shift ----------
   // The company save holds the morning; the shift itself lives in memory until endShift. When the app is swapped out,
@@ -6828,7 +7403,7 @@ const Render = (() => {
     const n = $('gNeedle'); n.setAttribute('x2', 46 + Math.cos(th) * 34); n.setAttribute('y2', 62 + Math.sin(th) * 34);
     $('gMotor').classList.toggle('hot', st === 'run' && f > 0.72);
     $('gAmp').textContent = Math.round(M.amps) + ' A';
-    $('gRpm').textContent = Math.round(M.w * 60 / TAU) + ' rpm';
+    $('gRpm').textContent = st === 'run' && f > 0.72 ? '▲ Overload' : st === 'run' && f > 0.55 ? 'High · ' + Math.round(M.w * 60 / TAU) + ' rpm' : Math.round(M.w * 60 / TAU) + ' rpm';   // words as well as colour
     $('gPlate').textContent = Math.round(Career.plateLife(save) * 100) + ' %';
     cssT -= 0.1; if (cssT <= 0 || !cssCache) { cssCache = Machine.measure(sim); cssT = 8; }
     $('gCss').textContent = 'CSS ' + Math.round(cssCache.css * sim.mmpx) + ' mm';
@@ -6849,7 +7424,16 @@ const Render = (() => {
     const k = 1 - Math.pow(0.002, dt); brVis.x += (T.x - brVis.x) * k; brVis.y += (T.y - brVis.y) * k;
     return { x: brVis.x, y: brVis.y, on: false };
   }
+  // the next frame is asked for first, so one error cannot freeze the game for good
+  let frameErr = 0;
   function frame(now) {
+    requestAnimationFrame(frame);
+    // behind an opaque office or report the scene cannot be seen: no physics, no drawing (battery)
+    const ov = $('ovMain');
+    if (mode !== 'shift' && mode !== 'finale' && !ov.classList.contains('hidden') && !ov.classList.contains('clear')) { last = now; return; }
+    try { frameBody(now); } catch (e) { if (frameErr++ < 3) { console.error(e); studioEv('error', { m: String(e && e.message || e).slice(0, 120), w: 'frame' }); } }
+  }
+  function frameBody(now) {
     qualityTick(now - last);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (sim && !(mode === 'shift' && paused)) {
@@ -6887,7 +7471,7 @@ const Render = (() => {
         hudT -= dt; if (hudT <= 0) { updateHud(); hudT = 0.1; }
         if (save.sound && !sndWarn && shiftT > 3 && Sound.state !== 'running') { sndWarn = true; Sound.unlock(); toast('No sound? Tap the screen, and check that your phone\'s media volume is turned up.', 4200); }
         if (shiftT >= DAY_LEN && !otAsked) askOvertime();
-        else if (otAsked && shiftT >= DAY_LEN * otEnd) { toast(otEnd < OT_MAX - 0.01 ? 'It\'s dark. Time to go home.' : 'It\'s 19:00. Time to go home.', 3000); endShift(false); }
+        else if (otAsked && shiftT >= DAY_LEN * otEnd) { endShift(false, { good: true, text: otEnd < OT_MAX - 0.01 ? 'It got dark, so the crew went home.' : 'It was 19:00, so the crew went home.' }); }
         { const dk = Render.darkness(7 + 8 * shiftT / DAY_LEN, Career.month(save.day)); if (dk > 0.3) sim.D.darkT = (sim.D.darkT || 0) + sdt * (sim.skip || 1) * 8 / DAY_LEN; }
         goalT -= dt; if (goalT <= 0) { goalT = 0.5; goalsTick(sim.D); }
       }
@@ -6898,11 +7482,10 @@ const Render = (() => {
       const aim = sl && sl.state === 'charge' && sl.tg ? { x: sl.tg.x, y: sl.tg.y, ok: sl.ok, charge: sl.charge } : null;
       Render.frame(sim, mode === 'shift' || mode === 'report' ? save : (save || null), weather, { dt: sdt || dt * 0.5, hour, time: simTime, shake, sledge: sl && sl.tg ? sl : null, aim, breaker: brPose(dt) });
       const beltLoad = sim.parts.reduce((a, p) => a + (p.st === 1 ? 1 : 0), 0);
-      Sound.update(sim, { hour, beltLoad, active: mode === 'shift' || mode === 'finale' }, dt);
+      Sound.update(sim, { hour, beltLoad, active: (mode === 'shift' && !paused) || mode === 'finale' }, dt);
       sim.fx.length = 0;
     }
     shake *= Math.pow(0.001, dt);
-    requestAnimationFrame(frame);
   }
   function save0Feed() {
     const mats = () => [MATS.marmor, MATS.gneis, MATS.skifer][(sim.rng() * 3) | 0];
@@ -6925,10 +7508,11 @@ const Render = (() => {
     Studio.hooks.owned = (id) => { if (id === PAY_PID) own(false); };
     Studio.hooks.audioReset = () => { try { Sound.reset(); } catch (e) {} };   // iOS can leave the old AudioContext silent after a full-screen ad
     Studio.hooks.isPlaying = () => mode === 'shift' && !paused;
-    Studio.hooks.canReload = () => mode !== 'shift' && mode !== 'report';   // a quiet live update never cuts off a paused shift or its report
+    Studio.hooks.canReload = () => mode !== 'shift' && mode !== 'report' && mode !== 'finale';   // a quiet live update never cuts off a paused shift or its report
     Studio.hooks.pause = () => { if (mode === 'shift' && !paused) pauseMenu(); };
+    Studio.hooks.back = () => { if (mode === 'shift' && paused && $('bRes') && !$('ovMain').classList.contains('hidden')) { $('bRes').click(); return true; } if (mode === 'shift' && !paused) { pauseMenu(); return true; } return false; };   // Android back: pause, and back again continues
     /* (12.12) gv = which live build is running (the app version alone does not tell) */
-    const GV = '2026-12-12c';
+    const GV = '2026-12-13b';
     Studio.hooks.statsInfo = () => save ? { day: save.day, money: Math.round(save.money), tier: save.tier, rep: save.rep, mode, gv: GV } : { mode, gv: GV };
   }
   title();
