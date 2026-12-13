@@ -1,0 +1,54 @@
+{
+ "out": "/home/claude/promo/molten-mill.mp4",
+ "music": "molten",
+ "name": "Molten Mill Idle: Steel Tycoon",
+ "icon": "/home/claude/release/icons/molten-512.png",
+ "headline": [
+  "Pour steel. Build an empire."
+ ],
+ "hl_y": 420,
+ "hl_t": [
+  0,
+  3.0
+ ],
+ "ec_y": 620,
+ "accent": [
+  255,
+  150,
+  40
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/mm",
+   "a": 36,
+   "b": 112,
+   "zoom": [
+    1.3,
+    1.12
+   ],
+   "cx": 0.55,
+   "cy": 0.55
+  },
+  {
+   "dir": "/home/claude/promo/cap/mm",
+   "a": 118,
+   "b": 190
+  },
+  {
+   "dir": "/home/claude/promo/cap/mm",
+   "a": 330,
+   "b": 400
+  },
+  {
+   "dir": "/home/claude/promo/cap/mm",
+   "a": 400,
+   "b": 660
+  }
+ ],
+ "sfx": [
+  [
+   "whoosh",
+   7.1
+  ]
+ ]
+}

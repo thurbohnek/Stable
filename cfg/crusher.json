@@ -1,0 +1,4 @@
+{"out":"/home/claude/promo/crusher-run.mp4","music":"crusher","name":"Crusher Run: Quarry Simulator","icon":"/home/claude/release/icons/crusher-512.png",
+ "headline":["How much rock can it eat?"],"hl_y":360,"hl_t":[0,2.9],"ec_y":620,"accent":[255,204,0],
+ "segments":[{"dir":"/home/claude/promo/cap/crusher","a":0,"b":210},{"dir":"/home/claude/promo/cap/crusher","a":225,"b":420},{"dir":"/home/claude/promo/cap/crusher","a":440,"b":560},{"dir":"/home/claude/promo/cap/crusher","a":600,"b":700}],
+ "sfx":[]}

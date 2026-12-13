@@ -1,0 +1,222 @@
+{
+ "out": "/home/claude/promo/social2/quack.mp4",
+ "music2": "quack2",
+ "name": "Quackpocalypse: Duck Survivor",
+ "icon": "/home/claude/release/icons/quack-512.png",
+ "accent": [
+  255,
+  210,
+  60
+ ],
+ "cap_accent": true,
+ "hud_keep": 300,
+ "headline": [
+  "Can 1 rubber duck",
+  "beat EVERY boss?"
+ ],
+ "hl_y": 420,
+ "hl_t": [
+  0,
+  3.0333333333333337
+ ],
+ "captions": [
+  [
+   [
+    "The Loofah King",
+    "The Bathtub"
+   ],
+   0.05,
+   1.3666666666666667,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "The Greasy Pan",
+    "Kitchen Sink"
+   ],
+   1.7166666666666668,
+   3.0333333333333337,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "The Inflatable Shark",
+    "Swimming Pool"
+   ],
+   3.3833333333333333,
+   4.7,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "The Spin Cycle",
+    "Laundry Room"
+   ],
+   5.05,
+   6.366666666666667,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "King Toad",
+    "Garden Pond"
+   ],
+   6.716666666666667,
+   8.033333333333333,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "The Geyser",
+    "Hot Spring"
+   ],
+   8.383333333333335,
+   9.7,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "Captain Tentacles",
+    "Tide Pool"
+   ],
+   10.05,
+   11.366666666666667,
+   1240,
+   [
+    74,
+    46
+   ]
+  ],
+  [
+   [
+    "Which boss",
+    "is the hardest?"
+   ],
+   11.716666666666669,
+   13.033333333333333,
+   1240,
+   [
+    74,
+    74
+   ]
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/q2_0",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_1",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_2",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_3",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_4",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_5",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_6",
+   "a": 30,
+   "b": 80,
+   "zoom": [
+    1.4,
+    1.5
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/q2_6",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.5,
+    1.6
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  }
+ ],
+ "sfx": [],
+ "outro": {
+  "frames": 99
+ }
+}

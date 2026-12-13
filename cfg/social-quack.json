@@ -1,0 +1,103 @@
+{
+ "out": "/home/claude/promo/social/quack.mp4",
+ "music": "quack",
+ "name": "Quackpocalypse: Duck Survivor",
+ "icon": "/home/claude/release/icons/quack-512.png",
+ "accent": [
+  255,
+  210,
+  60
+ ],
+ "hud_keep": 300,
+ "headline": [
+  "1 duck vs.",
+  "1000 enemies"
+ ],
+ "hl_y": 560,
+ "hl_t": [
+  0,
+  2.8
+ ],
+ "captions": [
+  [
+   [
+    "Level up.",
+    "Get stronger."
+   ],
+   3.0,
+   5.8,
+   560
+  ],
+  [
+   [
+    "Clear the whole",
+    "bathtub"
+   ],
+   6.0,
+   9.8,
+   560
+  ],
+  [
+   [
+    "Then the BOSS",
+    "shows up"
+   ],
+   10.0,
+   15.8,
+   560
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/quack",
+   "a": 300,
+   "b": 390,
+   "zoom": [
+    1.7,
+    1.5
+   ]
+  },
+  {
+   "dir": "/home/claude/promo/cap/quack2",
+   "a": 0,
+   "b": 90,
+   "zoom": [
+    1.6,
+    1.4
+   ]
+  },
+  {
+   "dir": "/home/claude/promo/cap/quack",
+   "a": 180,
+   "b": 300,
+   "zoom": [
+    1.5,
+    1.3
+   ]
+  },
+  {
+   "dir": "/home/claude/promo/cap/quack",
+   "a": 480,
+   "b": 660,
+   "zoom": [
+    1.35,
+    1.2
+   ],
+   "cx": 0.6,
+   "cy": 0.45
+  }
+ ],
+ "sfx": [
+  [
+   "whoosh",
+   2.9
+  ],
+  [
+   "boom",
+   10.0
+  ]
+ ],
+ "outro": {
+  "frames": 99
+ }
+}

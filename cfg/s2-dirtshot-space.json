@@ -1,0 +1,134 @@
+{
+ "out": "/home/claude/promo/social2/dirtshot-space.mp4",
+ "music2": "dirt2",
+ "name": "Dirtshot: Drill Dive",
+ "icon": "/home/claude/release/icons/dirtshot-512.png",
+ "accent": [
+  255,
+  190,
+  40
+ ],
+ "headline": [
+  "I launched a drill",
+  "at Mach 3\u2026"
+ ],
+ "hl_y": 300,
+ "hl_t": [
+  0,
+  3.0333333333333337
+ ],
+ "captions": [
+  [
+   [
+    "\u2026straight through",
+    "a comet"
+   ],
+   3.3833333333333333,
+   5.1,
+   300
+  ],
+  [
+   [
+    "\u2026and right into",
+    "the Moon"
+   ],
+   5.35,
+   6.449999999999999,
+   300
+  ],
+  [
+   [
+    "Worth it."
+   ],
+   8.383333333333335,
+   9.7,
+   300,
+   [
+    100
+   ]
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 0,
+   "b": 50,
+   "zoom": [
+    1.1,
+    1.0
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  },
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 50,
+   "b": 100,
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  },
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 100,
+   "b": 130,
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  },
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 181,
+   "b": 210,
+   "zoom": [
+    1.0,
+    1.04
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  },
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 211,
+   "b": 250,
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  },
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 250,
+   "b": 300,
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  },
+  {
+   "dir": "/home/claude/promo/cap/sp_p",
+   "a": 300,
+   "b": 350,
+   "zoom": [
+    1.08,
+    1.15
+   ],
+   "cx": 0.5,
+   "cy": 0.42
+  }
+ ],
+ "sfx": [],
+ "outro": {
+  "frames": 99
+ }
+}

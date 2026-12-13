@@ -1,0 +1,122 @@
+{
+ "out": "/home/claude/promo/social/dirtshot.mp4",
+ "music": "dirtshot",
+ "name": "Dirtshot: Drill Dive",
+ "icon": "/home/claude/release/icons/dirtshot-512.png",
+ "accent": [
+  255,
+  190,
+  40
+ ],
+ "headline": [
+  "How did a drill",
+  "do THIS?"
+ ],
+ "hl_y": 330,
+ "hl_t": [
+  0,
+  1.45
+ ],
+ "captions": [
+  [
+   [
+    "Launch at Mach 1"
+   ],
+   1.5,
+   3.1,
+   330
+  ],
+  [
+   [
+    "Dig through the ground"
+   ],
+   3.2,
+   5.0,
+   330
+  ],
+  [
+   [
+    "Smash right",
+    "through cities"
+   ],
+   5.1,
+   9.7,
+   330
+  ],
+  [
+   [
+    "\u2026until it all",
+    "goes BOOM"
+   ],
+   9.9,
+   13.8,
+   330
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/dss_c",
+   "a": 516,
+   "b": 562,
+   "zoom": [
+    1.15,
+    1.0
+   ],
+   "cx": 0.5,
+   "cy": 0.4
+  },
+  {
+   "dir": "/home/claude/promo/cap/dss_b",
+   "a": 0,
+   "b": 48,
+   "zoom": [
+    1.1,
+    1.0
+   ]
+  },
+  {
+   "dir": "/home/claude/promo/cap/dss_b",
+   "a": 60,
+   "b": 118,
+   "zoom": [
+    1.15,
+    1.05
+   ],
+   "cx": 0.5,
+   "cy": 0.6
+  },
+  {
+   "dir": "/home/claude/promo/cap/dss_b",
+   "a": 180,
+   "b": 310,
+   "zoom": [
+    1.05,
+    1.15
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/dss_c",
+   "a": 470,
+   "b": 585
+  }
+ ],
+ "sfx": [
+  [
+   "boom",
+   0.05
+  ],
+  [
+   "whoosh",
+   1.45
+  ],
+  [
+   "boom",
+   11.0
+  ]
+ ],
+ "outro": {
+  "frames": 99
+ }
+}

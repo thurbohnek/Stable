@@ -1,0 +1,12 @@
+const {open,adv}=require('./lib.cjs');
+(async()=>{const {b,pg}=await open('file:///home/claude/quackpocalypse/index.html?nointro');
+ const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ await adv(pg,1500);
+ const t=await pg.evaluate(async()=>{const Q=window.__Q||window.QDEV||null;
+   const btn=[...document.querySelectorAll('button')].find(b=>/^Play/i.test(b.textContent)); btn&&btn.click(); return !!btn;});
+ await adv(pg,3000);
+ await pg.evaluate(()=>{document.getElementById('bPause')?.click()}); await adv(pg,500);
+ await pg.evaluate(()=>{document.getElementById('bQuit').click()}); await adv(pg,500);
+ await pg.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>/^Yes/.test(b.textContent))?.click()}); await adv(pg,800);
+ console.log(t, await pg.evaluate(()=>document.getElementById('endTitle').textContent+' | '+document.getElementById('endSub').textContent), errs);
+ await b.close();})();

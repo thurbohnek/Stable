@@ -1,0 +1,79 @@
+{
+ "out": "/home/claude/promo/social2/dirtshot-moon2.mp4",
+ "music2": "dirt2",
+ "name": "Dirtshot: Drill Dive",
+ "icon": "/home/claude/release/icons/dirtshot-512.png",
+ "accent": [
+  255,
+  190,
+  40
+ ],
+ "headline": [
+  "I launched a drill",
+  "at Mach 3\u2026"
+ ],
+ "hl_y": 300,
+ "hl_t": [
+  0,
+  2.2
+ ],
+ "captions": [
+  [
+   [
+    "\u2026straight through",
+    "a comet"
+   ],
+   3.4,
+   6.9,
+   300
+  ],
+  [
+   [
+    "\u2026and right into",
+    "the Moon"
+   ],
+   8.6,
+   10.5,
+   300
+  ],
+  [
+   [
+    "Worth it."
+   ],
+   11.0,
+   12.6,
+   300,
+   [
+    100
+   ]
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/one_m",
+   "a": 0,
+   "b": 279,
+   "zoom": [
+    1,
+    1
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/one_m",
+   "a": 281,
+   "b": 379,
+   "zoom": [
+    1,
+    1
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  }
+ ],
+ "sfx": [],
+ "outro": {
+  "frames": 99
+ }
+}

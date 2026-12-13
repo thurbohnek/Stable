@@ -1,0 +1,88 @@
+{
+ "out": "/home/claude/promo/molten-social-2.mp4",
+ "music": "forge",
+ "name": "Molten Mill Idle: Steel Tycoon",
+ "icon": "/home/claude/release/icons/molten-512.png",
+ "headline": [
+  "Carry a tower",
+  "of steel\u2026"
+ ],
+ "hl_y": 230,
+ "hl_t": [
+  0,
+  2.6
+ ],
+ "captions": [
+  [
+   [
+    "\u2026cash it in"
+   ],
+   2.75,
+   5.2,
+   230
+  ],
+  [
+   [
+    "$2B to $6B",
+    "in seconds"
+   ],
+   5.2,
+   6.6,
+   230
+  ],
+  [
+   [
+    "Build a",
+    "steel empire"
+   ],
+   7.2,
+   10.6,
+   230
+  ]
+ ],
+ "ec_y": 620,
+ "accent": [
+  255,
+  150,
+  40
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/m_tower",
+   "a": 0,
+   "b": 82,
+   "zoom": [
+    1.25,
+    1.1
+   ],
+   "cx": 0.5,
+   "cy": 0.32
+  },
+  {
+   "dir": "/home/claude/promo/cap/m_tower",
+   "a": 86,
+   "b": 200,
+   "zoom": [
+    1.05,
+    1.25
+   ],
+   "cx": 0.55,
+   "cy": 0.25
+  },
+  {
+   "dir": "/home/claude/promo/cap/m_out",
+   "a": 0,
+   "b": 165
+  }
+ ],
+ "sfx": [
+  [
+   "whoosh",
+   2.7
+  ],
+  [
+   "whoosh",
+   6.7
+  ]
+ ]
+}

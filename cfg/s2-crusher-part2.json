@@ -1,0 +1,109 @@
+{
+ "out": "/home/claude/promo/social2/crusher-part2.mp4",
+ "music2": "crush2",
+ "name": "Crusher Run: Quarry Simulator",
+ "icon": "/home/claude/release/icons/crusher-512.png",
+ "accent": [
+  255,
+  204,
+  0
+ ],
+ "headline": [
+  "Same rock.",
+  "Round 2."
+ ],
+ "hl_y": 300,
+ "hl_t": [
+  0,
+  1.6
+ ],
+ "captions": [
+  [
+   [
+    "Sledgehammer",
+    "x6 speed"
+   ],
+   1.6,
+   3.65,
+   1330,
+   [
+    96,
+    72
+   ]
+  ],
+  [
+   [
+    "CRACK!"
+   ],
+   3.75,
+   4.9,
+   1330,
+   [
+    120
+   ]
+  ],
+  [
+   [
+    "It's in!"
+   ],
+   5.0,
+   6.2,
+   1330,
+   [
+    110
+   ]
+  ],
+  [
+   [
+    "418 amps."
+   ],
+   6.3,
+   7.5,
+   1330,
+   [
+    100
+   ]
+  ],
+  [
+   [
+    "Could YOU",
+    "do it faster?"
+   ],
+   7.6,
+   9.3,
+   1330,
+   [
+    96,
+    96
+   ]
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/c6_t1",
+   "a": 0,
+   "b": 140,
+   "zoom": [
+    1.08,
+    1.1
+   ],
+   "cx": 0.35,
+   "cy": 0.4
+  },
+  {
+   "dir": "/home/claude/promo/cap/c6_t1",
+   "a": 140,
+   "b": 280,
+   "zoom": [
+    1.1,
+    1.14
+   ],
+   "cx": 0.37,
+   "cy": 0.43
+  }
+ ],
+ "sfx": [],
+ "outro": {
+  "frames": 99
+ }
+}

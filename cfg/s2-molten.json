@@ -1,0 +1,195 @@
+{
+ "out": "/home/claude/promo/social2/molten.mp4",
+ "music2": "molten2",
+ "name": "Molten Mill Idle: Steel Tycoon",
+ "icon": "/home/claude/release/icons/molten-512.png",
+ "accent": [
+  255,
+  150,
+  40
+ ],
+ "cap_accent": true,
+ "headline": [
+  "Every steel furnace",
+  "from 1880 to today"
+ ],
+ "hl_y": 200,
+ "hl_t": [
+  0,
+  3.1
+ ],
+ "captions": [
+  [
+   [
+    "1880",
+    "Bessemer converter"
+   ],
+   0.05,
+   1.3166666666666669,
+   1160,
+   [
+    110,
+    56
+   ]
+  ],
+  [
+   [
+    "1910",
+    "Open-hearth furnace"
+   ],
+   1.7166666666666668,
+   2.9833333333333334,
+   1160,
+   [
+    110,
+    56
+   ]
+  ],
+  [
+   [
+    "1960",
+    "Oxygen converter"
+   ],
+   3.3833333333333333,
+   4.65,
+   1160,
+   [
+    110,
+    56
+   ]
+  ],
+  [
+   [
+    "1975",
+    "Electric arc furnace"
+   ],
+   5.05,
+   6.316666666666667,
+   1160,
+   [
+    110,
+    56
+   ]
+  ],
+  [
+   [
+    "1985",
+    "UHP arc furnace"
+   ],
+   6.716666666666667,
+   7.983333333333334,
+   1160,
+   [
+    110,
+    56
+   ]
+  ],
+  [
+   [
+    "Today",
+    "Conveyor arc furnace"
+   ],
+   8.383333333333335,
+   9.65,
+   1160,
+   [
+    110,
+    56
+   ]
+  ],
+  [
+   [
+    "What comes next?"
+   ],
+   10.05,
+   11.666666666666668,
+   1160,
+   [
+    96
+   ]
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/g_e0",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "cx": 0.5,
+   "cy": 0.3
+  },
+  {
+   "dir": "/home/claude/promo/cap/g_e1",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "cx": 0.5,
+   "cy": 0.3
+  },
+  {
+   "dir": "/home/claude/promo/cap/g_e2",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "cx": 0.5,
+   "cy": 0.3
+  },
+  {
+   "dir": "/home/claude/promo/cap/g_e3",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "cx": 0.5,
+   "cy": 0.3
+  },
+  {
+   "dir": "/home/claude/promo/cap/g_e4",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "cx": 0.5,
+   "cy": 0.3
+  },
+  {
+   "dir": "/home/claude/promo/cap/g_e5",
+   "a": 55,
+   "b": 105,
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "cx": 0.5,
+   "cy": 0.3
+  },
+  {
+   "dir": "/home/claude/promo/cap/g_e5",
+   "a": 0,
+   "b": 50,
+   "zoom": [
+    1.07,
+    1.25
+   ],
+   "cx": 0.5,
+   "cy": 0.25
+  }
+ ],
+ "sfx": [],
+ "outro": {
+  "frames": 99
+ }
+}

@@ -1,0 +1,4 @@
+{"out":"/home/claude/promo/dirtshot.mp4","music":"dirtshot","name":"Dirtshot: Drill Dive","icon":"/home/claude/release/icons/dirtshot-512.png",
+ "headline":["Drill through everything"],"hl_y":800,"hl_t":[0,2.8],"ec_y":1110,"accent":[255,190,40],
+ "segments":[{"dir":"/home/claude/promo/cap/ds_t","a":6,"b":55},{"dir":"/home/claude/promo/cap/ds_t","a":90,"b":330},{"dir":"/home/claude/promo/cap/ds_t","a":400,"b":720}],
+ "sfx":[["boom",13.97]]}

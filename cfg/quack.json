@@ -1,0 +1,40 @@
+{
+ "out": "/home/claude/promo/quackpocalypse.mp4",
+ "music": "quack",
+ "name": "Quackpocalypse: Duck Survivor",
+ "icon": "/home/claude/release/icons/quack-512.png",
+ "headline": [
+  "One duck vs. everything"
+ ],
+ "hl_y": 600,
+ "hl_t": [
+  0,
+  2.8
+ ],
+ "ec_y": 1100,
+ "accent": [
+  255,
+  210,
+  60
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/quack2",
+   "a": 0,
+   "b": 330,
+   "zoom": 1.28,
+   "cx": 0.5,
+   "cy": 0.55
+  },
+  {
+   "dir": "/home/claude/promo/cap/quack2",
+   "a": 360,
+   "b": 660,
+   "zoom": 1.28,
+   "cx": 0.5,
+   "cy": 0.55
+  }
+ ],
+ "sfx": [],
+ "hud_keep": 540
+}

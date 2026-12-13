@@ -1,0 +1,123 @@
+{
+ "out": "/home/claude/promo/social2/dirtshot.mp4",
+ "music2": "dirt2",
+ "name": "Dirtshot: Drill Dive",
+ "icon": "/home/claude/release/icons/dirtshot-512.png",
+ "accent": [
+  255,
+  190,
+  40
+ ],
+ "headline": [
+  "I launched a drill",
+  "at Mach 1\u2026"
+ ],
+ "hl_y": 300,
+ "hl_t": [
+  0,
+  1.4166666666666667
+ ],
+ "captions": [
+  [
+   [
+    "\u2026right through",
+    "a whole city"
+   ],
+   1.7166666666666668,
+   3.0333333333333337,
+   300
+  ],
+  [
+   [
+    "Then it found",
+    "another one"
+   ],
+   3.3833333333333333,
+   6.366666666666667,
+   300
+  ],
+  [
+   [
+    "Worth it."
+   ],
+   8.383333333333335,
+   9.7,
+   300,
+   [
+    100
+   ]
+  ]
+ ],
+ "segments": [
+  {
+   "dir": "/home/claude/promo/cap/d2_d",
+   "a": 270,
+   "b": 320,
+   "zoom": [
+    1.15,
+    1.05
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/d2_d",
+   "a": 320,
+   "b": 370,
+   "zoom": [
+    1.08,
+    1.0
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/d2_e",
+   "a": 180,
+   "b": 230,
+   "zoom": [
+    1.1,
+    1.02
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/d2_d",
+   "a": 455,
+   "b": 505,
+   "zoom": [
+    1.1,
+    1.02
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/d2_d",
+   "a": 503,
+   "b": 553,
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "dir": "/home/claude/promo/cap/d2_d",
+   "a": 553,
+   "b": 603,
+   "zoom": [
+    1.12,
+    1.2
+   ],
+   "cx": 0.5,
+   "cy": 0.45
+  }
+ ],
+ "sfx": [],
+ "outro": {
+  "frames": 99
+ }
+}
