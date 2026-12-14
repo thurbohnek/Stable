@@ -1647,7 +1647,7 @@ const UPROW={
  lf:{s:R_(1102,880,3,78),lw:74},
  blokk:{s:R_(1418,484,6,66),lw:62},
  strang:{s:R_(1346,1056,4,78),lw:74},
- salg1:{s:[...R_(1822,886,3,66),[1824,452],[1960,533],[1972,452]]/* second row: Nattskift, Renholdsavtale (beside the cleaning ring), Skiftleder */,lw:62},
+ salg1:{s:[...R_(1822,886,3,66),[1824,452],[1962,582],[1972,452]]/* second row: Nattskift, Renholdsavtale (beside the cleaning ring), Skiftleder */,lw:62},
  gjv:{s:[...R_(2056,470,3,78),[2226,850]],lw:74},
  vv:{s:R_(2352,840,3,78),lw:74},
  tc:{s:[[3028,430]],lw:74},
@@ -2237,7 +2237,7 @@ const EN={
  'Pelletverk':'Pellet plant','Sinterverk':'Sinter plant','Bedre metallurgi':'Better metallurgy','Raskere behandling':'Faster treatment','Ny øsekran':'New ladle crane',
  'Flere kokiller':'More moulds','Større kokiller':'Bigger moulds','Raskere størkning':'Faster solidi­fication','Raskere kokillekran':'Faster mould crane',
  'Kanalsteinlager':'Runner-brick store','Varmholdsmasse':'Hot-top compound','Flere strenger':'More strands','Støpefart':'Casting speed','Skjærebrenner':'Cutting torch',
- 'Øsetårn (sekvens)':'Ladle turret (sequence)','Salgsavtale':'Sales contract','Nattskift':'Night shift','Skiftleder':'Shift supervisor','Klar for neste charge':'Ready for the next heat','Øsekrana kommer':'The ladle crane is on its way','Klar – full charge til ovnen':'Ready – a full charge waits for the furnace','Torpedovogna kommer':'The torpedo car is on its way','Full kapasitet – alt her er maks oppgradert':'Full capacity – everything here is maxed','maglev':'maglev','Zoom inn for å se og kjøpe oppgraderinger':'Zoom in to see and buy upgrades','Renholdsavtale':'Cleaning contract','VASK':'CLEAN','Vaskelaget rydder: {0}':'The cleaning crew is on its way: {0}','Ryddig verk: +3 % inntekt i 10 min':'Tidy works: +3% income for 10 min','Verket er rent':'The works is clean','For lite penger ({0})':'Not enough money ({0})','Vask hvert {0}. min':'Cleans every {0} min','Det nye anlegget starter på nivå {0}':'The new plant starts at level {0}','Hjelperfart':'Helper speed','Hjelperkapasitet':'Helper capacity','Ovnskapasitet':'Furnace capacity',
+ 'Øsetårn (sekvens)':'Ladle turret (sequence)','Salgsavtale':'Sales contract','Nattskift':'Night shift','Skiftleder':'Shift supervisor','Klar for neste charge':'Ready for the next heat','Øsekrana kommer':'The ladle crane is on its way','Klar – full charge til ovnen':'Ready – a full charge waits for the furnace','Torpedovogna kommer':'The torpedo car is on its way','Full kapasitet – alt her er maks oppgradert':'Full capacity – everything here is maxed','maglev':'maglev','Zoom inn for å se og kjøpe oppgraderinger':'Zoom in to see and buy upgrades','Renholdsavtale':'Cleaning contract','VASK':'CLEAN','Vaskelaget rydder: {0}':'The cleaning crew is on its way: {0}','Ryddig verk: +3 % inntekt i 10 min':'Tidy works: +3% income for 10 min','Verket er rent':'The works is clean','Vaskelaget vasker {0} haller':'The cleaning crew washes {0} halls','Sjef':'Boss','Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.':'The bosses walk their round of the works with a clipboard. They do no work themselves, but keep an eye on everything.','For lite penger ({0})':'Not enough money ({0})','Vask hvert {0}. min':'Cleans every {0} min','Det nye anlegget starter på nivå {0}':'The new plant starts at level {0}','Hjelperfart':'Helper speed','Hjelperkapasitet':'Helper capacity','Ovnskapasitet':'Furnace capacity',
  'Bjelkeovn':'Walking-beam furnace','Magnetkran':'Magnet crane','Varminnsetting':'Hot charging','Valsefart':'Rolling speed','Splittvalsing':'Slit rolling',
  'Rullebane til klipp og bøy':'Roller table to cut & bend','Bråkjølingskapasitet':'Quench capacity','Finverksfart':'Finishing-block speed','Kjølevifter':'Cooling fans',
  'Kveiletransport':'Coil conveyor','Sveisefart':'Welding speed','Bøyefart':'Bending speed','Togavtale':'Rail contract','Kaiavtale':'Shipping contract',
@@ -3233,7 +3233,7 @@ function sell(a,it,z){const pr=sellVal(it,z);if(a===P||a.agv)S.money+=pr;else z.
  if(onS){ftext('+'+kr(pr),a.x,a.y-60,a===P?C.coin:C.uidim);if(a===P&&coins.length<30){const[tx,ty]=moneyTarget();coins.push({x:sx,y:sy,x0:sx,y0:sy,tx,ty,t:0,d:.55+Math.random()*.15})}else bumpMoney();if(a===P)sfx('coin')}
  if(a===P)buzz(10)}
 /* helper cash stacks beside a sale point */
-const cashAt=z=>z.id==='bil1'?{x:z.x-62,y:z.y+12}:{x:z.x+62,y:z.y+12};
+const cashAt=z=>z.id==='bil1'?{x:z.x-70,y:z.y+168}/* (14.12) below the cleaning ring, left of the bay: was on the Nattskift pad and hid its plate */:{x:z.x+62,y:z.y+12};
 function collectCash(){for(const z of TG){if(!z.cash||!z.open())continue;const cp=cashAt(z);if(!near(P,cp.x,cp.y,62)&&!near(P,z.x,z.y,z.r))continue;
   const c=z.cash;z.cash=0;S.money+=c;ftext('+'+kr(c),P.x,P.y-70,C.coin);sfx('coin');buzz(12);
   const[sx,sy]=ws(cp.x,cp.y),[tx,ty]=moneyTarget();for(let i=0;i<min(8,2+floor(Math.log10(c+1)*1.5));i++)if(coins.length<30)coins.push({x:sx,y:sy,x0:sx+rnd(-10,10),y0:sy+rnd(-10,10),tx,ty,t:-i*.06,d:.55+Math.random()*.15})}}
@@ -5082,8 +5082,10 @@ function drawWorker(a,vest,helmet,cap){if(FUT()&&futWorker(a,vest,helmet,cap))re
  ctx.fillStyle='#262a33';rr(x-8,y-6+sw*.6,6,11,3);ctx.fill();rr(x+2,y-6-sw*.6,6,11,3);ctx.fill();
  ctx.fillStyle=mix(vest,'#000000',.25);rr(x-11,y-21-bob,22,19,8);ctx.fill();
  ctx.fillStyle=vest;rr(x-11,y-23-bob,22,18,8);ctx.fill();
- ctx.fillStyle='#dfe4ea';ctx.fillRect(x-11,y-15-bob,22,3);ctx.fillRect(x-4,y-23-bob,3,8);
+ if(a.boss){/* a boss: shirt collar and tie, no reflective band */ctx.fillStyle='#e9ecef';ctx.beginPath();ctx.moveTo(x-5,y-23-bob);ctx.lineTo(x,y-17-bob);ctx.lineTo(x+5,y-23-bob);ctx.fill();ctx.fillStyle='#b3362c';ctx.fillRect(x-1.2,y-20-bob,2.4,9)}
+ else{ctx.fillStyle='#dfe4ea';ctx.fillRect(x-11,y-15-bob,22,3);ctx.fillRect(x-4,y-23-bob,3,8)}
  ctx.fillStyle=vest;circ(x-12,y-14-bob+sw*.3,4);ctx.fill();circ(x+12,y-14-bob-sw*.3,4);ctx.fill();
+ if(a.boss){/* clipboard */const cy=y-15-bob-sw*.3;ctx.fillStyle='#7a5a36';rr(x+11,cy-6,9,12,1.5);ctx.fill();ctx.fillStyle='#f1efe8';ctx.fillRect(x+12.5,cy-4,6,8.5);ctx.fillStyle='#9aa1a8';ctx.fillRect(x+13.5,cy-2.5,4,1);ctx.fillRect(x+13.5,cy,4,1);ctx.fillRect(x+13.5,cy+2.5,3,1)}
  ctx.fillStyle=C.skin;circ(x,y-28-bob,7);ctx.fill();
  ctx.fillStyle=helmet;ctx.beginPath();ctx.arc(x,y-30-bob,8.5,PI,0);ctx.fill();ctx.fillRect(x-10,y-31-bob,20,2.5);
  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x-3,y-37-bob,6,2);
@@ -5663,12 +5665,12 @@ function chipLayout(z,txt0){const p=zonePlate(z),pw=plateW(p),x=p.x+pw+6,y=p.y;
   if(clear){let f2=10.5;ctx.font=`800 ${f2}px ${FONT}`;while(ctx.measureText(t).width+24>uR-ux&&f2>9){f2-=.5;ctx.font=`800 ${f2}px ${FONT}`}if(ctx.measureText(t).width+24<=uR-ux)return{x:ux,y:uy,w:ctx.measureText(t).width+24,h:20,t,fs:f2};ctx.font=`800 ${fs}px ${FONT}`}
   t=t.replace(/ \(.*\)$/,'');while(t.length>6&&ctx.measureText(t+'…').width+24>R-x)t=t.slice(0,-1);if(t!==txt0&&!txt0.startsWith(t+' ('))t+='…'}
  return{x,y,w:ctx.measureText(t).width+24,h:20,t,fs}}
-function drawStatus(){for(const z of ZONES){if(!zoneShown(z)||!inView(z.x0+120,z.y0+20,160))continue;const p=zonePlate(z),pw=plateW(p);LOBS.push({x:p.x,y:p.y,w:pw,h:p.h});
+function drawStatus(){for(const z of ZONES){if(!zoneShown(z)||!inView(z.x0+120,z.y0+20,160))continue;const p=zonePlate(z),pw=plateW(p);LOBS.push({x:p.x,y:p.y,w:pw,h:p.h,chip:PLB&&p.y===PLB.y?1:0});
   /* slid below the goal banner (zonePlate): the plate is drawn live here, the baked one stays under the banner */
   if(PLB&&p.y===PLB.y&&p.y!==z.y0+12){SK.box(ctx,p.x,p.y,pw,p.h,p.col,null,10);txt(p.t,p.x+pw/2,p.y+p.h/2+.5,11,'#111',800)}
   if(!zoneBuilt(z))continue;
   const s=status(z.id);if(!s||!s.lv||!s.t)continue;const col=s.lv===2?C.danger:C.hazard,L=chipLayout(z,s.t),x=L.x,y=L.y,w=L.w,t=L.t,fs=L.fs;
-  /* a red chip pulses its frame and dot only: a fading dark chip turned a washed-out grey on the light floor of the future eras */const a=s.lv===2&&!RM?.6+.4*Math.sin(T*5):1;ctx.fillStyle='rgba(16,19,26,.94)';rr(x,y,w,20,10);ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();ctx.globalAlpha=1;txt(t,x+16,y+10.5,fs,col,800,'left');LOBS.push({x,y,w,h:20})}}
+  /* a red chip pulses its frame and dot only: a fading dark chip turned a washed-out grey on the light floor of the future eras */const a=s.lv===2&&!RM?.6+.4*Math.sin(T*5):1;ctx.fillStyle='rgba(16,19,26,.94)';rr(x,y,w,20,10);ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(x+.5,y+.5,w-1,19,10);ctx.stroke();ctx.fillStyle=col;circ(x+10,y+10,4);ctx.fill();ctx.globalAlpha=1;txt(t,x+16,y+10.5,fs,col,800,'left');LOBS.push({x,y,w,h:20,chip:1})}}
 const GAUGE={x:966,y:356};
 function drawGauge(){const x=GAUGE.x,y=GAUGE.y,cap=fcap();if(!inView(x,y,80))return;ctx.fillStyle='rgba(14,17,23,.92)';rr(x-60,y-22,120,48,10);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;rr(x-60,y-22,120,48,10);ctx.stroke();LOBS.push({x:x-60,y:y-22,w:120,h:48});
  const tc=F.temp>=1600?C.moltenhi:F.temp>=1560?C.molten:C.ui;txt(Math.round(F.temp/5)*5+' °C'/* 5 °C steps: the number does not flicker every frame */,x,y-6,15,tc,800);
@@ -5689,7 +5691,7 @@ function drawLabels(){const vx0=cam.x-cssW/2/zoom,vx1=cam.x+cssW/2/zoom,m=6/zoom
  const ringAt=(x,y,w,h)=>done.some(o=>o.ring&&x+2<o.x+o.w&&o.x+2<x+w&&y+2<o.y+o.h&&o.y+2<y+h);
  for(const L of LBL){let x=L.x;rg=L.pr===0;
   /* row-pad labels never move (the static layout keeps them apart); one that would sit under the HUD is simply not drawn */
-  if(L.fix){if(!hitAt(x,L.y,L.w,L.h)){done.push({x,y:L.y,w:L.w,h:L.h});L.f(x,L.y)}continue}
+  if(L.fix){const o=hitAt(x,L.y,L.w,L.h);if(!o){done.push({x,y:L.y,w:L.w,h:L.h});L.f(x,L.y)}else if(!o.hud&&!o.chip)(G.lblMiss||(G.lblMiss={}))[L.k]=1/* a pad plate hidden by something fixed in the scene (not the HUD, not a status chip that slides with the view): tests/padlabel.js fails on it */;continue}
   if(L.ax!=null){const lo=vx0+m,hi=vx1-m-L.w;if(hi>=lo&&L.ax>vx0-36&&L.ax<vx1+36)x=clamp(x,lo,hi)}
   if(L.e&&hitAt(x,L.y,L.w,L.h))continue;
   {const o=hitAt(x,L.y,L.w,L.h);if(o&&o.hud){delete LOFF[L.k];continue}}/* under the HUD: not drawn (never shoved into the scene) */
@@ -5904,7 +5906,7 @@ function draw(){
  drawGrimeTop();
  drawDesks();
  const ents=[[P,C.vest,C.helmet,capCarry()]];for(const h of helpers)if(inView(h.x,h.y,60)&&!inCab(h))ents.push([h,ROUTES[h.r].col,'#f8f6ee',0,h.agv?1:seated(h)?2:0]);/* the MAX marker is for the player only */
- if(lv('operator'))ents.push([TAPPER,'#e84d3a','#f8f6ee',0]);for(const w of WALK)if(inView(w.x,w.y,40))ents.push([w,w.col,'#e8b923',0]);
+ if(lv('operator'))ents.push([TAPPER,'#e84d3a','#f8f6ee',0]);for(const w of WALK)if(inView(w.x,w.y,40))ents.push([w,w.col,'#f4f2ea',0]);
  drawGoPath();
  ents.sort((a,b)=>a[0].y-b[0].y);for(const e of ents){if(e[4]===1)drawAGV(e[0]);else if(e[4]===2)drawSeated(e[0],e[1]);else drawWorker(e[0],e[1],e[2],e[3])}
  for(const L of LADLES)if(L.state==='carried')drawLadle(L);
@@ -6493,7 +6495,7 @@ function dirtiest(n){grimeInit();const seen=new Set();return GZ.filter(L=>zoneBu
  .map(L=>({L,g:zoneGrime(L)})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
 function sweepPath(z){const pts=[],m=40,step=86;let k=0;for(let y=z.y0+m;y<=z.y1-m+1;y+=step,k++){const a=k%2?z.x1-m:z.x0+m,b=k%2?z.x0+m:z.x1-m;pts.push([a,y],[b,y])}return pts}
 function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filter(z=>!SWEEP.q.includes(z)&&SWEEP.z!==z));if(!SWEEP.on)nextSweep();
- S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
+ S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(zs.length>3?t_('Vaskelaget vasker {0} haller',zs.length):t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
 function nextSweep(){const z=SWEEP.q.shift();if(!z){SWEEP.on=false;SWEEP.z=null;return}const p=sweepPath(z);let len=0;for(let i=1;i<p.length;i++)len+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
  Object.assign(SWEEP,{on:true,z,path:p,i:1,x:p[0][0],y:p[0][1],a:0,fade:0,v:clamp(len/13,160,420)})}
 function cleanAt(x,y){const R=58;for(const f of CLEANCB)f(x,y,R);for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c<0)continue;
@@ -6510,8 +6512,10 @@ function drawSweeper(){if(!SWEEP.on||SWEEP.fade<=0||!inView(SWEEP.x,SWEEP.y,80))
  g.fillStyle='#3a3d42';g.fillRect(18,-24,10,48);/* brushes */for(const s of[-1,1]){g.save();g.translate(30,s*18);g.rotate((RM?0:T*14)*s);g.strokeStyle='#5a4b34';g.lineWidth=2;for(let k=0;k<6;k++){const a=k*PI/3;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*12,Math.sin(a)*12);g.stroke()}g.fillStyle='#3a2f22';circ(0,0,4);g.fill();g.restore()}
  /* water spray */if(!RM){g.fillStyle='rgba(200,225,245,.35)';for(let k=0;k<6;k++){const ph=(T*3+k/6)%1;circ(42+ph*16,(hsh(k+floor(T*3))-.5)*40,2+ph*3);g.fill()}}
  ctx.restore()}
-const cleanCost=()=>{const c=max(200,(S.rate||0)*30);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};
-function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){const zs=dirtiest(3),c=cleanCost();
+/* (14.12, Ørjan: "heller dyrere om de er nøye") the crew washes every hall with visible dirt, priced per hall: half the old 3-hall price each, never under that price */
+let CLNP={t:-9,zs:[]};const cleanPlan=()=>{if(T-CLNP.t>1){CLNP={t:T,zs:dirtiest(99)}}return CLNP.zs};
+const cleanCost=()=>{const b=max(200,(S.rate||0)*30),c=max(b,b*.5*cleanPlan().length);const p=Math.pow(10,floor(Math.log10(c))-1);return Math.ceil(c/p)*p};
+function cleanTick(dt){const on=near(P,CLEANP.x,CLEANP.y,CLEANP.r+4);if(G.clnOn===undefined)G.clnOn=on;/* (14.12) loaded standing on the ring: not a purchase, step off and on again */if(on&&!G.clnOn&&G.mode==='play'&&!G.crane){CLNP.t=-9;const zs=cleanPlan(),c=cleanCost();
   if(!zs.length){ftext(t_('Verket er rent'),CLEANP.x,CLEANP.y-50,C.uidim)}else if(S.money<c){ftext(t_('For lite penger ({0})',kr(c)),CLEANP.x,CLEANP.y-50,C.uidim)}
   else{S.money-=c;try{sfx('coin')}catch(e){}ftext('−'+kr(c),CLEANP.x,CLEANP.y-50,C.ui);startSweep(zs,true)}}G.clnOn=on;
  /* the cleaning contract sends the crew to the dirtiest hall by itself */
@@ -6524,10 +6528,10 @@ function drawCleanRing(){if(!inView(CLEANP.x,CLEANP.y,60))return;padRing(CLEANP.
 /* ---------- life: walkers on the gangways in the manned eras, inspection drones in the automated ones, beacons, heat shimmer ---------- */
 const GWX=[548,1052,1308,1788,2008,2298,2908,3148,3528],GWY=[308,1124];
 const WALK=[];
-function walkTick(dt){const n=era()>=7?0:4;while(WALK.length<n)WALK.push({x:GWX[floor(Math.random()*4)],y:GWY[0],tx:0,ty:0,leg:[],stack:[],moving:true,col:['#5b6f8a','#6b7a54','#8a6a4a','#5a5f66'][WALK.length%4]});WALK.length=n;
+function walkTick(dt){const n=era()>=7?0:4;while(WALK.length<n)WALK.push({x:GWX[floor(Math.random()*4)],y:GWY[0],tx:0,ty:0,leg:[],stack:[],moving:true,boss:1,col:['#2c3442','#3b3f48','#3a332c','#28313a'][WALK.length%4]});/* (14.12, Ørjan) the walkers are the bosses doing their round */WALK.length=n;
  for(const w of WALK){if(!w.leg.length){const xs=GWX.filter(x=>x>(rjClosed()?20:-760)),tx=xs[floor(Math.random()*xs.length)],ty=GWY[Math.random()<.5?0:1],vx=w.x;
    /* along the cross gangway, then down the side gangway */const yA=GWY.includes(w.y)?w.y:(Math.abs(w.y-GWY[0])<Math.abs(w.y-GWY[1])?GWY[0]:GWY[1]);w.leg=[[vx,yA],[tx,yA],[tx,ty]];if(Math.random()<.4)w.leg.push([tx,ty===GWY[0]?GWY[1]:GWY[0]])}
-  const[tx,ty]=w.leg[0],dx=tx-w.x,dy=ty-w.y,d=hyp(dx,dy),st=62*dt;if(d<=st){w.x=tx;w.y=ty;w.leg.shift();w.pause=Math.random()<.15?2+Math.random()*3:0}else if((w.pause||0)>0){w.pause-=dt;w.moving=false;continue}else{w.x+=dx/d*st;w.y+=dy/d*st;w.vx=dx/d;w.vy=dy/d}w.moving=true;w.walk=(w.walk||0)+dt*9;wearAt(w.x,w.y,.012*dt)}}
+  const[tx,ty]=w.leg[0],dx=tx-w.x,dy=ty-w.y,d=hyp(dx,dy),st=62*dt;if(d<=st){w.x=tx;w.y=ty;w.leg.shift();w.pause=Math.random()<.35?2+Math.random()*4:0}else if((w.pause||0)>0){w.pause-=dt;w.moving=false;continue}else{w.x+=dx/d*st;w.y+=dy/d*st;w.vx=dx/d;w.vy=dy/d}w.moving=true;w.walk=(w.walk||0)+dt*9;wearAt(w.x,w.y,.012*dt)}}
 const DRONE=[];
 function droneTick(dt){const n=era()>=7?3:0;while(DRONE.length<n)DRONE.push({x:1200+DRONE.length*500,y:600,tx:0,ty:0,w:0});DRONE.length=n;
  for(const d of DRONE){if(d.w>0){d.w-=dt;continue}const dx=d.tx-d.x,dy=d.ty-d.y,l=hyp(dx,dy);if(l<6||!d.tx){const zs=ZONES.filter(z=>zoneBuilt(z)&&!z.mbp);const z=zs[floor(Math.random()*zs.length)];if(z){d.tx=lerp(z.x0+40,z.x1-40,Math.random());d.ty=lerp(z.y0+40,z.y1-40,Math.random())}d.w=1+Math.random()*3;continue}
@@ -9304,6 +9308,7 @@ function hitInfo(wx,wy){
   if(era()>=8){const[x,y]=tlPt(t.x,onA);if(hyp(wx-x,wy-y)<46)return{type:'torp',key:'torp:'+t.i,t,x,y};continue}const y=onA?POS.torpA:POS.torpB;
   if(Math.abs(wx-t.x)<70&&Math.abs(wy-y)<26)return{type:'torp',key:'torp:'+t.i,t,x:t.x,y}}
  for(const c of CRANES){if(c.built()&&hyp(wx-c.x,wy-c.y)<30)return{type:'crane',key:'crane:'+c.id,c,x:c.x,y:c.y}}
+ for(let k=0;k<WALK.length;k++){const w=WALK[k];if(hyp(wx-w.x,wy-(w.y-14))<18)return{type:'boss',key:'boss:'+k,x:w.x,y:w.y}}
  for(const h of helpers){if(!inCab(h)&&hyp(wx-h.x,wy-(h.y-14))<(h.agv?22:18))return{type:h.agv?'agv':'helper',key:(h.agv?'agv:':'helper:')+h.gi,h,x:h.x,y:h.y}}
  for(const d of ctlDesks()){if(inR(wx,wy,d.x-24,d.y-16,48,40))return{type:'misc',key:'misc:ctl_'+d.id,id:'ctl_'+d.id,d,x:d.x,y:d.y}}
  for(const u of MBK){if(!mbOn(u)||u==='rj')continue;const g2=mbGeo(u);if(g2&&inR(wx,wy,g2.z.x0,g2.z.y0+30,330,g2.z.y1-g2.z.y0-40))return{type:'mb',key:'mb:'+u,u,x:g2.cx,y:g2.cy}}
@@ -9388,6 +9393,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
    filter:()=>'',car:()=>fd,door:()=>t_('Slagg {0}/{1}',S.pot,potMax()),pit:()=>S.pot+'/'+potMax()+(lv('slaggbil')?' · '+t_('Slaggbil'):''),
    robot:()=>(TROB.n?t_('Siste måling: {0} °C',TROB.val)+' · '+t_('{0} målinger',TROB.n):t_('Venter på første måling'))}[h.id]();
   return{t:ti,d:tx,n}}
+ case'boss':return{t:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')};
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
  case'agv':{const r=h.h.r,[ti,tx]=ix4(IX.misc.agv);return{t:ti,d:tx,n:t_('{0} vogner ved {1}',nAGV(r),t_(PR[AGVK[r]].n))+' · '+t_('last {0} stk',hcap())}}
  case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(mbFuture(u)?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up*DEF(),'/min'))}}
@@ -9608,8 +9614,8 @@ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1'
  let n=0;const iv=setInterval(()=>{offerOffline();if(MON.offerDone||++n>30)clearInterval(iv)},1000);
  if(sk.on)sk.on('adsReady',()=>offerOffline());}}
 /* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
-function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
- const was=G.modal;G.modal=true;s.goodMoment(kind).finally(()=>{G.modal=was})},delay||0)}
+function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.adWait||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
+ G.adWait=true;s.goodMoment(kind).finally(()=>{G.adWait=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
 $('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
