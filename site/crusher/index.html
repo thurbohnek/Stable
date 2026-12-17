@@ -91,6 +91,7 @@ button{font-family:inherit;color:inherit}
 .gauge{background:rgba(14,15,17,.82);border:calc(var(--u)*2) solid var(--line);border-radius:calc(var(--u)*10);padding:calc(var(--u)*7) calc(var(--u)*9);display:flex;gap:calc(var(--u)*8);align-items:center}
 .gauge svg{width:calc(var(--u)*68);height:calc(var(--u)*52);flex-shrink:0}
 .gauge .gv{display:flex;flex-direction:column;line-height:1.05;flex:1;min-width:0}
+#gRpm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* one line always: the motor box must not change height */
 .gauge .gv b{font-size:calc(var(--u)*28);font-variant-numeric:tabular-nums}
 .viewbtn{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*128 + var(--sat));z-index:4;appearance:none;border:calc(var(--u)*2) solid rgba(241,236,226,.3);background:rgba(14,15,17,.82);color:var(--ink);font-weight:700;font-size:calc(var(--u)*22);letter-spacing:.04em;padding:calc(var(--u)*10) calc(var(--u)*16);border-radius:calc(var(--u)*30);cursor:pointer}
 .viewbtn.hidden{display:none}
@@ -206,7 +207,7 @@ input[type=range]{width:100%;accent-color:var(--amber);height:calc(var(--u)*44)}
 .meter{height:calc(var(--u)*12);background:#0d0e10;border-radius:calc(var(--u)*6);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--green)}
 .meter i.w{background:var(--amber)}.meter i.b{background:var(--red)}
-.tabs{display:flex;gap:calc(var(--u)*4);overflow-x:auto;border-bottom:calc(var(--u)*2) solid var(--line);position:sticky;top:0;background:#121316;z-index:2;padding:0 calc(var(--u)*14);scrollbar-width:none}
+.tabs{display:flex;gap:calc(var(--u)*4);overflow-x:auto;border-bottom:calc(var(--u)*2) solid var(--line);background:#121316;padding:0 calc(var(--u)*14);scrollbar-width:none}
 .vet{color:#e0a85a;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 ul.wn{margin:0 0 calc(var(--u)*14);padding-left:1.1em}ul.wn li{margin:calc(var(--u)*8) 0;line-height:1.35}
 .tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
@@ -214,6 +215,9 @@ ul.wn{margin:0 0 calc(var(--u)*14);padding-left:1.1em}ul.wn li{margin:calc(var(-
 .tabs button.on{color:var(--ink);border-bottom-color:var(--amber)}
 .tabs button{min-height:40px}
 .ofhead{padding:calc(var(--u)*22) calc(var(--u)*24) calc(var(--u)*14);background:#121316;display:flex;flex-direction:column;gap:calc(var(--u)*8)}
+/* the money and the tabs stay at the top of the office while you scroll */
+.sticktop{position:sticky;top:0;z-index:2;background:#121316;padding-top:calc(var(--u)*6)}
+.sticktop .kpis{padding:0 calc(var(--u)*24) calc(var(--u)*8)}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*10)}
 .kpi{background:var(--panel2);border-radius:calc(var(--u)*8);padding:calc(var(--u)*10) calc(var(--u)*12)}
 .kpi b{display:block;font-size:calc(var(--u)*30);font-variant-numeric:tabular-nums;line-height:1.1}
@@ -8128,13 +8132,15 @@ const Render = (() => {
       <div class="ofhead">
         <div class="row" style="justify-content:space-between"><span class="lab">${esc(save.company)}${save.veteran ? ' <span class="vet" title="Played since the first version">★ Veteran</span>' : ''} · day ${save.day}</span><span class="lab">${wIcon}, ${w.temp} °C${(() => { const m = Career.month(save.day); if (Render.sunrise(m) > 7.2 || Render.sunset(m) < 17) { const hm = (h) => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0'); return ' · daylight ' + hm(Render.sunrise(m)) + '–' + hm(Render.sunset(m)); } return ''; })()}</span></div>
         <h2 style="font-size:calc(var(--u)*44)">${cap(Career.dateStr(save.day))}</h2>
+      </div>
+      <div class="sticktop">
         <div class="kpis">
           <div class="kpi"><span class="lab">Balance</span><b class="${save.money < 0 ? 'neg' : ''}">${kr(save.money)}</b></div>
           <div class="kpi"><span class="lab">Loan</span><b>${kr(save.loan)}</b></div>
           <div class="kpi"><span class="lab">Reputation</span><b>${Math.round(save.rep)}</b></div>
         </div>
+        <div class="tabs" role="tablist" id="tabsBar">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
       </div>
-      <div class="tabs" role="tablist" id="tabsBar">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
       <div class="pad" id="tabBody"></div>
       <div class="foot"><button class="btn pri" id="bShift">${save.hist.length ? 'Start shift · 07:00' : 'Start first shift · 07:00'}</button></div>`;
     ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; renderOffice(); });
@@ -8833,7 +8839,7 @@ const Render = (() => {
       ${rep.tip ? `<div class="card" style="border-color:var(--amber)"><div class="lab" style="color:var(--amber)">Foreman's tip</div><div class="d">${esc(rep.tip)}</div></div>` : ''}
       ${rep.events.length ? `<h3>Events</h3>${rep.events.map(e => `<p style="color:${e.good ? 'var(--green)' : '#ffb3a3'}">${esc(e.text)}</p>`).join('')}` : ''}
       ${(() => { const w = Career.weather(save, save.day), m = Career.month(save.day), hm = (h) => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0'); const dl = Render.sunrise(m) > 7.2 || Render.sunset(m) < 17 ? ` · daylight ${hm(Render.sunrise(m))}–${hm(Render.sunset(m))}` : ''; return `<h3>Tomorrow</h3><p class="muted">${cap(Career.dateStr(save.day))}: ${{ sun: 'sunny', clear: 'clear', overcast: 'overcast', rain: 'rain', snow: 'snow', frost: 'frost', fog: 'fog' }[w.kind]}, ${w.temp} °C${w.wet ? ' · wet rock slides more easily' : ''}${w.wind > 0.72 && !w.wet && !save.up.dust ? ' · windy: dust complaints likely without water spray' : ''}${dl}</p>`; })()}
-      <div class="row">${kitAds() && rep.income > 0 && !rep.vid ? `<button class="btn" id="bVid">▶ Watch a video: double today's pay (+${kr(rep.baseIncome ?? rep.income)})</button>` : ''}<button class="btn pri" id="bOff">To the office</button></div></div>`;
+      </div><div class="foot"><div class="row">${kitAds() && rep.income > 0 && !rep.vid ? `<button class="btn" id="bVid">▶ Watch a video: double today's pay (+${kr(rep.baseIncome ?? rep.income)})</button>` : ''}<button class="btn pri" id="bOff">To the office</button></div></div>`;   // the buttons stay at the bottom: no scrolling to find them
     if ($('bVid')) $('bVid').onclick = async () => {
       const k = kitAds(); if (!k || rep.vid || adOn) return;
       const add = rep.baseIncome ?? rep.income;   // the amount the button offered
@@ -9283,7 +9289,7 @@ const Render = (() => {
     const n = $('gNeedle'); n.setAttribute('x2', 46 + Math.cos(th) * 34); n.setAttribute('y2', 62 + Math.sin(th) * 34);
     $('gMotor').classList.toggle('hot', st === 'run' && f > 0.72);
     $('gAmp').textContent = Math.round(M.amps) + ' A';
-    $('gRpm').textContent = st === 'run' && f > 0.72 ? '▲ Overload' : st === 'run' && f > 0.55 ? 'High · ' + Math.round(M.w * 60 / TAU) + ' rpm' : Math.round(M.w * 60 / TAU) + ' rpm';   // words as well as colour
+    $('gRpm').textContent = st === 'run' && f > 0.72 ? '▲ Overload' : st === 'run' && f > 0.55 ? '▲ High · ' + Math.round(M.w * 60 / TAU) : Math.round(M.w * 60 / TAU) + ' rpm';   // words as well as colour
     $('gPlate').textContent = Math.round(Career.plateLife(save) * 100) + ' %';
     cssT -= 0.1; if (cssT <= 0 || !cssCache) { cssCache = Machine.measure(sim); cssT = 8; }
     $('gCss').textContent = 'CSS ' + Math.round(cssCache.css * sim.mmpx) + ' mm';
