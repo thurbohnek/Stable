@@ -5711,7 +5711,7 @@ function drawStore(s){if(!s.open()||!inView(s.x,s.y,100))return;const x=s.x,y=s.
 /* ---- ladles on the ladle car / under the crane ---- */
 function drawLadle(L){if(!inView(L.x,L.y,60))return;const f=L.sm>0?clamp(L.steel/L.sm,0,1):0,car=!carOn()&&(L.state==='park'||L.state==='filling'||(L.state==='await'&&hyp(L.x-POS.tap.x,L.y-POS.tap.y)<30));
  if(car)SK.car(g,L.x,L.y,66,52);
- const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
+ const sc=L.state==='carried'?1.12:1;SK.ladle(g,L.x,L.y,26*sc,T,{r0:26,fill:L.steel>.01?max(.15,f):0,eye:L.state==='lf'||L.state==='cast',rot:L.arm!=null&&L.state!=='carried'?armA(L.arm)-PI/2:0});
  if(L.steel>.05&&L.state!=='filling'){const t=tf(L.steel)+' t';ctx.font=`800 11px ${FONT}`;const w=ctx.measureText(t).width+8;LBL.push({k:'L'+L.i,x:L.x-w/2,y:L.y-50,w,h:16,pr:0,f:(lx,ly)=>txt(t,lx+w/2,ly+8,11,C.moltenhi,800,'center',3)})}}
 /* ---- the ladle car: a low rail car with a hydraulic table, four wheels on the 40 px gauge, a cable reel and a beacon ---- */
 function drawLF(){if(!B_('lf')||!inView(POS.lf.x,POS.lf.y,200))return;if(FUT()&&futLF())return;const cx=POS.lf.x,cy=POS.lf.y,L=LADLES.find(l=>l.state==='lf'),R=44;
@@ -5923,7 +5923,7 @@ function hmLadlePos(){const c=F.ch,hp=POS.hmL;
 function drawHMStation(){if(!usesHM()||!inView(POS.hmL.x,POS.hmL.y,200))return;const p=hmLadlePos(),hp=POS.hmL,f=clamp(S.hm/hmCap(),0,1);
  SK.car(g,hp.x,hp.y,62,50);
  if(p.lift>0){SK.line(g,p.x-8,p.y-70,p.x-8,p.y-20,'#15161a',1.5);SK.line(g,p.x+8,p.y-70,p.x+8,p.y-20,'#15161a',1.5);SK.box(g,p.x-16,p.y-80,32,12,'#c79a1e','#5a4510',3)}
- SK.ladle(g,p.x,p.y,24*(1+.12*p.lift),T,{fill:S.hm>.05||p.pour?max(.25,f):0,eye:false});
+ SK.ladle(g,p.x,p.y,24*(1+.12*p.lift),T,{r0:24,fill:S.hm>.05||p.pour?max(.25,f):0,eye:false});
  const t=t_('RÅJERN')+' '+tf(S.hm)+'/'+Math.round(hmCap())+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;
  LBL.push({k:'hm',x:hp.x-w/2,y:hp.y+30,w,h:15,pr:1,ax:hp.x,f:(lx,ly)=>txt(t,lx+w/2,ly+7,10,F.waitHM>1.5?C.danger:C.moltenhi,800,'center',3)})}
 function drawConvCharge(){const c=F.ch;if(!c||ET()!=='conv')return;const k=c.t/c.dur,[mx,my]=convMouth();
@@ -7567,15 +7567,20 @@ function dbBox(g,x,y,w,h,r,fill){const cl=dbCls(fill);if(cl)dbObj(g,x,y,w,h,r,cl
 function dbObj(g,x,y,w,h,r,cl,kind,p){if(DB.ok===null&&!dbInit())return;if(!DB.ok)return;
  const dn=G.drawN|0;if(dn!==DB.dn){DB.dn=dn;dbFrame()}
  const m=g.getTransform&&g.getTransform();if(!m||m.a==null)return;const ls=Math.hypot(m.a,m.b)/(dpr*zoom),ww=w*ls,wh=h*ls;if(ww<10||wh<8||ww*wh>260000)return;
- const cx=x+w/2,cy=y+h/2,wx=((m.a*cx+m.c*cy+m.e)/dpr-cssW/2-shx)/zoom+cam.x,wy=((m.b*cx+m.d*cy+m.f)/dpr-cssH/2-shy)/zoom+cam.y;
- const up=kind==='L'||kind==='C'||kind==='K'||Math.abs(m.b)<.2*Math.abs(m.a)&&m.a>0&&m.d>0;
- const sk=kind+cl.k+'|'+Math.round(ww*2)+'|'+Math.round(wh*2)+'|'+Math.round(r)+(up?'u':'r');
+ const cx=x+w/2,cy=y+h/2;let wx=((m.a*cx+m.c*cy+m.e)/dpr-cssW/2-shx)/zoom+cam.x,wy=((m.b*cx+m.d*cy+m.f)/dpr-cssH/2-shy)/zoom+cam.y;
+ /* (19.12, Ørjan: "the converter loses its dirt when it tips") a machine that tips, swings or turns keeps ITS dirt: the record is
+    no longer keyed by the current orientation (that made a new, unbaked record the moment something turned past ~11°), the
+    orientation is fixed when the record is made; p.at = a fixed world anchor for parts that move far (a tilting converter, a
+    swung-out roof), and such a record may be drawn more than once a frame (roof + shell ring). */
+ const at=p&&p.at;if(at){wx=at[0];wy=at[1]}
+ const up=kind==='L'||kind==='C'||kind==='K'||(p&&p.up)||Math.abs(m.b)<.2*Math.abs(m.a)&&m.a>0&&m.d>0;
+ const sk0=kind+cl.k+'|'+(p&&p.sz?p.sz:Math.round(ww*2)+'|'+Math.round(wh*2)+'|'+Math.round(r)),/* p.sz: a size that grows/shrinks (a lifted ladle) keeps one record */sk=sk0+(p&&p.sk||'');/* p.sk: a variant of the same object (same pattern: the seed comes from sk0) */
  let L=DB.recs.get(sk);if(!L){L=[];DB.recs.set(sk,L)}let o=null,bd=40;
- for(let i=0;i<L.length;i++){const q=L[i];if(q.f===DB.f)continue;const d=Math.abs(q.wx-wx)+Math.abs(q.wy-wy);if(d<bd){bd=d;o=q}}
- if(!o){if(L.length>24)return;const sd=drand(sk+'@'+Math.round(wx/6)+','+Math.round(wy/6)),R=dbRng(sd*4294967296);
-  o={kind,p:p||null,ls,mill:wx>1316&&wx<3140&&wy>316&&wy<1236,seed:(sd*4294967296)|0,wx,wy,sx:wx,sy:wy,f:0,seen:0,nu:0,lvl:null,cv:null,w:ww,h:wh,r:r*ls,up,cls:cl,
+ for(let i=0;i<L.length;i++){const q=L[i];if(q.f===DB.f&&!(at&&q.at))continue;const d=Math.abs(q.wx-wx)+Math.abs(q.wy-wy);if(d<bd){bd=d;o=q}}
+ if(!o){if(L.length>24)return;const sd=drand(sk0+'@'+Math.round(wx/6)+','+Math.round(wy/6)),R=dbRng(sd*4294967296);
+  o={kind,p:p||null,at:!!at,ls,mill:wx>1316&&wx<3140&&wy>316&&wy<1236,seed:(sd*4294967296)|0,wx,wy,sx:wx,sy:wy,f:0,seen:0,nu:0,lvl:null,cv:null,w:ww,h:wh,r:r*ls,up,cls:cl,
    dv:.55+R()*.9,av:Math.pow(R(),.85)*1.15+.3,s:Math.max(1,Math.min(2.5,Math.sqrt(90000/(ww*wh))))};L.push(o)}
- o.seen=o.f===DB.f-1?o.seen+1:1;o.f=DB.f;o.wx=wx;o.wy=wy;DB.n++;
+ o.seen=o.f===DB.f?o.seen:o.f===DB.f-1?o.seen+1:1;o.f=DB.f;o.wx=wx;o.wy=wy;DB.n++;
  if(o.seen<3)return;/* objects whose size flickers (bars, tweens) never settle: never baked */
  if(DB.f>=o.nu||Math.abs(o.sx-wx)+Math.abs(o.sy-wy)>24){o.sx=wx;o.sy=wy;o.nu=DB.f+45+(o.seed&31);const L2=dbSample(o);if(L2!==o.lvlW)o.lvlW=L2}
  if(o.lvl!==o.lvlW&&!o.job){o.job=kind==='L'?dbBakeL(o):kind==='C'?dbBakeC(o):kind==='K'?dbBakeK(o):dbBakeG(o);o.jl=o.lvlW;DB.q.push(o)}
@@ -7622,14 +7627,28 @@ const dbBfP=z=>z<40?54:z<80?lerp(54,64,(z-40)/40):z<250?lerp(64,44,(z-80)/170):z
  wrap(SK,'silo',(g,x,y,r,col)=>{if(r<12)return;const cl=dbCls(col);if(cl)dbObj(g,x-r,y-r,2*r,2*r,r,cl,'C',{hole:.13})});
  wrap(SK,'blowTank',(g,x,y,r)=>{if(r<10)return;dbObj(g,x-r,y-r,2*r,2*r,r,dbCl('blowt','#6a6f77'),'C',{clear:[[r*1.75,r*.25,r*.27]]})});
  /* arc furnace (roof on): soot round the fourth hole and the electrodes, slag at the door and tap side, lime/refractory dust; centre (electrodes, arc) kept clear */
- wrap(SK,'eaf',(g,cx,cy,R,t,rot,o)=>{o=o||{};if(o.open||(o.roofOff||0)>.02||R<40)return;const A_=Object.assign({tap:PI/2,door:-PI/2,h4:-PI/4,h5:PI/4},o.a||{});
-  g.save();g.translate(cx,cy);g.rotate(rot||0);dbObj(g,-R,-R,2*R,2*R,R,dbCl('eaf'+(o.refr?'r':'')+A_.h4.toFixed(1)+A_.door.toFixed(1),o.refr?'#6b625c':'#5b636d'),'C',{hole:.34,soot:[[A_.h4,.55],[A_.h5,.55],[0,.2]],slag:[A_.door,A_.tap],lime:!!o.refr});g.restore()});
+ wrap(SK,'eaf',(g,cx,cy,R,t,rot,o)=>{o=o||{};if(o.open||R<40)return;const A_=Object.assign({tap:PI/2,door:-PI/2,h4:-PI/4,h5:PI/4},o.a||{}),ro=clamp(o.roofOff||0,0,1);
+  const cl=dbCl('eaf'+(o.refr?'r':'')+A_.h4.toFixed(1)+A_.door.toFixed(1),o.refr?'#6b625c':'#5b636d'),pp={hole:.34,soot:[[A_.h4,.55],[A_.h5,.55],[0,.2]],slag:[A_.door,A_.tap],lime:!!o.refr,at:[cx,cy]};
+  g.save();g.translate(cx,cy);g.rotate(rot||0);
+  if(ro<=.02)dbObj(g,-R,-R,2*R,2*R,R,cl,'C',pp);
+  else{/* roof swung out for charging: the roof's dirt goes with the roof, the shell ring keeps its own */
+   g.save();g.beginPath();g.arc(0,0,R,0,TAU);g.arc(0,0,R*.84,0,TAU,true);g.clip();dbObj(g,-R,-R,2*R,2*R,R,cl,'C',pp);g.restore();
+   g.save();g.translate(-R*1.25*ro,-R*.35*ro);g.beginPath();g.arc(0,0,R*.84,0,TAU);g.clip();dbObj(g,-R,-R,2*R,2*R,R,cl,'C',pp);g.restore()}
+  g.restore()});
  /* open hearth: soot round the stack */
  wrap(SK,'smFurnace',(g,cx,cy)=>{dbObj(g,cx+132.6-16,cy-149-16,32,32,16,dbCl('smstk','#3c3f45'),'C',{hole:.6,soot:[[0,0]]})});
  /* converter upright: the pear's outline as a union of slices, soot above the mouth, skull round it, the mouth itself clear */
- wrap(SK2,'converter',(g,cx,cy,R,t,o)=>{o=o||{};if(Math.abs(o.tilt||0)>.04)return;const z0=R*1.15,C=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ wrap(SK2,'converter',(g,cx,cy,R,t,o)=>{o=o||{};const tl=o.tilt||0,z0=R*1.15,C=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(let s=-1;s<=1.05;s+=.08){const r=dbConvP(s)*R*(s>-.08&&s<.14?1.07:1),y=cy-(z0+s*R)*OK;if(r<1)continue;C.push([cx,y,r]);x0=min(x0,cx-r);x1=max(x1,cx+r);y0=min(y0,y-r);y1=max(y1,y+r)}
-  const my=cy-(z0+1.05*R)*OK,rm=R*.44;dbObj(g,x0,y0,x1-x0,y1-y0,0,dbCl(o.ld?'ld':'bess',o.ld?'#5d636c':'#5f5048'),'b',{circ:C.map(c=>[c[0]-x0,c[1]-y0,c[2]]),clear:[[cx-x0,my-y0,rm*1.02,rm]],mouth:[cx-x0,my-y0,rm*1.12]})});
+  const my=cy-(z0+1.05*R)*OK,rm=R*.44;const pp={circ:C.map(c=>[c[0]-x0,c[1]-y0,c[2]]),clear:[[cx-x0,my-y0,rm*1.02,rm]],mouth:[cx-x0,my-y0,rm*1.12],up:1,at:[cx,cy]},cl=dbCl(o.ld?'ld':'bess',o.ld?'#5d636c':'#5f5048');
+  if(Math.abs(tl)<=.04){dbObj(g,x0,y0,x1-x0,y1-y0,0,cl,'b',pp);return}
+  /* tilted (SK2.convPt: the axis turns round the trunnions and is foreshortened by OK upright): the upright dirt, turned to the
+     axis's screen angle and stretched along it to the axis's screen length */
+  const py=cy-z0*OK,ax=Math.sin(tl),ay=Math.cos(tl)*OK,ph=Math.atan2(ax,ay),k=Math.hypot(ax,ay)/OK;
+  /* a variant without the skull round the mouth (the mouth is drawn foreshortened when tipped and the ring would not fit it),
+     clipped to the real tipped outline so nothing hangs outside the shell */
+  g.save();g.beginPath();for(let s=-1;s<=1.05;s+=.08){const r=dbConvP(s)*R*(s>-.08&&s<.14?1.07:1);if(r<1)continue;const q=SK2.convPt(cx,cy,R,tl,s);g.moveTo(q[0]+r,q[1]);g.arc(q[0],q[1],r,0,TAU)}g.clip();
+  g.translate(cx,py);g.rotate(ph);g.scale(1,k);g.translate(-cx,-py);dbObj(g,x0,y0,x1-x0,y1-y0,0,cl,'b',{circ:pp.circ,clear:pp.clear,up:1,at:[cx,cy],sk:'T'});g.restore()});
  /* blast furnace shaft and top */
  wrap(SK2,'blastFurnace',(g,cx,cy)=>{const C=[];for(let z=0;z<=300;z+=12)C.push([cx,cy-z*OK,dbBfP(z)]);const x0=cx-64,y0=cy-300*OK-30,y1=cy+56;
   dbObj(g,x0,y0,128,y1-y0,0,dbCl('bf','#5b6068'),'b',{circ:C.map(c=>[c[0]-x0,c[1]-y0,c[2]]),clear:[[46+64,cy+18-y0,6]],mouth:[64,cy-300*OK-y0,15]})});
@@ -7639,7 +7658,7 @@ const dbBfP=z=>z<40?54:z<80?lerp(54,64,(z-40)/40):z<250?lerp(64,44,(z-80)/170):z
  wrap(SK,'belt',(g,x1,y1,x2,y2,w)=>{const L=hyp(x2-x1,y2-y1);if(L<30||w<6)return;g.save();g.translate(x1,y1);g.rotate(Math.atan2(y2-y1,x2-x1));dbObj(g,0,-w/2-2.5,L,w+5,0,dbCl('belt','#50555d'),'K');g.restore()});
 }
 {const L0=SK.ladle,T0=SK2.torpedo;
- SK.ladle=function(g,x,y,r,t,o){L0(g,x,y,r,t,o);if(DIRT_W&&DIRT_ON&&DB.on&&g===ctx&&!FUT()){try{g.save();g.translate(x,y);g.rotate(o&&o.rot||0);dbObj(g,-r,-r,2*r,2*r,r,DB_LAD,'L');g.restore()}catch(e){}}};
+ SK.ladle=function(g,x,y,r,t,o){L0(g,x,y,r,t,o);if(DIRT_W&&DIRT_ON&&DB.on&&g===ctx&&!FUT()){try{g.save();g.translate(x,y);g.rotate(o&&o.rot||0);dbObj(g,-r,-r,2*r,2*r,r,DB_LAD,'L',o&&o.r0?{sz:'r'+o.r0}:null);g.restore()}catch(e){}}};
  SK2.torpedo=function(g,x,y,L,load,t,o){T0(g,x,y,L,load,t,o);if(DIRT_W&&DIRT_ON&&DB.on&&g===ctx&&!FUT()){try{const yy=y-16*OK;dbObj(g,x-L/2,yy-17,L,34,17,DB_TOR,'e')}catch(e){}}}}
 /* bake jobs run layer by layer within a time budget per frame (a big box takes several frames, nothing spikes); the old look stays
    until the new one is complete */
@@ -11126,7 +11145,7 @@ window.__smelt={devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedT
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.16.1',WN_LINES=['New Pads tab in the menu: what the buy pads mean.']
+const WN_ID='7.16.2',WN_LINES=['Bug fixes.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
