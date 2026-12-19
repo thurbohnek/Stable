@@ -213,6 +213,34 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #info p.n{margin-top:6px;color:var(--uidim);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
 #info p.n:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* (19.12) menu in tabs: Production · 2× income · Stats · Settings */
+.mtabs{position:sticky;top:-6px;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 -14px 4px;padding:8px 8px 6px;background:#10131a;border-bottom:1px solid rgba(255,255,255,.08)}
+.mtabs button{position:relative;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1a1f29;color:var(--uidim);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1.1}
+.mtabs button[aria-selected="true"]{background:var(--hazard);color:#111;border-color:transparent}
+.mtabs button[hidden]{display:none}.mtabs:has(button[hidden]){grid-template-columns:repeat(3,1fr)}
+.mtabs button.new::after{content:"";position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px #10131a}
+.mpane[hidden]{display:none}
+.mhelp{font-size:12px;color:var(--uidim);margin:0 0 6px;line-height:1.4}
+.rcard{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:#151a23}
+.rcard.new{border-color:var(--hazard);box-shadow:0 0 0 2px rgba(245,197,24,.25)}
+.rcard.flash{animation:rflash 1.2s ease-out 2}
+@keyframes rflash{0%{box-shadow:0 0 0 4px rgba(245,197,24,.8)}100%{box-shadow:0 0 0 0 rgba(245,197,24,0)}}
+.rcard h3{margin:0 0 6px;font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;gap:6px}.rcard h3 em{font-style:normal;font-size:10px;background:var(--hazard);color:#111;border-radius:6px;padding:2px 5px;align-self:center}
+.rseg{display:grid;gap:5px}.rseg .mbtn{min-width:0;min-height:38px;padding:0 4px;font-size:12.5px}
+.rseg .mbtn[aria-checked="true"]{background:var(--good);color:#0c1a12;border-color:transparent}
+.rcard p{margin:6px 0 0;font-size:11.5px;color:var(--uidim);line-height:1.35}
+#mBoost{border:1.5px solid var(--hazard);border-radius:14px;padding:10px 12px;margin:6px 0 8px;background:#1a1810}
+#mBoost h3{margin:0 0 4px;font-size:16px;font-weight:800}#mBoost .bt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--hazard)}
+#mBoost p{margin:6px 0;font-size:12.5px;color:var(--uidim);line-height:1.4}#mBoost p b{color:var(--ui)}#mBoost .mbtn{width:100%;margin-top:4px}
+#menuBtn{position:relative}#menuBtn.new::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--frame,#0b0d12)}
+/* the 2× income button, bottom right: ▶ 2× to start, the play time left while it runs */
+#bxBtn{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-width:64px;height:44px;border-radius:16px;border:2px solid var(--hazard);background:var(--panel2,#151a23);color:var(--hazard);font:inherit;font-weight:800;cursor:pointer;padding:0 10px;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:3}
+#bxBtn b{font-size:16px}#bxBtn small{font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--ui)}
+#bxBtn.on{background:var(--hazard);color:#111}#bxBtn.on small{color:#111}
+#bxBtn.pulse{animation:bxp 1.1s ease-in-out 6}
+@keyframes bxp{50%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(245,197,24,.35)}}
+#stage.bxon #bxBtn{display:flex}#stage.bxon #stat{max-width:calc(100% - 24px - 80px)}
+#stage.intro #bxBtn,#stage.cine #bxBtn{opacity:0;pointer-events:none}
 </style>
 <div id="app"><div id="stage" class="intro">
   <canvas id="c" tabindex="0" aria-label="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring." data-ia="Molten Mill spillområde. Dra eller bruk piltaster for å gå. Gå på rutene for å kjøpe. Trykk på ting for en forklaring."></canvas>
@@ -228,35 +256,12 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
   <button id="craneBtn" type="button" hidden>Styr kranen</button>
   <div id="stat" class="chip"><i id="sdot"></i><span id="st"></span></div>
   <div id="ord" role="status" aria-live="polite"></div>
+  <button id="bxBtn" type="button" aria-label="2× income"><b>▶ 2×</b><small>income</small></button>
   <div id="menu" role="dialog" aria-label="Meny" data-ia="Meny">
-    <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
-    <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
-    <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
-    <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
-    <div class="mrow" id="mAdRow" hidden><span id="mAdTxt">2× income for 10 minutes</span><button class="mbtn go" id="mAd" type="button">▶ Watch video</button></div>
-    <div class="mrow" id="mBuyRow" hidden><span>Double income forever</span><button class="mbtn go" id="mBuy" type="button">Buy</button></div>
-    <div class="mrow" id="mOwnRow" hidden><span>Double income forever</span><span>✓ Owned</span></div>
-    <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
-    <div class="mrow" id="mRestRow" hidden><span>Restore purchases</span><button class="mbtn" id="mRest" type="button">Restore</button></div>
-    <div class="mrow" id="mPrivRow" hidden><span>Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button">Open</button></div>
-    <div class="mrow" id="mYouRow" hidden><span>Your stats</span><button class="mbtn" id="mYou" type="button">Open</button></div>
-    <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
-    <div id="mCastW" hidden><h2 data-i="Støping">Støping</h2>
-    <div class="dest" id="mCast" role="radiogroup" aria-label="Støping" data-ia="Støping">
-      <button class="mbtn" type="button" role="radio" data-c="auto" data-i="Auto">Auto</button>
-      <button class="mbtn" type="button" role="radio" data-c="blokk" data-i="Blokk">Blokk</button>
-      <button class="mbtn" type="button" role="radio" data-c="strang" data-i="Streng">Streng</button>
-    </div></div>
-    <div id="mMixW" hidden><h2 data-i="Valseprogram">Valseprogram</h2>
-    <div class="dest" id="mMix" role="radiogroup" aria-label="Valseprogram" data-ia="Valseprogram">
-      <button class="mbtn" type="button" role="radio" data-m="arm" data-i="Armering">Armering</button>
-      <button class="mbtn" type="button" role="radio" data-m="begge" data-i="Begge">Begge</button>
-      <button class="mbtn" type="button" role="radio" data-m="vals" data-i="Valstråd">Valstråd</button>
-    </div></div>
-    <div id="mTogW" hidden><h2 data-i="Automatiske transporter: videre eller salg">Automatiske transporter: videre eller salg</h2><div id="mTog"></div></div>
+    <div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="prod" data-i="tab§Produksjon">Produksjon</button><button type="button" role="tab" data-tab="inc" id="mTabInc" data-i="tab§2× inntekt">2× inntekt</button><button type="button" role="tab" data-tab="stat" data-i="tab§Statistikk">Statistikk</button><button type="button" role="tab" data-tab="set" data-i="tab§Innstillinger">Innstillinger</button></div>
+    <div class="mpane" data-pane="prod">
+    <h2>Production route</h2><p class="mhelp" id="mRouteHelp"></p>
+    <div id="mRoute"></div>
     <h2 data-i="Hjelpere leverer til">Hjelpere leverer til</h2>
     <div class="dest" id="mDest" role="radiogroup" aria-label="Hjelpere leverer til" data-ia="Hjelpere leverer til">
       <button class="mbtn" type="button" role="radio" id="d_best" data-d="best">Beste pris</button>
@@ -267,11 +272,32 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div id="destInfo" class="dinfo"></div>
     <h2 data-i="Priser per tonn (lastebil)">Priser per tonn (lastebil)</h2>
     <div id="prices" class="plist"></div>
-    <h2 data-i="Statistikk">Statistikk</h2>
+    </div>
+    <div class="mpane" data-pane="inc" hidden>
+    <div id="mBoost"></div>
+    <div class="mrow" id="mBuyRow" hidden><span>Double income forever</span><button class="mbtn go" id="mBuy" type="button">Buy</button></div>
+    <div class="mrow" id="mOwnRow" hidden><span>Double income forever</span><span>✓ Owned</span></div>
+    <div class="mrow" id="mRestRow" hidden><span>Restore purchases</span><button class="mbtn" id="mRest" type="button">Restore</button></div>
+    <div class="mrow" id="mPrivRow" hidden><span>Privacy choices (ads)</span><button class="mbtn" id="mPriv" type="button">Open</button></div>
+    </div>
+    <div class="mpane" data-pane="stat" hidden>
     <div id="stats"></div>
+    <div class="mrow" id="mYouRow" hidden><span>Your stats</span><button class="mbtn" id="mYou" type="button">Open</button></div>
+    </div>
+    <div class="mpane" data-pane="set" hidden>
+    <div class="mrow"><span>Zoom</span><div class="seg"><button class="mbtn" id="mZo" type="button" aria-label="Zoom ut" data-ia="Zoom ut">−</button><button class="mbtn" id="mZi" type="button" aria-label="Zoom inn" data-ia="Zoom inn">+</button></div></div>
+    <div class="mrow"><span data-i="Slik spiller du">Slik spiller du</span><button class="mbtn" id="mHow" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow" id="mEndRow" hidden><span data-i="Avslutningen">Avslutningen</span><button class="mbtn" id="mEnd" type="button" data-i="Vis">Vis</button></div>
+    <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
+    <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
     <div class="mrow" id="resetRow"><span data-i="Nullstill spillet">Nullstill spillet</span><button class="mbtn warn" id="mReset" type="button" data-i="Nullstill">Nullstill</button></div>
     <div class="mrow" id="resetConf" hidden><span data-i="Slette alt?">Slette alt?</span><span style="display:flex;gap:6px"><button class="mbtn warnf" id="mResetYes" type="button" data-i="Ja, slett">Ja, slett</button><button class="mbtn" id="mResetNo" type="button" data-i="Avbryt">Avbryt</button></span></div>
     <div class="mcopy">© 2026 Studio.grane · <span data-i="Alle rettigheter forbeholdt">Alle rettigheter forbeholdt</span></div>
+    </div>
   </div>
   <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="box"><h2 id="mdT"></h2><p id="mdP"></p><div class="btns"><button class="mbtn go" id="mdYes" type="button"></button><button class="mbtn" id="mdNo" type="button" data-i="Avbryt">Avbryt</button></div></div></div>
   <div id="mapov" role="dialog" aria-modal="true" aria-label="Kart over produksjonslinja" data-ia="Kart over produksjonslinja">
@@ -1145,6 +1171,7 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
+ 'tab§Produksjon':'Production','tab§2× inntekt':'2× income','tab§Statistikk':'Stats','tab§Innstillinger':'Settings',
  'Bærer {0}/{1}: {2}':'Carrying {0}/{1}: {2}','Fiks flaskehalsen: {0} – {1}':'Fix the bottleneck: {0} – {1}','Spar til {0}: {1} igjen':'Save up for {0}: {1} to go','Takk for at du så videoen!':'Thanks for watching!','<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.':'<b>2× income for 10 minutes</b> is on.<br>The time left is shown in the menu.','Doblet!':'Doubled!','Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.':'You got <b>+{0}</b> extra.<br>{1} in total while you were away.','Velkommen tilbake':'Welcome back','Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?':'While you were away the mill earned <b>{0}</b>.<br>Watch a short video to double it?','▶ Doble':'▶ Double it','+{0} · doblet!':'+{0} · doubled!',
  /* --- the ending --- */
  'Verket er komplett':'The mill is complete','170 år med stål – fra Bessemer til kald elektrolyse':'170 years of steel – from Bessemer to electrowinning','Hopp over':'Skip',
@@ -2479,7 +2506,7 @@ const freeFor=(z,k)=>z.sell?1e9:z.free?max(0,z.free(k)):1e9;
 const VEH={bil1:{load:0,off:0,drive:0,cap:12},bil2:{load:0,off:0,drive:0,cap:12},tog:{load:0,off:0,drive:0,cap:24},kai:{load:0,off:0,drive:0,cap:40}};
 const itemVal=it=>it.k==='slag'?PR.slag.p*(it.t||2)*(1+.15*lv('slagcap'))*slagK():val(it);
 function sellVal(it,z){return itemVal(it)*SELLM[z.sell]()*gm()}
-function earn(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF();G.earnWin+=pr}
+function earn(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF();G.earnWin+=pr/adMul()}/* S.rate (offline money) without the ad boost */
 /* money earned while away counts for New Mill, but never feeds the income rate (S.rate): the next offline payout is worked out from
    S.rate, so a lump in the rate would make every absence pay ~65x more than the last */
 function earnAway(pr){S.earned+=pr;S.life+=pr;S.lvE+=pr/DEF()}
@@ -2768,6 +2795,9 @@ function rjRate(){let rp=rjPow(),r=rp,lim='';RJ.rp=rp;for(const s of rjReq()){co
 const castTorp=()=>TORPS.find(t=>t.st==='fill'&&Math.abs(t.x-POS.torpX0)<4);
 /* the taphole and the car pour scale with the plant, so a big furnace and big cars are not held back by a fixed 4-5 t/s stream */
 const tapRate=()=>era()>=8?max(4,p5Nom()*1.6,torpCap()/6):max(4,(era()===7?esfRate():rjPow())*1.6,torpCap()/10),pourRate=()=>era()>=8?max(40,torpCap()/3):max(5,torpCap()/6);
+/* (19.12, Ørjan) the furnace is tapped in runs: it opens when a batch has gathered in the hearth and runs until it is empty,
+   instead of a one-frame flash of stream and sparks every time a little iron has come in */
+function tapGo(){const th=min(hearthCap()*.3,max(.5,tapRate()*2.5));if(S.rj.hearth>=th)RJ.tapOn=true;else if(S.rj.hearth<=.05)RJ.tapOn=false;return !!RJ.tapOn}
 function updRJ(dt){if(era()>=8){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updP5(dt);return}if(era()===7){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updESF(dt);return}if(rjClosed()){RJ.rate=0;RJ.tapping=false;RJ.heat=max(0,RJ.heat-dt*.05);return}
  /* ore train fills the ore yard */
  const oy=SRCm.ore;S.yard.ore=min(oreYardCap(),yardT(oy)+oreYardRate()*dt);RJ.trainT+=dt;
@@ -2780,7 +2810,7 @@ function updRJ(dt){if(era()>=8){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updP5(dt
  RJ.heat=lerp(RJ.heat,m>0?1:.55,dt*.5);RJ.cow+=dt;
  /* tapping: into the torpedo car at the cast house, or to the pig-casting machine (sale switch, or no car there) */
  const tc=castTorp(),toSteel=S.tg.rj&&usesHM();RJ.tapping=false;RJ.overflow=0;
- if(tc&&toSteel&&S.rj.hearth>.05){const a=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(a>0){tc.load+=a;S.rj.hearth-=a;RJ.tapping=true}}
+ if(tc&&toSteel&&tapGo()){const a=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(a>0){tc.load+=a;S.rj.hearth-=a;RJ.tapping=true}}
  else if(S.rj.hearth>0&&(!toSteel||S.rj.hearth>=hearthCap()*.85)){const a=min(S.rj.hearth,max(toSteel?1.2:3,rjPow()*1.3)*dt);S.rj.hearth-=a;RJ.pigAcc+=a;RJ.overflow=dt>0?a/dt:0;RJ.tapping=true;
   while(RJ.pigAcc>=PIG_T){RJ.pigAcc-=PIG_T;addPile({k:'pig',t:PIG_T,q:1});S.st.prod.pig=(S.st.prod.pig||0)+1;rec('o2:rj',PIG_T)}}
  RJ.tapT=RJ.tapping?RJ.tapT+dt:0;
@@ -3499,7 +3529,7 @@ function updESF(dt){const D=S.dri,room=max(0,hearthCap()-S.rj.hearth),per=esfDri
  ESF.slagT+=dt*(m>0?1:0);
  /* hot metal into the torpedo car at the taphole */
  const tc=castTorp();RJ.tapping=false;RJ.overflow=0;
- if(tc&&S.rj.hearth>.05){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
+ if(tc&&tapGo()){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
  RJ.stopT=room<=.01?RJ.stopT+dt:0;RJ.starve=0;updTorps(dt)}
 /* the LD converter is restarted (or rebuilt): it goes back into the melt shop, the conveyor-fed arc furnace is laid down on a
    reserve plot, and the torpedo line runs again – now from the electric smelting furnace */
@@ -3538,7 +3568,7 @@ function updP5(dt){const e=era();if(e===8)updMOE(dt);else if(e===9)updPLS(dt);el
  const room=max(0,hearthCap()-S.rj.hearth);
  /* the plant's outlet → the transfer car standing at the fill point */
  const tc=castTorp();RJ.tapping=false;RJ.overflow=0;
- if(tc&&S.rj.hearth>.05){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
+ if(tc&&tapGo()){const t=min(S.rj.hearth,tapRate()*dt,torpCap()-tc.load);if(t>0){tc.load+=t;S.rj.hearth-=t;RJ.tapping=true}}
  RJ.starve=0;updTorps(dt);
  /* held back: the outlet is full. The cars are the limit when none of them waits at the melt shop with steel */
  /* (slow averages: the share of the time the outlet is full; a car that empties it now and then does not make the plant free) */
@@ -3653,7 +3683,7 @@ initRun();
 try{document.fonts&&document.fonts.ready.then(bakeFloor)}catch(e){}
 
 /* offline earnings */
-(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,offCap())*offShare());S.money+=G.offline;earnAway(G.offline);S.offPend={a:G.offline,t:Date.now()}}})();
+(()=>{if(!S.t)return;const dt=(Date.now()-S.t)/1000;if(dt>60&&helpers.length>=2&&S.rate>0){G.offline=floor(S.rate*min(dt,offCap())*offShare());/* the 2× video boost never doubles the away money (S.rate leaves it out): that has its own video when you come back */S.money+=G.offline;earnAway(G.offline);S.offPend={a:G.offline,t:Date.now()}}})();
 
 /* ---------- effects ---------- */
 function spark(x,y,n,sp,c,life,up){if(RM)n=Math.ceil(n/2);for(let i=0;i<n&&parts.length<320;i++){const a=up!=null?up+rnd(-.9,.9):rnd(0,TAU),s=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:rnd(.5,1)*(life||.6),m:life||.6,c:c||C.moltenhi,g:120})}}
@@ -3713,7 +3743,7 @@ function update(dt){
  updDRI(dt);neUpd(dt);/* Phase 6 (5g): takes plates from the tank house's stacker before the plate wagons */updRJ(dt);updFurnace(dt);updParked(dt);updCar(dt);for(const L of LADLES)updLadle(L,dt);
  for(const c of CRANES)updCrane(c,dt,c===cr?ix:0,c===cr?iy:0);
  updPit(dt);updCaster(dt);updEndless(dt);updFlow(dt);updP3(dt);updRates(dt);ctTick(dt);
- updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play')lifeTick(dt);
+ updVeh(VEH.bil1,dt,520);updVeh(VEH.bil2,dt,900);updVeh(VEH.tog,dt,1200);updVeh(VEH.kai,dt,1100);updFeed(dt);if(G.mode==='play'){lifeTick(dt);routeTick(dt);boostTick(dt)}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985}
  for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.t+=dt/f.d;if(f.t>=1)flyers.splice(i,1)}
  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.a+=dt;t.y-=dt*30;if(t.a>1.2)texts.splice(i,1)}
@@ -3931,10 +3961,7 @@ function prodOn(k){return{pig:pileOn('pig'),ingot:1,billet:B_('strang'),rebar:B_
 function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'false':'true');$('mSound').textContent=t_(S.mute?'Av':'På');$('mAmb').setAttribute('aria-pressed',S.ambOff?'false':'true');$('mAmb').textContent=t_(S.ambOff?'Av':'På');$('mVib').setAttribute('aria-pressed',S.vib?'true':'false');$('mVib').textContent=t_(S.vib?'På':'Av');
  {const sk=KIT();$('mStatsRow').hidden=$('mFbRow').hidden=!sk;$('mYouRow').hidden=!(sk&&sk.ui&&sk.ui.compare);$('mCloudRow').hidden=!(sk&&sk.ui&&sk.ui.cloud&&sk.cloud&&sk.cloud.on);if(sk){const on=sk.stats.enabled();$('mStats').setAttribute('aria-pressed',on?'true':'false');$('mStats').textContent=t_(on?'På':'Av')}}
  try{monMenu()}catch(e){}
- $('mCastW').hidden=!B_('strang');for(const b of $('mCast').children)b.setAttribute('aria-checked',b.dataset.c===S.cast?'true':'false');
- $('mMixW').hidden=!B_('stel');for(const b of $('mMix').children)b.setAttribute('aria-checked',b.dataset.m===S.mix?'true':'false');
- const tg=Object.keys(TOGN).filter(k=>TOGON[k]());$('mTogW').hidden=!tg.length;
- $('mTog').innerHTML=tg.map(k=>'<div class="mrow"><span>'+t_(TOGN[k])+'</span><button class="mbtn tg" type="button" data-t="'+k+'" aria-pressed="'+(S.tg[k]?'true':'false')+'">'+t_(S.tg[k]?'Videre':'Salg')+'</button></div>').join('');
+ try{if(mTab==='prod')routeMenu();menuDots()}catch(e){}
  const bm=BASEP()*gm();const kt=v=>NO_()?L1(v)+' kr/t':'$'+L1(v)+'/t';
  $('prices').innerHTML=PRK.map(k=>{const on=prodOn(k);return'<span'+(on?'':' class="lk"')+'>'+t_(PR[k].n)+(k==='ingot'&&B_('strang')?' ('+t_('spesialstål')+')':'')+'</span><b'+(on?'':' class="lk"')+'>'+(on?kt(val(refItem(k))*bm):t_('låst'))+'</b>'}).join('')+(slagOn()?'<span>'+t_(PR.slag.n)+'</span><b>'+kt(PR.slag.p*(1+.15*lv('slagcap'))*bm)+'</b>':'');
  const st=S.st,m=floor(st.play/60),pd=st.prod||{},K=(k,v)=>t_(k)+': <b>'+v+'</b>',pc=v=>t_('{0} %',v);
@@ -3942,9 +3969,6 @@ function syncMenu(){syncDest();$('mSound').setAttribute('aria-pressed',S.mute?'f
 function openMenu(on){if(on)hideInfo();menu.classList.toggle('on',on);mBtn.setAttribute('aria-expanded',on?'true':'false');$('resetRow').hidden=false;$('resetConf').hidden=true;if(on){openMap(false);syncMenu();/* always open at the top (language, how to play), not where it was left */try{menu.scrollTop=0}catch(e){}}}
 mBtn.addEventListener('click',e=>{initAudio();openMenu(!menu.classList.contains('on'));e.stopPropagation()});
 $('mSound').addEventListener('click',()=>{toggleMute()});$('mAmb').addEventListener('click',()=>{S.ambOff=!S.ambOff;syncMenu();save()});$('mZo').addEventListener('click',()=>setUZ(UZ/1.15));$('mZi').addEventListener('click',()=>setUZ(UZ*1.15));
-for(const b of $('mCast').children)b.addEventListener('click',()=>{S.cast=b.dataset.c;syncMenu();save()});
-for(const b of $('mMix').children)b.addEventListener('click',()=>{S.mix=b.dataset.m;syncMenu();save()});
-$('mTog').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-t]');if(!b)return;flipSw(b.dataset.t,false);syncMenu()});
 const DESTS=['best','dock','tog','kai'];
 function syncDest(){const cur=S.dest||'best';const nm={dock:'Lastebil',tog:'Tog',kai:'Kai'},op={best:1,dock:1,tog:B_('tog'),kai:B_('kai')};
  for(const k of DESTS){const b=$('d_'+k);b.disabled=!op[k];b.setAttribute('aria-checked',k===cur?'true':'false');b.textContent=k==='best'?t_('Beste pris'):t_(nm[k])+(op[k]?k==='dock'?'':' '+xRel(k):' ('+t_('låst')+')')}
@@ -3966,7 +3990,7 @@ function showStart(){const y=ERA[0].yr;showModal(t_('Slik spiller du'),'<b>'+t_(
 $('mHow').addEventListener('click',()=>{openMenu(false);showStart()});
 /* a press outside the box dismisses the card / cancels the question */
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
-function closeModal(){G.modal=null;$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}/* a waiting offer to double comes right after the card */try{if(typeof offerOffline==='function')setTimeout(offerOffline,400)}catch(e){}}
+function closeModal(){G.modal=null;try{$('mdNo').textContent=t_('Avbryt')}catch(e){}$('modal').classList.remove('on');try{cv.focus({preventScroll:true})}catch(e){}/* a waiting offer to double comes right after the card */try{if(typeof offerOffline==='function')setTimeout(offerOffline,400)}catch(e){}}
 $('mdYes').addEventListener('click',()=>{const f=G.modal;closeModal();if(f)f()});
 $('mdNo').addEventListener('click',closeModal);
 function openPresModal(){const g=presGain();if(g<1){showModal(t_('Nytt verk'),t_('Du trenger mer inntekt i dette verket. Tjen <b>{0}</b> totalt for første ekspertisepoeng.',kr(presNeed())),'OK',null);return}
@@ -4183,6 +4207,60 @@ function eraCarry(){const e=era();if(e===G.lastEra)return;const prev=G.lastEra;G
  const cs=CARRY[e];if(!cs)return;let shown=false;
  for(const [to,from] of cs){let f=0;for(const id of from){const u=UP.find(u=>u.id===id);if(u)f=max(f,lv(id)/u.max)}
   for(const id of to){const u=UP.find(u=>u.id===id);if(!u)continue;const t=Math.round(f*u.max);if(t>lv(id)){S.lv[id]=t;if(!shown){shown=true;toast(t_('Det nye anlegget starter på nivå {0}',t))}}}}}
+/* ---------- (19.12, Ørjan) menu tabs + production route ----------
+   The menu is split in tabs: Production (route choices, where helpers deliver, prices), 2× income, Stats, Settings.
+   Every choice of the production route sits on the Production tab as a card with buttons and a line saying what the
+   chosen option does. The same choices are the yellow-green switches in the works (stand on one to flip it).
+   A choice that has just become possible is announced with a card ("Show me" opens the menu at it), a red dot on the
+   menu button and the Production tab, a NEW tag on its card and a pulsing ring round its switch in the works, until
+   the player has seen it. Saved: S.rtSeen {id:1} (announced), S.rtNew {id:1} (not looked at yet). */
+const RTO=(on,get,set,title,opts)=>({on,get,set,title,opts});
+const tgOpt=k=>[[1,'Onward','Goes on to the next station, which makes it worth more.'],[0,'Sale','Sold as it is, right here.']];
+const RTS={
+ rjsw:RTO(()=>stOn('rj'),()=>S.tg.rj?1:0,v=>{S.tg.rj=v},()=>t_('Råjern'),
+  [[1,'Steel shop','The hot metal goes to the furnace and becomes steel.'],[0,'Sale','The hot metal is cast into pig iron and sold.']]),
+ cast:RTO(()=>B_('strang'),()=>S.cast,v=>{S.cast=v},()=>t_('Støping'),
+  [['auto','Auto','The caster takes all the steel it can; the rest is cast into ingots.'],['blokk','Ingots','All steel is cast into ingots. The caster stands still.'],['strang','Caster','All steel goes to the continuous caster. The ingot pit stands still.']]),
+ mix:RTO(()=>B_('stel'),()=>S.mix,v=>{S.mix=v},()=>t_('Valseprogram'),
+  [['arm','Rebar','The mill rolls rebar only.'],['begge','Both','The mill rolls rebar and wire rod in turns.'],['vals','Wire rod','The mill rolls wire rod only.']]),
+ drimix:RTO(()=>era()===6,()=>S.drimix,v=>{S.drimix=v},()=>t_('DRI-andel'),
+  [[.3,'30 %','Less DRI: needs less power and lime, but dirtier steel and more CO₂.'],[.5,'50 %','A mix in the middle.'],[.7,'70 %','More DRI: cleaner steel and lower CO₂, but more power and lime.']]),
+ pgrade:RTO(()=>era()===7,()=>S.pgrade,v=>{S.pgrade=v},()=>t_('Pellettype'),
+  [['dr','DR pellets','Clean pellets: less slag and power.'],['bf','Blast furnace','Cheaper pellets: more pellets per contract, but more slag and power.']])};
+for(const k in TOGN)if(k!=='rj')RTS['tg:'+k]=RTO(()=>TOGON[k](),()=>S.tg[k]?1:0,v=>{S.tg[k]=v},()=>t_(TOGN[k]),tgOpt(k));
+const rtList=()=>Object.keys(RTS).filter(id=>{try{return RTS[id].on()}catch(e){return false}});
+const rtNew=()=>{S.rtNew=S.rtNew||{};return S.rtNew};
+let mTab='prod';const qa=q=>{try{return Array.from(document.querySelectorAll(q)||[])}catch(e){return[]}};
+function setTab(t){mTab=t;for(const b of qa('.mtabs button'))b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false');
+ for(const p of qa('.mpane'))p.hidden=p.dataset.pane!==t;try{menu.scrollTop=0}catch(e){}
+ if(t==='prod')routeMenu();if(t==='inc')try{monMenu()}catch(e){}}
+for(const b of qa('.mtabs button'))b.addEventListener('click',()=>{setTab(b.dataset.tab);if(menu.classList.contains('on'))syncMenu()});
+/* the production tab: one card per choice */
+function routeMenu(){const ids=rtList(),nw=rtNew();
+ $('mRouteHelp').textContent=ids.length?'You choose where the steel goes. Change it here – some of them also have a green switch in the works.':'Later in the game you can choose where the steel goes – the choices show up here.';
+ $('mRoute').innerHTML=ids.map(id=>{const r=RTS[id],cur=r.get(),o=r.opts.find(x=>x[0]===cur)||r.opts[0];
+  return'<div class="rcard'+(nw[id]?' new':'')+'" data-r="'+id+'"><h3><span>'+r.title()+'</span>'+(nw[id]?'<em>NEW</em>':'')+'</h3><div class="rseg" role="radiogroup" style="grid-template-columns:repeat('+r.opts.length+',1fr)">'+
+   r.opts.map((x,i)=>'<button class="mbtn" type="button" role="radio" data-i2="'+i+'" aria-checked="'+(x[0]===cur)+'">'+x[1]+'</button>').join('')+'</div><p>'+o[2]+'</p></div>'}).join('');
+ menuDots()}
+$('mRoute').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-i2]');if(!b)return;const c=b.closest('.rcard'),id=c.dataset.r,r=RTS[id];
+ r.set(r.opts[+b.dataset.i2][0]);delete rtNew()[id];sfx('tick',300);save();syncMenu()});
+function menuDots(){const n=rtList().some(id=>rtNew()[id]);mBtn.classList.toggle('new',n);const t=qa('.mtabs button[data-tab="prod"]')[0];if(t)t.classList.toggle('new',n)}
+/* looking at the Production tab for a moment counts as seen */
+let _rtLook=0;function routeLookTick(dt){if(menu.classList.contains('on')&&mTab==='prod'){_rtLook+=dt;if(_rtLook>2.5){const nw=rtNew();let ch=0;for(const id in nw){delete nw[id];ch=1}if(ch){save();menuDots()}}}else _rtLook=0}
+/* announce a choice that has just become possible (and, once, the ones an old save already has) */
+let _rtT=0,_rtEra=-1,_rtQ=0;
+function routeTick(dt){routeLookTick(dt);_rtQ+=dt;_rtT+=dt;if(_rtT<2)return;_rtT=0;if(G.mode!=='play')return;S.rtSeen=S.rtSeen||{};menuDots();
+ /* not in the first minutes of a new game (the player is learning to carry and tap) and not right after a new furnace era (its own card) */
+ if(era()!==_rtEra){_rtEra=era();_rtQ=0}if(_rtQ<15||(S.heats||0)<5)return;
+ const fresh=rtList().filter(id=>!S.rtSeen[id]);if(!fresh.length){menuDots();return}
+ if(S.offPend||(G.offline>0&&!MON.offerDone))return;/* the offer to double the away money comes first */
+ if(G.modal||menu.classList.contains('on')||G.mapOn||G.adBusy||(typeof ecT!=='undefined'&&ecT>0)||(typeof END!=='undefined'&&END.on))return;
+ for(const id of fresh){S.rtSeen[id]=1;rtNew()[id]=1}save();menuDots();
+ const nm=fresh.map(id=>'<b>'+RTS[id].title()+'</b>: '+RTS[id].opts.map(o=>o[1]).join(' / ')).join('<br>');
+ showModal(fresh.length>1?'You can choose the production route':'New choice: '+RTS[fresh[0]].title(),
+  'You decide where the steel goes.<br>'+nm+'<br><br>Change it any time in the menu under <b>Production</b>'+(fresh.some(id=>SWm[id])?' – or stand on the green switch in the works.':'.'),'Show me',()=>{closeModal();openMenu(true);setTab('prod');
+   setTimeout(()=>{const c=qa('.rcard[data-r="'+fresh[0]+'"]')[0];if(c){c.classList.add('flash');try{c.scrollIntoView({block:'center'})}catch(e){}}},60)});
+ $('mdNo').textContent='Later'}
 /* ---------- KART: several ways to look at the same flow (18.12, Ørjan: "flere måter å vise det på … også fliser som representerer verkets layout").
    The view is chosen at the top of the map and remembered (S.mapView). Every view reads the same numbers as the line drawing
    (mUtil, mStat, edgeV) and a tap on a station selects it, so the detail panel under the map works in all of them.
@@ -4865,7 +4943,8 @@ function drawConvCharge(){const c=F.ch;if(!c||ET()!=='conv')return;const k=c.t/c
   SK.line(g,bx-10,by-60,bx-10,by-12,'#15161a',1.4);SK.line(g,bx+10,by-60,bx+10,by-12,'#15161a',1.4);
   g.save();g.translate(bx,by);g.rotate(rot);SK.box(g,-28,-14,56,28,'#4a5058','#1b1e22',3);if(kk<.7)for(let q=0;q<8;q++)SK.chunk(g,-20+(q%4)*13,-6+floor(q/4)*11,4,hsh(q),SK.SCRAPC[q%5]);g.restore();
   if(kk>.55)SK.parts(10,2.5,5,T,(ff,a)=>SK.chunk(g,lerp(bx-24,mx,ff)+(a-.5)*10,lerp(by,my,ff)+ff*ff*8,3,a,SK.SCRAPC[floor(a*4.99)%5]))}}
-function drawHMPour(){if(!usesHM())return;const p=hmLadlePos();if(!p.pour||!p.to)return;stream(p.x+16,p.y-8,p.to[0],p.to[1],.75)}
+function drawHMPour(){if(!usesHM())return;if(G.torpPour&&inView(POS.hmL.x,POS.hmL.y,220)){const p=hmLadlePos();stream(G.torpPour[0],G.torpPour[1],p.x-3,p.y-2,.6)}
+ const p=hmLadlePos();if(!p.pour||!p.to)return;stream(p.x+16,p.y-8,p.to[0],p.to[1],.75)}
 /* ---- råjernsverk ---- */
 const RJX=POS.rjF.x,RJY=POS.rjF.y;
 function rjRun(){return rjClosed()?0:clamp(RJ.rate/max(.01,RJ.rp*.5),0,1)}
@@ -4911,13 +4990,13 @@ function drawRJ(){if(rjGone()||!inView(-368,570,560))return;if(FUT()&&futRJ())re
  if(cl){/* closed: desaturate and darken the whole råjernsverk (cheap blend modes, no canvas filter) */g.save();const z0=ZN.rjsup,z1=ZN.rj;g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(z0.x0,z0.y0,z0.x1-z0.x0,z1.y1-z0.y0);g.globalCompositeOperation='source-over';g.fillStyle='rgba(18,20,24,.42)';g.fillRect(z0.x0,z0.y0,z0.x1-z0.x0,z1.y1-z0.y0);g.restore();const a=.85;g.globalAlpha=a;SK.box(g,RJX-60,RJY-40,120,28,'rgba(16,19,26,.9)','rgba(255,255,255,.2)',8);txt(t_('NEDLAGT'),RJX,RJY-26,14,C.uidim,800);g.globalAlpha=1}
  /* malm buffer at the top */
  if(!cl){const t=t_('SKIP')+' '+tf(S.rj.ore)+'/'+skipCap()+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(t).width+10;LBL.push({k:'skip',x:POS.skip.x-w/2,y:POS.skip.y+44,w,h:15,pr:1,ax:POS.skip.x,f:(lx,ly)=>txt(t,lx+w/2,ly+7,10,RJ.starve>1.5?C.danger:C.ui,800,'center',3)})}}
-function drawTorps(){if(era()>=8){drawP5Cars();return}const e7=era()===7;if(rjClosed()&&!e7||!inView(e7?-200:220,700,e7?900:700))return;const cl=false;
+function drawTorps(){G.torpPour=null;if(era()>=8){drawP5Cars();return}const e7=era()===7;if(rjClosed()&&!e7||!inView(e7?-200:220,700,e7?900:700))return;const cl=false;
  for(const t of TORPS){if(cl&&t.i>0)continue;const onA=t.st==='go'||t.st==='pour'||(t.st==='fill'&&fillQ()[0]===t&&Math.abs(t.x-POS.torpX0)<3),y=onA?POS.torpA:POS.torpB;if(!inView(t.x,y,90))continue;
   const k=t.load/max(1,torpCap()),pour=t.st==='pour'&&t.pouring;SK2.torpedo(g,t.x,y,130,k,T,{tilt:pour?.9:0});
-  if(pour){const mx=t.x,my=y-16*OK+10;stream(mx,my,POS.hmL.x-6,POS.hmL.y-6,.6)}
+  if(pour){/* (19.12) from the tilted mouth (same formula as SK2.torpedo), drawn after the ladle station (drawHMPour) */const ro=.9;G.torpPour=[t.x+9,y-16*OK-17*.55*Math.cos(ro)+17*.7*Math.sin(ro)]}
   if(t.load>.5){const s=tf(t.load)+' t';ctx.font=`800 10px ${FONT}`;const w=ctx.measureText(s).width+8;LBL.push({k:'tp'+t.i,x:t.x-w/2,y:y-48,w,h:15,pr:0,ax:t.x,f:(lx,ly)=>txt(s,lx+w/2,ly+7,10,C.moltenhi,800,'center',3)})}}
  /* tap stream into the car at the cast house */
- const tc=castTorp();if(tc&&RJ.tapping&&!RJ.overflow&&!cl){if(e7)stream(ESFG.x1+8,ESFG.cy-26,tc.x,POS.torpA-16*OK-4,.6);else stream(-112,664,tc.x,POS.torpA-16*OK-4,.6)}}
+ const tc=castTorp();if(tc&&RJ.tapping&&!RJ.overflow&&!cl){if(e7)stream(ESFG.x1+8,ESFG.cy-26,tc.x,POS.torpA-16*OK-9,.6);else stream(-112,668,tc.x,POS.torpA-16*OK-9,.6)}}
 /* ---- mothballed plants on the reserve plots: drawn once, cold, into a sprite that is darkened and greyed ---- */
 function mbSprite(u){const G2=mbGeo(u),M=MBU[u],z=G2.z,W2=z.x1-z.x0,H2=z.y1-z.y0,K=2,c=document.createElement('canvas');c.id='ov';c.width=W2*K;c.height=H2*K;const q=c.getContext('2d');
  q.scale(K,K);q.translate(-z.x0,-z.y0);const{cx,cy}=G2;
@@ -5048,7 +5127,9 @@ function drawDesks(){const au=AUTO();
  if(lv('operator')&&stOn('ovn')){const k=F.state==='tapping'?1:F.state==='ready'&&tapLadle()?clamp((F.opT||0)/tapReact(),0,1):0;desk(TAPDESK.x,TAPDESK.y,t_('TAPPER'),F.state==='ready'||F.state==='tapping',k)}}
 function drawSwitches(){for(const s of SW){if(!s.on()||!inView(s.x,s.y,60))continue;LOBS.push({x:s.x-38,y:s.y-24,w:76,h:44});const t=s.id==='drimix'?Math.round(S.drimix*100)+' %':t_(s.id==='pgrade'?(S.pgrade==='bf'?'sw§Masovn':'sw§DR-grad'):s.id==='cast'?CASTN[S.cast]:s.id==='rjsw'?(S.tg.rj?'Stålverk':'Salg'):MIXN[S.mix]);
  ctx.fillStyle='rgba(0,0,0,.35)';rr(s.x-36,s.y-20,74,44,10);ctx.fill();ctx.fillStyle='#173826';rr(s.x-38,s.y-24,76,44,10);ctx.fill();ctx.strokeStyle=C.good;ctx.lineWidth=2.5;rr(s.x-38,s.y-24,76,44,10);ctx.stroke();
- txt(t_(s.lab).toUpperCase(),s.x,s.y-12,8,C.uidim,800);txt(t,s.x,s.y+5,12,C.good,800)}}
+ txt(t_(s.lab).toUpperCase(),s.x,s.y-12,8,C.uidim,800);txt(t,s.x,s.y+5,12,C.good,800);
+ /* (19.12) a new choice: a pulsing yellow ring and NEW until the player has looked at it */
+ if(S.rtNew&&S.rtNew[s.id]){const k=(T*1.6)%1;ctx.strokeStyle='rgba(245,197,24,'+(1-k)+')';ctx.lineWidth=3;rr(s.x-38-k*14,s.y-24-k*14,76+k*28,44+k*28,10+k*8);ctx.stroke();ctx.fillStyle=C.hazard;rr(s.x+18,s.y-34,30,15,6);ctx.fill();txt('NEW',s.x+33,s.y-26.5,9,'#111',800)}}}
 /* status chips beside every zone name plate: what the station waits for, or FLASKEHALS */
 /* status chip beside a zone plate: never runs past the zone edge or under the furnace gauge — shrink to 9px, drop " (…)", then cut with "…" */
 function chipLayout(z,txt0){const p=zonePlate(z),pw=plateW(p),x=p.x+pw+6,y=p.y;
@@ -5803,7 +5884,7 @@ function emSparks(){if(RM)return;const d=dirt(),k=.45+.55*d,e=era();
  /* teeming into the ingot moulds */
  if(PIT.state==='pour')shower(POS.pit.x,POS.pit.y-4,40*k,100,C.moltenhi,-PI/2,PI*1.4,.7,4);
  /* blast-furnace taphole and runner */
- if(typeof RJ!=='undefined'&&RJ.tapping&&!rjGone())shower(POS.tapRJ.x,POS.tapRJ.y,42*k,105,C.molten,-PI/2,PI*1.4,.7,5);
+ if(typeof RJ!=='undefined'&&RJ.tapping&&!rjGone()){const tc=castTorp();/* (19.12) at the car's mouth, not under it */if(tc&&!RJ.overflow)shower(tc.x,POS.torpA-16*OK-9,42*k,105,C.molten,-PI/2,PI*1.4,.7,5);else if(RJ.overflow>0)shower(-40,644,30*k,90,C.molten,-PI/2,PI*1.4,.6,4)}
  /* strand cut-off: a torch throws a jet of sparks and slag down the strand; the shear a short burst */
  if(B_('strang'))for(const c of CAST.cut){const y=SY(c.lane),x=CUTX()+6;if(lv('torch')){if(c.t<.6)shower(x,y,30*k+10,85,C.moltenhi,PI/2,1.3,.2,6+c.lane)}else if(c.t<.18)shower(x,y,22*k+6,55,C.molten,0,PI*2,.3,6+c.lane)}
  /* ladle furnace arcs */
@@ -9639,7 +9720,7 @@ function infoFor(h){if(!h)return null;const sn=x=>t_(SUPN[x]);
  case'carry':{const o=[],c={};let tt=0;for(const it of P.stack){if(c[it.k]==null){c[it.k]=0;o.push(it.k)}c[it.k]++;tt+=it.t||0}
   const nm=k=>{const s=KNAME[k]?t_(KNAME[k]):k;return s.charAt(0).toUpperCase()+s.slice(1)};
   return{t:t_('Du bærer {0} av {1}',P.stack.length,capCarry()),d:o.map(k=>c[k]+' × '+nm(k)+(IX.kind[k]?': '+ixs(IX.kind[k]):'')).join('\n\n'),n:tt>0?t_('{0} t til sammen',tf(tt)):''}}
- case'boss':return{t:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')};
+ case'boss':{/* (19.12, Ørjan) two of the four bosses have names */const nm=['Breen','Tustervatn'][+String(h.key).split(':')[1]];return{t:nm?t_('Sjef')+' '+nm:t_('Sjef'),d:t_('Sjefene går runden i verket med skriveplata. De gjør ingen jobb selv, men følger med på at alt går som det skal.')}}
  case'helper':{const r=h.h.r,hi=HIRE[r];if(AUTO()&&IX.op[r])return{t:hName(hi),d:ixs(IX.op[r]),n:t_('Operatører {0} av {1}',lv(hi.id),hi.costs.length)};return{t:hName(hi),d:ixs(IX.hire[r])+' '+ixs(IX.hire.all),n:t_('Hjelpere {0} av {1}',lv(hi.id),hi.costs.length)}}
  case'agv':{const r=h.h.r,[ti,tx]=ix4(IX.misc.agv);return{t:ti,d:tx,n:t_('{0} vogner ved {1}',nAGV(r),t_(PR[AGVK[r]].n))+' · '+t_('last {0} stk',hcap())}}
  case'mb':{const u=h.u,M=MBU[u],[,tx]=ix4(IX.misc.mb),[,tr]=ix4(IX.misc.mbre);return{t:mbName(u)+' · '+M.yr,d:tx+(mbFuture(u)?' '+tr:''),n:t_('LAGT NED')+' · '+t_('vedlikehold {0}',kr(M.up*DEF(),'/min'))}}
@@ -9819,20 +9900,36 @@ IX.ne={
    - Buy once: molten_income2x = 2× income forever. Kept outside the game save (molten.own2x), so "Reset game" and
      a new works never take it away; "Restore purchases" brings it back on a new phone.
    No forced ads anywhere. */
-const MON={PID:'molten_income2x',BOOST:10*60e3,offerDone:false};
+const MON={PID:'molten_income2x',BOOST:10*60e3,BMAX:120*60e3,offerDone:false};
+/* (19.12, Ørjan) the 2× boost stacks: every video adds 10 minutes, up to 2 hours ahead. The time is clock time – it keeps
+   running when the game is closed – but it only doubles what is earned while playing: the money earned while away is never
+   doubled by it (S.rate leaves it out, adMul in earn()), because coming back already offers a video to double that.
+   Kept in localStorage 'molten.bx' (the time it ends). */
+function bxEnd(){try{return +localStorage.getItem('molten.bx')||0}catch(e){return 0}}
+function bxOwn(){try{return localStorage.getItem('molten.own2x')==='1'}catch(e){return false}}
+/* every ad (this video, the double-it video, the kit's between-rounds ads: adStart/adEnd) pauses the 2× time */
+function bxResume(rem){if(!(rem>0))return;const e=Date.now()+rem;if(bxEnd()<e)try{localStorage.setItem('molten.bx',String(e))}catch(_){}_imT=0}
+var _bxPause=null,_bxUi=0,_bxSess=0,_bxTipT=0,_bxWas=0;
+function adMul(){return !bxOwn()&&bxEnd()>Date.now()?2:1}
 const kitAds=()=>{const s=KIT();return s&&s.ads&&s.ads.ready()?s:null};
 /* Privacy choices also when the player has not given ad consent yet (the kit's ads.privacy() then shows Google's form) */
 const adChoices=()=>{const s=KIT();return !!(s&&s.ads&&s.ads.privacy&&(s.ads.ready()||s.ads.why==='no ad consent'))};
 const kitIap=()=>{const s=KIT();return s&&s.iap&&s.iap.ready()?s:null};
 const own2x=()=>{try{return localStorage.getItem('molten.own2x')==='1'}catch(e){return false}};
-const boostLeft=()=>{let t=0;try{t=+localStorage.getItem('molten.bx')||0}catch(e){}return max(0,t-Date.now())};
+const boostLeft=()=>max(0,bxEnd()-Date.now());
 /* a function declaration (hoisted, no outside consts) because gm() in 1_core.js calls it from the first frame */
 var _imT=0,_imV=1;/* var: hoisted without a TDZ; the value is re-read at most twice a second (gm() runs every frame) */
-function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1'||(+localStorage.getItem('molten.bx')||0)>Date.now())m=2}catch(e){}/* 2× at most: boost + purchase used to give 4× */_imV=m;return m}
-const mmss=ms=>{const s=Math.ceil(ms/1000);return floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function incomeMul(){const now=Date.now();if(now-_imT<500)return _imV;_imT=now;let m=1;try{if(localStorage.getItem('molten.own2x')==='1'||bxEnd()>Date.now())m=2}catch(e){}/* 2× at most: boost + purchase used to give 4× */_imV=m;return m}
+const mmss=ms=>{const s=Math.ceil(ms/1000),p=n=>String(n).padStart(2,'0');return s>=3600?floor(s/3600)+':'+p(floor(s/60)%60)+':'+p(s%60):floor(s/60)+':'+p(s%60)};
 function monMenu(){
  const ad=kitAds(),iap=kitIap(),left=boostLeft();
- $('mAdRow').hidden=!ad||own2x();/* the boost and the purchase are the same 2×, they don't stack */if(ad&&!own2x()){$('mAdTxt').textContent=left>0?'2× income · '+mmss(left)+' left':'2× income for 10 minutes';$('mAd').disabled=left>0;$('mAd').textContent=left>0?'Active':'▶ Watch video'}
+ /* the boost card on the 2× income tab (the boost and the purchase are the same 2×, they don't stack) */
+ const bx=$('mBoost');bx.hidden=own2x()||!(ad||left>0);
+ if(!bx.hidden)bx.innerHTML='<h3>2× income while you play</h3>'+(left>0?'<div class="bt">'+mmss(left)+' left</div>':'')+
+  '<p>Watch a short video: <b>+10 minutes of 2× income</b>. Watch more to add more time – up to 2 hours.</p><p><b>The clock keeps running when the game is closed.</b> It doubles what you earn while playing – not the money earned while you are away (you get a separate video to double that when you come back).</p>'+
+  (ad?(left+MON.BOOST<=MON.BMAX+1000?'<button class="mbtn go" id="mAd" type="button">▶ Watch video (+10 min)</button>':'<p><b>Full – 2 hours saved up.</b></p>'):'<p>No video available right now.</p>');
+ const ab=$('mAd');if(ab)ab.onclick=()=>{openMenu(false);watchBoost()};
+ $('mTabInc').hidden=!(ad||iap||own2x()||left>0);
  const pr=iap&&iap.iap.price(MON.PID);
  $('mBuyRow').hidden=!(pr&&!own2x());if(pr)$('mBuy').textContent=pr;
  $('mOwnRow').hidden=!own2x();
@@ -9840,10 +9937,11 @@ function monMenu(){
  $('mPrivRow').hidden=!(ad||adChoices());}
 /* (9.12) a video ad takes over the screen: the page is hidden while it plays. That must not count as "away" (no offline pay, no new
    offer when it closes), and after the video the player sees clearly what it gave. */
-async function adRun(s){G.adBusy=(G.adBusy||0)+1;try{return await s.ads.rewarded()}finally{G.hidAt=0;setTimeout(()=>{G.adBusy=Math.max(0,(G.adBusy||1)-1);G.hidAt=0},1500)}}
+/* (19.12, Ørjan) the 2× time stands still while another video plays: what was left when it started is left when it ends */
+async function adRun(s){G.adBusy=(G.adBusy||0)+1;const rem=boostLeft();try{return await s.ads.rewarded()}finally{bxResume(rem);_imT=0;G.hidAt=0;setTimeout(()=>{G.adBusy=Math.max(0,(G.adBusy||1)-1);G.hidAt=0},1500)}}
 function rewardCard(title,html){showModal(title,html,'OK',()=>{},true);$('modal').classList.remove('start')}
-async function watchBoost(){const s=kitAds();if(!s||boostLeft()>0||own2x())return;
- if(await adRun(s)){try{localStorage.setItem('molten.bx',String(Date.now()+MON.BOOST))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});rewardCard(t_('Takk for at du så videoen!'),t_('<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.'))}
+async function watchBoost(){const s=kitAds();if(!s||own2x()||boostLeft()+MON.BOOST>MON.BMAX+1000)return;
+ if(await adRun(s)){const L=min(MON.BMAX,boostLeft()+MON.BOOST);try{localStorage.setItem('molten.bx',String(Date.now()+L))}catch(e){}_imT=0;sfx('coin');kitEv('ad',{what:'boost'});bxHud(true);rewardCard('2× income: '+mmss(L),'You have <b>'+mmss(L)+'</b> of 2× income.<br>The time left is shown at the bottom right. The clock keeps running when the game is closed. It doubles what you earn while playing, not the money earned while you are away – that has its own video when you come back. Watch more videos to add more time (up to 2 hours).')}
  monMenu()}
 /* (18.12, Ørjan) the offer to double what was earned away survives a quiet game update: the app often comes back from the
    background with an update ready and the kit swaps the page at once – the money was already paid, but the offer was lost.
@@ -9866,15 +9964,28 @@ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1'
  sk.hooks.audioReset=()=>{try{if(AU.ac)AU.ac.close()}catch(e){}AU.ac=null;initAudio()};
  /* the offer comes when ads are ready (switches arrive a few seconds after start) */
  offerSoon();
- if(sk.on)sk.on('adsReady',()=>offerOffline());}}
+ if(sk.on){sk.on('adsReady',()=>offerOffline());sk.on('adStart',()=>{if(_bxPause==null)_bxPause=boostLeft()});sk.on('adEnd',()=>{const r=_bxPause;_bxPause=null;bxResume(r)})}}}
 /* (kit 1.3, Ørjan 5.12) full-screen ads only on good moments once the player is hooked; the game pauses behind it */
 function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.adWait||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
  G.adWait=true;s.goodMoment(kind).finally(()=>{G.adWait=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
-$('mAd').addEventListener('click',()=>{openMenu(false);watchBoost()});
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
 $('mPriv').addEventListener('click',()=>{const s=KIT();if(adChoices())Promise.resolve(s.ads.privacy()).then(monMenu,monMenu)});
 setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
+
+/* the 2× button bottom right: ▶ 2× when a video is ready, the play time left while the boost runs; a tap opens the boost card */
+function bxHud(force){const b=$('bxBtn');if(!b)return;const left=boostLeft(),ad=kitAds(),show=!own2x()&&(left>0||!!ad)&&G.mode==='play';
+ stage.classList.toggle('bxon',show);if(!show)return;b.classList.toggle('on',left>0);
+ const h=left>0?'<b>2×</b><small>'+mmss(left)+'</small>':'<b>▶ 2×</b><small>income</small>';if(force||b.innerHTML!==h)b.innerHTML=h}
+function showBoostCard(){openMenu(true);setTab('inc');syncMenu()}
+$('bxBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();$('bxBtn').classList.remove('pulse');showBoostCard()});
+function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;if(kitAds())toast('2× income has ended – tap ▶ 2× for more');else toast('2× income has ended')}_bxWas=L;
+ _bxUi+=dt;if(_bxUi>.25){_bxUi=0;bxHud()}
+ /* tips that the boost exists: once a session after a few minutes of play, a card the very first time, a pulse and a toast after */
+ _bxSess+=dt;if(!_bxTipT&&_bxSess>240&&!own2x()&&boostLeft()<=0&&kitAds()&&!G.modal&&!G.adBusy&&!menu.classList.contains('on')&&!(typeof ecT!=='undefined'&&ecT>0)){_bxTipT=1;
+  if(!S.bxTip){S.bxTip=1;save();showModal('Tip: 2× income','Watch a short video to get <b>2× income for 10 minutes</b>. Watch more to add more time – up to 2 hours.<br>It doubles what you earn while playing. The clock keeps running when you close the game.<br><br>Tap <b>▶ 2×</b> at the bottom right any time.','▶ Watch video',()=>{closeModal();watchBoost()});$('mdNo').textContent='Later'}
+  else{toast('Tip: tap ▶ 2× for double income while you play')}
+  $('bxBtn').classList.add('pulse')}}
 
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
@@ -9972,7 +10083,7 @@ function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)
 function resize(){const r=stage.getBoundingClientRect(),w=max(200,r.width),h=max(300,r.height),d=min(2,window.devicePixelRatio||1);if(resize.ok&&w===cssW&&h===cssH&&d===dpr)return;resize.ok=1;cssW=w;cssH=h;dpr=d;
  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);BZ=clamp(min(cssW/400,cssH/1000),.6,1.3);zoom=BZ*UZ;if(typeof setUZ==='function'&&G.mode==='play')try{setUZ(UZ)}catch(e){}}
 /* player zoom: pinch, mouse wheel, +/- keys or the menu buttons; remembered per device */
-let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(e){}
+let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,2.6)}catch(e){}
 /* zoom out as far as it takes to see the whole works between the top and bottom bars (never less than .45 of the base zoom) */
 /* how far out the player may zoom: not below PLAY_ZMIN on screen, where the pads, prices, labels and status chips are still
    drawn (see draw: below it they are left out as pixel noise). A tester zoomed out to ~0.27 saw no pads or prices at all and
@@ -9980,7 +10091,7 @@ let BZ=1,UZ=1;try{UZ=clamp(+localStorage.getItem('molten.uz')||1,.03,1.9)}catch(
    zoom out further, as far as the whole works fits. */
 const PLAY_ZMIN=.5;
 function uzMin(){const hb=(HUDM.top||110)+(HUDM.bot||60),fit=min(cssW/(WW-WXL),max(80,cssH-hb)/WH)*.97;return max(min(.45,fit/BZ),.05/BZ)}/* the whole works may be seen at once; below PLAY_ZMIN the pads show as coin markers (drawPadDots) */
-function setUZ(v){UZ=clamp(v,uzMin(),1.9);zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=1.89}
+function setUZ(v){UZ=clamp(v,uzMin(),2.6);/* (19.12, Ørjan) a little closer: 1.9 → 2.6 */zoom=BZ*UZ;try{localStorage.setItem('molten.uz',String(UZ))}catch(e){}const a=$('mZo'),b=$('mZi');if(a)a.disabled=UZ<=uzMin()+.002;if(b)b.disabled=UZ>=2.59}
 /* (18.12, Ørjan) pinch and wheel zoom around the fingers / the mouse: the spot of the works under them stays under them (and two
    fingers moving together pan). The camera then stays where the player put it, as after a swipe; the worker's edge bubble brings it back. */
 {let pin=null;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),M=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
@@ -10027,7 +10138,7 @@ window.__smelt={devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedT
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.15.3',WN_LINES=['Bug fixes.','Better effects: furnaces, sparks and smoke now follow what the plant is doing.','Smoother smoke and converter.']
+const WN_ID='7.16.0',WN_LINES=['Stack 2× income videos – up to 2 hours.','New menu: choose your production route.','Bug fixes.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
