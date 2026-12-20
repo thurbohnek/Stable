@@ -3745,7 +3745,11 @@ const tapRate=()=>era()>=8?max(4,p5Nom()*1.6,torpCap()/6):max(4,(era()===7?esfRa
 /* (19.12, Ørjan) the furnace is tapped in runs: it opens when a batch has gathered in the hearth and runs until it is empty,
    instead of a one-frame flash of stream and sparks every time a little iron has come in */
 function tapGo(){const th=min(hearthCap()*.3,max(.5,tapRate()*2.5));if(S.rj.hearth>=th)RJ.tapOn=true;else if(S.rj.hearth<=.05)RJ.tapOn=false;return !!RJ.tapOn}
-function updRJ(dt){if(era()>=8){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updP5(dt);return}if(era()===7){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updESF(dt);return}if(rjClosed()){RJ.rate=0;RJ.tapping=false;RJ.heat=max(0,RJ.heat-dt*.05);return}
+/* (20.12, a player: "lots of pig iron lying there that I can't sell – I demolished that long ago") from 1975 nobody carries, so pig
+   iron left on the ironworks pile is trucked away and sold: all of it at once, at the dock price, also in old saves */
+function pigSweep(){if(!rjClosed()||!PILE.pig.length||G.mode!=='play')return;let pv=0;const n=PILE.pig.length;for(const it of PILE.pig)pv+=val(it);PILE.pig.length=0;
+ pv*=SELLM.dock()*gm();if(pv>0){S.money+=pv;earn(pv);rec('v:rj',pv);rec('v:salg',pv)}toast(t_('{0} masseljern solgt · +{1}',n,kr(pv)));save()}
+function updRJ(dt){pigSweep();if(era()>=8){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updP5(dt);return}if(era()===7){RJ.rate=0;RJ.heat=max(0,RJ.heat-dt*.05);updESF(dt);return}if(rjClosed()){RJ.rate=0;RJ.tapping=false;RJ.heat=max(0,RJ.heat-dt*.05);return}
  /* ore train fills the ore yard */
  const oy=SRCm.ore;S.yard.ore=min(oreYardCap(),yardT(oy)+oreYardRate()*dt);RJ.trainT+=dt;
  /* smelting: limited by the furnace size (or MVA) and by coke / hot blast */
@@ -4273,6 +4277,9 @@ function onBuild(b){S.st.eraT[b.id]=S.st.play;if(typeof adMoment==='function')ad
  collide(P);for(const h of helpers)collide(h);hudT=0}
 /* Omleggingen: the råjernsverk closes. Liquid iron left anywhere is cast to pigs (still sellable), malmhjelpere are paid back. */
 function closeRJ(){let t=S.hm+S.rj.hearth+RJ.pigAcc;for(const c of TORPS){t+=c.load;c.load=0;c.st='fill';c.x=POS.torpX0+150*c.i;c.ord=c.i}S.hm=0;S.rj.hearth=0;S.rj.ore=0;RJ.pigAcc=0;
+ /* (20.12) the ironworks helpers' pigs go on the pile first, so they are sold with it (they used to be put there after the sale and
+    then lay there for good: from 1975 nobody carries) */
+ for(const h of helpers)if(h.r==='rj'){for(const it of h.stack)if(it.k==='pig')addPile(it);h.stack=h.stack.filter(i=>i.k!=='pig')}
  /* the liquid iron left is cast to pigs and sold at once, together with any pig iron still lying at the ironworks */
  const n=floor(t/PIG_T+.5);let pv=0;for(let i=0;i<n;i++)pv+=val({k:'pig',t:PIG_T,q:1});for(const it of PILE.pig)pv+=val(it);const np=n+PILE.pig.length;PILE.pig.length=0;
  pv*=SELLM.dock()*gm();if(pv>0){S.money+=pv;earn(pv);rec('v:rj',pv);rec('v:salg',pv)}
@@ -11153,7 +11160,7 @@ window.__smelt={devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedT
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.16.3',WN_LINES=['Bug fixes.']
+const WN_ID='7.16.4',WN_LINES=['Bug fixes.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
