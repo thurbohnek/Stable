@@ -66,7 +66,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 #goal small{display:block;color:var(--uidim);font-size:11px;font-weight:600;margin-top:2px}
 #stat{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);pointer-events:none;font-size:12px;font-weight:700;transition:opacity .4s;max-width:calc(100% - 24px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 #stat i{width:9px;height:9px;border-radius:50%;background:var(--steel);display:inline-block;flex:none}
-#toast{position:absolute;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,0) scale(.9);background:rgba(16,19,26,.92);border:2px solid var(--hazard);border-radius:16px;padding:10px 16px;font-weight:800;font-size:16px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:80%}
+#toast{position:absolute;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,0) scale(.9);background:rgba(16,19,26,.92);border:2px solid var(--hazard);border-radius:16px;padding:10px 16px;font-weight:800;font-size:16px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-sizing:border-box;width:max-content;max-width:min(86%,440px)}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #toast.big{border-color:var(--good);font-size:20px}
 #stage.intro .hud,#stage.intro #goal,#stage.intro #stat,#stage.intro #ord{opacity:0}
@@ -854,6 +854,12 @@ const rjGone=()=>mbSt('rj')==='gone';
 
 /* ---------- save ---------- */
 const KEY='molten.save6',KEY_OLD='smelteverket.v6';/* molten. prefix so the kit's cloud save carries progress */
+/* (21.12) a second copy of the last save that loaded well. If the save itself is damaged (cut off while the phone died …) the game
+   used to start from zero and write over it; now the copy is used. Not used when there is no save at all (a reset, a new phone). */
+const KEY_BAK='molten.save6b';let SAVE_BAD=false,_bakT=0;
+const okSave=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&o.v===6;
+function loadMain(){let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(s==null)return null;const o=rawLoad(KEY);if(okSave(o)){backupSave(s);return o}const b=rawLoad(KEY_BAK);if(okSave(b)){SAVE_BAD=true;return b}return o}
+function backupSave(s){try{localStorage.setItem(KEY_BAK,s);_bakT=Date.now()}catch(e){}}
 function rawLoad(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
 function freshS(){return{v:6,money:0,earned:0,life:0,heats:0,ph:0,lv:{},paid:{},b:{},tg:{strang:1,vv:1,tc:1,stel:1,rj:1,endl:1},cast:'auto',mix:'begge',
  mute:false,vib:true,dest:'best',moved:false,t:0,rate:0,lvl:0,lvE:0,dv:1/* economy scale (DEF) */,pres:{pts:0,n:0},
@@ -868,7 +874,7 @@ function freshS(){return{v:6,money:0,earned:0,life:0,heats:0,ph:0,lv:{},paid:{},
  ne:{mag:0,cacc:0,reg:0,fe:0,met:0,lacc:0,tacc:0}}}
 let S=freshS();
 const num=v=>isFinite(v)&&v>=0?+v:0;
-(()=>{const s=rawLoad(KEY)||rawLoad(KEY_OLD);
+(()=>{const s=loadMain()||rawLoad(KEY_OLD);
  if(s&&typeof s==='object'&&s.v===6){const f=freshS();S=Object.assign(f,s);for(const k of['lv','paid','b','tg','pres','st','piles','nodes','store','cash','kok','yard','F','rj','dri','p5','ne'])S[k]=Object.assign(freshS()[k],s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])?s[k]:{});
   S.st.prod=Object.assign({},S.st.prod||{});S.st.soldK=Object.assign({},S.st.soldK||{});S.st.eraT=Object.assign({},S.st.eraT||{});if(!Array.isArray(S.kok.cool))S.kok.cool=[];if(!Array.isArray(S.torp))S.torp=[];
   for(const k in S.lv){if(!UPm[k]&&!HIREbyId(k)){delete S.lv[k];continue}S.lv[k]=clamp(S.lv[k]|0,0,(UPm[k]?UPm[k].max:HIREbyId(k).costs.length))}
@@ -1185,6 +1191,7 @@ function t_(s,...a){let o=s==null?'':''+s;
  else{const i=o.indexOf('§');if(i>=0)o=o.slice(i+1)}
  return a.length?o.replace(/\{(\d)\}/g,(m,i)=>a[+i]):o}
 const EN={
+ 'Ovnen venter på skrap fra kranen':'The furnace is waiting for scrap from the crane',
  'tab§Produksjon':'Production','tab§2× inntekt':'2× income','tab§Statistikk':'Stats','tab§Innstillinger':'Settings','tab§Kjøpsruter':'Pads',
  'Bærer {0}/{1}: {2}':'Carrying {0}/{1}: {2}','Fiks flaskehalsen: {0} – {1}':'Fix the bottleneck: {0} – {1}','Spar til {0}: {1} igjen':'Save up for {0}: {1} to go','Takk for at du så videoen!':'Thanks for watching!','<b>2× inntekt i 10 minutter</b> er slått på.<br>Tiden som er igjen står i menyen.':'<b>2× income for 10 minutes</b> is on.<br>The time left is shown in the menu.','Doblet!':'Doubled!','Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.':'You got <b>+{0}</b> extra.<br>{1} in total while you were away.','Velkommen tilbake':'Welcome back','Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?':'While you were away the mill earned <b>{0}</b>.<br>Watch a short video to double it?','▶ Doble':'▶ Double it','+{0} · doblet!':'+{0} · doubled!',
  /* --- the ending --- */
@@ -3834,10 +3841,12 @@ function tutor(){const L=tapLadle();
  if(ks.indexOf('kokv')>=0)return{x:POS.koklag.x,y:POS.koklag.y,m:t_('Bær varme kokiller til <span>kokillelageret</span>')};
  if(ks.indexOf('ore')>=0&&S.rj.ore<skipCap()-ORE_T)return{x:POS.skip.x,y:POS.skip.y,m:t_('Legg malmen i <span>skipet</span> – den går opp i masovnen')};
  if(ks.indexOf('scrap')>=0&&S.chg<chgCap()-1)return{x:POS.drop.x,y:POS.drop.y,m:t_('Legg skrapet i <span>{0}</span>',t_(ET()==='conv'?'skrapkassa':'chargeringskassene'))};
- if(PILE.ingot.length>0)return{x:PR.ingot.pile.x,y:PR.ingot.pile.y,m:t_('Hent <span>støpeblokkene</span>')};
+ if(!AUTO()&&PILE.ingot.length>0)return{x:PR.ingot.pile.x,y:PR.ingot.pile.y,m:t_('Hent <span>støpeblokkene</span>')};
  if(PIT.state!=='idle')return{m:t_(PIT.state==='pour'?'Stigstøping: stålet stiger i kokillene!':PIT.state==='strip'?'Strippekranen løfter av kokillene':'Blokkene størkner …')};
  if(!rjClosed()&&S.rj.ore<skipCap()*.6&&count(SRCm.ore)>0)return{x:POS.ore.x,y:POS.ore.y,m:t_('Hent malm i <span>malmlageret</span>')};
- if(scrapUse()&&S.chg<chgCap()-1)return{x:POS.y0.x,y:POS.y0.y,m:t_('Hent skrap fra <span>skraphaugen</span>')};
+ /* (21.12) from 1975 nobody carries: do not send the player to a pile he cannot pick up from */
+ if(AUTO()&&scrapUse()&&F.starve>1.5)return{m:t_('Ovnen venter på skrap fra kranen')};
+ if(!AUTO()&&scrapUse()&&S.chg<chgCap()-1)return{x:POS.y0.x,y:POS.y0.y,m:t_('Hent skrap fra <span>skraphaugen</span>')};
  if(F.state==='tapping')return{m:t_('Tapper stål i øsa!')};
  if(ET()==='conv'){if(F.ch)return{m:t_('Konverteren tippes: skrap og <span>råjern</span> chargeres')};if(F.solid>0)return{m:t_('Konverteren blåser luft gjennom råjernet … <span>{0} °C</span>',Math.round(F.temp))};if(F.state==='refine')return{m:t_('Prøvetaking …')};return{m:t_('Venter på <span>råjern</span> fra masovnen ({0} t klart)',tf(S.hm))}}
  if(F.state==='ready')return{m:t_('Venter på tom øse')};
@@ -5490,7 +5499,7 @@ function draw(){
  if(G.chFx>0&&!RM){ctx.globalAlpha=clamp(G.chFx,0,1)*.4;ctx.strokeStyle=C.hazard;ctx.lineWidth=12;ctx.strokeRect(6,6,cssW-12,cssH-12);ctx.globalAlpha=1}
  futReveal();/* era 7 → 8: the future look's light sweep, once per save (5e) */
  if(false){ctx.fillStyle='rgba(255,255,255,.08)';circ(J.ox,J.oy,JR);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.stroke();const dx=J.x-J.ox,dy=J.y-J.oy,m=hyp(dx,dy),k=m>JR?JR/m:1;ctx.fillStyle=G.crane?'rgba(224,176,32,.9)':'rgba(245,197,24,.85)';circ(J.ox+dx*k,J.oy+dy*k,22);ctx.fill()}
- else if(!S.moved&&!END.on){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
+ else if(!S.moved&&!END.on&&!G.modal&&!(tOn>0)){const a=.6+.4*Math.sin(T*4);ctx.globalAlpha=a;txt(t_('Trykk for å gå · sveip for å se deg rundt'),cssW/2,cssH-80,15,C.ui,800,'center',4);ctx.globalAlpha=1}}
 /* goal arrow: above pads and their labels, or at the screen edge pointing the way */
 /* where am I: when the player is off screen (after a swipe, or while steering a crane), a small bubble with his
    picture sits at the screen edge and points to him; tap it to bring the camera back */
@@ -10048,7 +10057,7 @@ function offerOffline(){if(!(G.offline>0)&&S.offPend&&Date.now()-S.offPend.t<15*
  showModal(t_('Velkommen tilbake'),t_('Mens du var borte tjente verket <b>{0}</b>.<br>Se en kort video for å doble det?',kr(add)),t_('▶ Doble'),async()=>{closeModal();
    if(await adRun(s)){S.money+=add;earnAway(add);sfx('coin');save();kitEv('ad',{what:'offline'});G.offline=0;rewardCard(t_('Doblet!'),t_('Du fikk <b>+{0}</b> ekstra.<br>Til sammen {1} mens du var borte.',kr(add),kr(add*2)))}});}
 {const sk=KIT();if(sk){
- try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('own2x','bx','grime','uz')}catch(e){}/* purchases come back from the store, not from a restore code; grime (~50 KB dust map) and uz (zoom) stay on this phone (11.12) */
+ try{if(sk.cloud&&sk.cloud.skip)sk.cloud.skip.push('save6b','own2x','bx','grime','uz')}catch(e){}/* purchases come back from the store, not from a restore code; grime (~50 KB dust map) and uz (zoom) stay on this phone (11.12) */
  sk.hooks.grant=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1');sk.store.set('kit.noads','1')}catch(e){}_imT=0;toast('Double income – thank you!',true);sfx('coin');monMenu();save()}};
  /* (kit 1.4.12, Ørjan 14.12) double income offered now and then on a good moment (kit rules: hooked, once a day, max 5) */
 sk.hooks.offer=()=>own2x()?null:{product:MON.PID,title:'Double income forever',text:'Everything your works earns counts twice, for good – and no more full-screen ads. Bought once.'};
@@ -10150,7 +10159,7 @@ function save(){S.t=Date.now();
  let hearth=S.rj.hearth+RJ.pigAcc;for(const c of TORPS)hearth+=c.load;const hc=rjClosed()&&era()<7?0:hearthCap();while(hearth>hc+PIG_T*.5){if(era()>=8){/* Phase 5: liquid steel / plates beyond the outlet: ingots */hearth-=IT();piles.ingot.push(packIt({k:'ingot',t:IT(),q:1}))}else{hearth-=PIG_T;piles.pig.push(packIt({k:'pig',t:PIG_T,q:1}))}}
  const fch=F.ch?(F.ch.hm!=null?F.ch.s+F.ch.hm:F.ch.done?0:F.ch.amt):0;
  const out=Object.assign({},S,{pp:{x:Math.round(P.x),y:Math.round(P.y),stack:P.stack.map(packS)},piles,nodes,store,cash,kok,F:{bath:(F.state==='tapping'?max(0,F.bath-F.tapAmt):F.bath)+(F.hmCh?F.hmCh.amt:0),solid:F.solid+fch,scIn:F.state==='tapping'?0:F.scIn+(F.ch&&F.ch.hm!=null?F.ch.s:0),hmIn:F.state==='tapping'?0:F.hmIn+(F.ch&&F.ch.hm!=null?F.ch.hm:0)+(F.hmCh?F.hmCh.amt:0)}/* a save during tapping stores the bath after the tap, so the new heat starts with nothing charged */,rj:{ore:S.rj.ore,hearth:max(0,hearth)},torp:[]});
- try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}grimeSave()}
+ try{const js=JSON.stringify(out);localStorage.setItem(KEY,js);if(Date.now()-_bakT>6e5)backupSave(js)}catch(e){}grimeSave()}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
 setInterval(save,15000);/* (12.12, 18.12) the app put away or interrupted = silence. A phone call does not always hide the page: on Android the call screen
@@ -10230,7 +10239,7 @@ window.__smelt={devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedT
  /* Phase 6 */NE,NEG,neRates,neSell,neOut,neVal,neStatus,neUrgent,neSolids,bandOn,spaceOn,WHS,P6_PH,CARRY,ECARD,MN,MEDG,
  /* Phase 3 */shK,defRate,shState,co2t,greenK,cuPct,cuK,twinK,p3K,EL,P3,elRate,bufCap,elDiv,elOn,newOrder,updOrders,ordSold,OCK,ordOn,dhInc,slagK,mkBil,itemVal,hssK,robRate,p3Hit,ordCard,ct:CTAPI});
 /* ---------- What's new (v7.15.0, 18.12 – short and without spoilers, as Ørjan wants) ---------- */
-const WN_ID='7.16.5',WN_LINES=['Rebalanced late game.']
+const WN_ID='7.16.6',WN_LINES=['Bug fixes.']
 function whatsNew(){if(S.wn===WN_ID)return;if(!S.heats&&!S.ph){S.wn=WN_ID;save();return}
  let n=0;const go=()=>{if(S.wn===WN_ID)return;if((G.modal||(window.Studio&&Studio.ads&&Studio.ads.busy))&&n++<40){setTimeout(go,1500);return}
   S.wn=WN_ID;save();showModal("What's new",'<ul style="margin:.3em 0 0;padding-left:1.2em;text-align:left">'+WN_LINES.map(l=>'<li style="margin:.35em 0">'+l+'</li>').join('')+'</ul>','OK',()=>{},true);$('modal').classList.remove('start')};
