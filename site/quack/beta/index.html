@@ -651,7 +651,7 @@ function defaultSave(){
   return { v: 1, chips: 0, shop: {}, ducks: { sunny: true }, sel: 'sunny', heat: 0, maxHeat: 0,
     stage: 0, stageMax: 0, stageRec: {}, trueWins: 0, medals: {}, cosm: { medal: false, wear: true }, seen: {},
     stats: { kills: 0, runs: 0, wins: 0, bestTime: 0, bestLevel: 0, bestKills: 0, bosses: {}, evolved: 0, byType: {}, chipsTotal: 0, playTime: 0 },
-    settings: { sound: true, music: true, shake: false, shakeMig: 0, nums: true, follow: false, gfx: 'auto', ctrl: 'float', ctrlPos: 'center', ctrlSize: 'M' } };
+    settings: { sound: true, music: true, vib: true, shake: false, shakeMig: 0, nums: true, follow: false, gfx: 'auto', ctrl: 'float', ctrlPos: 'center', ctrlSize: 'M' } };
 }
 function mergeInto(base, o){
   if (!o || typeof o !== 'object') return base;
@@ -3223,7 +3223,7 @@ function bossDeath(e){
   burst(e.x, e.y, 46, ETYPES[e.type].col, 380, 10, 1.1);
   burst(e.x, e.y, 26, '#ffffff', 300, 8, 0.9);
   ringFx(e.x, e.y, 10, 380, 0.7, '#ffffff', 10);
-  run.bossKills[e.type] = 1;
+  vib('heavy'); run.bossKills[e.type] = 1;
   SAVE.stats.bosses[e.type] = (SAVE.stats.bosses[e.type] || 0) + 1; persist();
   e.air = false; e.jmp = null; e.alpha = 1; e.tongue = null; e.pull = 0;
   if (run.bossPull && run.bossPull.e === e) run.bossPull = null;
@@ -3260,6 +3260,10 @@ function bossDeath(e){
   }
 }
 
+// vibration (studio-kit 1.4.13): only in apps that have the plugin, and only when Vibration is on in Settings
+let vibHitAt = 0;
+function vib(k){ if (bot || !SAVE.settings.vib || !window.Studio || !Studio.haptic) return; try { Studio.haptic(k); } catch (e) {} }
+function vibHit(d){ const n = Date.now(); if (n - vibHitAt < 300) return; vibHitAt = n; vib(d >= player.maxHp * 0.15 ? 'medium' : 'light'); }
 function hurtPlayer(d, src, pierce){
   if (player.inv > 0 || !player.alive || run.won) return false;
   if (spongeBlock()) return false;
@@ -3268,7 +3272,7 @@ function hurtPlayer(d, src, pierce){
   player.hp -= d; player.inv = player.invHit; player.hurtT = 0.3; player.squash = 0.4;
   run.tookDamage += d; run.hits++;
   dmgNum(player.x, player.y - 20, d, false, '#ff5a5f');
-  Snd.play('hurt'); addShake(4);
+  Snd.play('hurt'); addShake(4); if (player.hp > 0) vibHit(d);
   burst(player.x, player.y, 6, '#ffd23f', 140, 5, 0.35);
   if (player.hp <= 0){
     if (run.revives > 0){
@@ -3280,7 +3284,7 @@ function hurtPlayer(d, src, pierce){
       eplist.length = 0;
     } else {
       player.hp = 0; player.alive = false; player.deadT = 0;
-      Snd.play('lose'); addShake(10);
+      Snd.play('lose'); addShake(10); vib('error');
       burst(player.x, player.y, 30, '#ffd23f', 260, 8, 0.9);
     }
   }
@@ -5144,7 +5148,7 @@ function openLevelUp(){
   }
   state = 'level'; releaseInput(); $('hint').classList.remove('show'); hintTimer = 0;
   run.pendingLv--;
-  Snd.play('level');
+  Snd.play('level'); vib('success');
   curOpts = opts;
   $('lvTitle').textContent = 'Level ' + run.level + '!';
   $('lvSub').textContent = run.pendingLv > 0 ? 'Choose one  (+' + run.pendingLv + ' more)' : 'Choose one';
@@ -6880,6 +6884,7 @@ if (TOUCH_ONLY) document.querySelectorAll('.kbnote').forEach(e => e.style.displa
 const SETTINGS = [
   ['sound', 'Sound effects', 'Squeaks, pops and splashes'],
   ['music', 'Music', 'Gentle bathtub tunes'],
+  ['vib', 'Vibration', 'Short buzz on hits, level ups and boss pops'],
   ['shake', 'Screen shake', 'Off when your device asks for reduced motion'],
   ['nums', 'Damage numbers', ''],
   ['follow', 'Mouse steering', 'Duck swims toward the mouse pointer']
@@ -6972,13 +6977,14 @@ function renderSettings(box, compact){
   }
   for (const [k, label, sub] of SETTINGS){
     if (k === 'follow' && TOUCH_ONLY) continue;
+    if (k === 'vib' && !(window.Studio && Studio.canHaptic && Studio.canHaptic())) continue;   // no switch where the phone or app version cannot vibrate
     if (compact && (k === 'follow' || k === 'nums')) continue;
     const r = document.createElement('div'); r.className = 'setrow';
     const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label;
     if (sub && !compact){ const s = document.createElement('small'); s.textContent = sub; l.appendChild(s); }
     const b = document.createElement('button'); b.className = 'tog'; b.setAttribute('aria-pressed', SAVE.settings[k] ? 'true' : 'false'); b.textContent = SAVE.settings[k] ? 'On' : 'Off';
     b.setAttribute('aria-label', label);
-    b.addEventListener('click', () => { SAVE.settings[k] = !SAVE.settings[k]; persist(); Snd.apply(); b.setAttribute('aria-pressed', SAVE.settings[k] ? 'true' : 'false'); b.textContent = SAVE.settings[k] ? 'On' : 'Off'; Snd.play('click'); });
+    b.addEventListener('click', () => { SAVE.settings[k] = !SAVE.settings[k]; persist(); Snd.apply(); if (k === 'vib') vib('medium'); b.setAttribute('aria-pressed', SAVE.settings[k] ? 'true' : 'false'); b.textContent = SAVE.settings[k] ? 'On' : 'Off'; Snd.play('click'); });
     r.appendChild(l); r.appendChild(b); box.appendChild(r);
   }
   // studio kit: anonymous play stats switch + Send feedback (main Settings screen only)
