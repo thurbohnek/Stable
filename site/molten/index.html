@@ -98,7 +98,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
 .plist{font-size:12px;color:var(--uidim);display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:4px 0 6px;font-variant-numeric:tabular-nums}.plist b{color:var(--ui);font-weight:700;text-align:right}.plist .lk{opacity:.45}
 /* (18.12) the menu ends above the bottom edge on every phone: its top sits under the safe area + 62px, so the height leaves room for both safe areas (on iPhone the last rows were below the screen and bounced back up) */
 #menu{max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 62px - 14px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.mrow .tg{min-width:96px}
+.mrow .tg{min-width:96px}.mnote2{display:block;font-size:11px;line-height:1.3;color:var(--uidim);margin-top:2px}
 #stats{font-size:12px;color:var(--uidim);line-height:1.6;padding:4px 0 6px}
 #stats b{color:var(--ui);font-weight:700}
 #modal{position:absolute;inset:0;background:rgba(5,7,10,.6);display:none;align-items:center;justify-content:center;z-index:6;padding:16px;box-sizing:border-box}
@@ -309,6 +309,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--focus)}
     <div class="mrow"><span data-i="Lyd">Lyd</span><button class="mbtn" id="mSound" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Maskinlyd og skritt">Maskinlyd og skritt</span><button class="mbtn" id="mAmb" type="button" aria-pressed="true">På</button></div>
     <div class="mrow"><span data-i="Vibrasjon">Vibrasjon</span><button class="mbtn" id="mVib" type="button" aria-pressed="true">På</button></div>
+    <div class="mrow"><span><span data-i="Strømsparing">Strømsparing</span><small class="mnote2" data-i="30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.">30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.</small></span><button class="mbtn" id="mSave" type="button" aria-pressed="false">Av</button></div>
     <div class="mrow" id="mStatsRow" hidden><span data-i="Del anonym spillstatistikk">Del anonym spillstatistikk</span><button class="mbtn" id="mStats" type="button" aria-pressed="true">På</button></div>
     <div class="mrow" id="mCloudRow" hidden><span>Backup &amp; restore code</span><button class="mbtn" id="mCloud" type="button">Open</button></div>
     <div class="mrow" id="mFbRow" hidden><span data-i="Tilbakemelding">Tilbakemelding</span><button class="mbtn" id="mFb" type="button" data-i="Send">Send</button></div>
@@ -1667,33 +1668,41 @@ let FLPLT=null,FLPK='';
 function flowPulse(){FLOW.chk-=1/60;if(FLOW.chk<=0){FLOW.chk=1;if(flowKey()!==FLOW.key){FLOW.key='';bakeFloor()}}
  if(!(FUT()&&FUTOK)||RM||END.on)return;const g=ctx;
  const pk=FLOW.key+':'+(S.clr?Object.keys(S.clr).join(''):'');if(pk!==FLPK){FLPK=pk;FLPLT=[];for(const z of ZONES)if(zoneShown(z)){const p=zonePlate0(z);FLPLT.push([p.x-8,p.y-8,p.x+plateW(p)+8,p.y+p.h+8])}}
- g.save();g.globalCompositeOperation='lighter';
+ const Q=[];
  for(const f of FLOW.paths){if(!f.m)continue;const sp=240,v=110,n=Math.ceil(f.L/sp);for(let i=0;i<n;i++){const d=((T*v)+i*sp)%(n*sp);if(d>f.L)continue;const q=flowAt(f,d);if(!q||!inView(q.x,q.y,20))continue;
   let hid=false;for(const r of FLPLT)if(q.x>r[0]&&q.x<r[2]&&q.y>r[1]&&q.y<r[3]){hid=true;break}if(hid)continue;
-  g.fillStyle='rgba(79,216,255,.28)';SK.circ(g,q.x,q.y,9);g.fill();g.fillStyle='rgba(220,250,255,.85)';SK.circ(g,q.x,q.y,3.2);g.fill()}}
- g.restore()}
+  Q.push(q)}}
+ if(Q.length)gbLate(Q.map(q=>[q.x-10,q.y-10,q.x+10,q.y+10]),()=>{g.save();g.globalCompositeOperation='lighter';for(const q of Q){g.fillStyle='rgba(79,216,255,.28)';SK.circ(g,q.x,q.y,9);g.fill();g.fillStyle='rgba(220,250,255,.85)';SK.circ(g,q.x,q.y,3.2);g.fill()}g.restore()})}
 Object.assign(EN,{'RYDDET TOMT':'CLEARED SITE','Ryddet tomt':'Cleared site',
  'Her sto et gammelt anlegg. Det er revet og tomta er ryddet – gress, trær og benker i stålverkets tid, et solcellefelt i framtida. Ingenting går her nå.':'An old plant stood here. It was taken down and the plot tidied up – lawn, trees and benches in the steelworks days, a solar field in the future. Nothing runs here now.',
  'De gamle ovnene er demontert – tomtene er ryddet · +{0} t skrap':'The old furnaces were dismantled – the plots are now cleared sites · +{0} t scrap',
  'Innbetalt til riving tilbake · +{0}':'Paid back for demolition · +{0}'});
 
 /* ---------- audio ---------- */
-const AU={ac:null,m:null,roar:null,lastCoin:0,nb:null};
+const AU={ac:null,m:null,roar:null,lastCoin:0,nb:null,idle:false,want:false,rT:-1e9,sT:0};
+/* (23.12, battery) a running AudioContext keeps the phone's audio hardware and a real-time thread awake even when every gain is 0.
+   auSync is the one place that decides: it runs only while the app is in front (AU.hold, 6_main), the sound is on, and there is
+   something to hear (AU.idle: Ambience off or Mars, and no effect for 10 s – the next effect wakes it, see auOK). */
+function auSync(){const ac=AU.ac;if(!ac)return;try{const off=AU.hold||S.mute;
+ if(off||AU.idle){if(off&&AU.m){AU.m.gain.cancelScheduledValues(0);AU.m.gain.setValueAtTime(0,ac.currentTime)}if(ac.state!=='suspended')ac.suspend().catch(()=>{});return}
+ AU.rT=performance.now();ac.resume().then(()=>{if(AU.m&&AU.ac===ac&&!AU.hold&&!S.mute)AU.m.gain.setTargetAtTime(.7,ac.currentTime,.08)}).catch(()=>{})}catch(e){}}
+/* may an effect play now? Wakes an idle context. While it is stopped its clock stands still: effects would pile up and all go off at once later */
+function auOK(){const ac=AU.ac;if(!ac||S.mute||AU.hold)return false;const n=performance.now();AU.sT=n;if(AU.idle){AU.idle=false;auSync()}return ac.state==='running'||n-AU.rT<400}
 function initAudio(){
  if(AU.hold&&AU.wake)AU.wake();
- if(AU.ac){if(AU.hold)return;if(AU.ac.state!=='running')AU.ac.resume().then(()=>{if(AU.m&&!AU.hold)AU.m.gain.setTargetAtTime(S.mute?0:.7,AU.ac.currentTime,.08)}).catch(()=>{});return}
- if(AU.hold)return;
+ if(AU.ac){if(AU.ac.state!=='running'&&!AU.hold&&!S.mute&&!AU.idle)auSync();return}
+ /* sound off or away: made later, when it is needed (setLoops) */AU.want=true;if(AU.hold||S.mute)return;
  /* (19.12, a player listening to Spotify) the game's sound mixes with other apps' music instead of stopping it:
     'ambient' audio session (WebKit/iOS 16.4+; ignored where not supported) – set before the AudioContext is made */
  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
- try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;if(AU.onCtx)AU.onCtx(ac);
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();AU.ac=ac;AU.idle=false;AU.rT=AU.sT=performance.now();if(AU.onCtx)AU.onCtx(ac);
   AU.m=ac.createGain();AU.m.gain.value=S.mute?0:.7;AU.m.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=nb;
-  const n2=ac.createBufferSource();n2.buffer=nb;n2.loop=true;n2.playbackRate.value=.7;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;AU.roar=ac.createGain();AU.roar.gain.value=0;n2.connect(bp);bp.connect(AU.roar);AU.roar.connect(AU.m);n2.start();
+  const n2=ac.createBufferSource();n2.buffer=nb;n2.loop=true;n2.playbackRate.value=.7;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;AU.roar=ac.createGain();AU.roar.gain.value=0;AU.rv=ambGate(n2,bp);bp.connect(AU.roar);AU.roar.connect(AU.m);n2.start();
   /* the furnace's arc hum and crackle are part of the positional machine layer now (2s_sound.js) */ambInit(ac);
  }catch(e){AU.ac=null}}
-function blip(f0,f1,d,type,v,delay){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
-function noise(d,f,v,q){if(!AU.ac||S.mute)return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
+function blip(f0,f1,d,type,v,delay){if(!auOK())return;try{const ac=AU.ac,t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(20,f1),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(d,f,v,q){if(!auOK())return;try{const ac=AU.ac,t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=AU.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(AU.m);s.start(t,Math.random());s.stop(t+d+.02)}catch(e){}}
 function sfx(n,k){if(G.mrMute)return;/* (5n) the works on Earth is not heard on the Moon */k=k||0;switch(n){
  case'pop':blip(380+k*45,760+k*45,.07,'sine',.16);break;
  case'drop':blip(240,130,.08,'square',.05);noise(.06,1200,.08,2);break;
@@ -1706,10 +1715,13 @@ function sfx(n,k){if(G.mrMute)return;/* (5n) the works on Earth is not heard on 
  case'level':[392,523,659,784].forEach((f,i)=>blip(f,f*1.01,.2,'sine',.12,i*.09));break;
  case'mile':[523,659,784,1047,1319].forEach((f,i)=>blip(f,f,.22,'triangle',.13,i*.08));break}}
 /* the tapping / ingot-pouring roar near the player (an event, not ambience); then the machine ambience and footsteps (2s_sound.js) */
-function setLoops(){if(!AU.ac)return;const t=AU.ac.currentTime;let roar=0;
+function setLoops(){if(!AU.ac){if(AU.want&&!S.mute&&!AU.hold)initAudio();return}
+ if(S.mute!==AU.mu){AU.mu=S.mute;auSync()}if(S.mute||AU.hold)return;
+ if(!AU.idle&&AMB.duck===0&&!AU.rv.on&&performance.now()-AU.sT>1e4){AU.idle=true;auSync()}
+ const t=AU.ac.currentTime;let roar=0;
  {const d=hyp(P.x-F.x,P.y-F.y),k=clamp(1.2-d/700,0,1);if(F.state==='tapping'&&F.tapT>.6&&F.tapT<3.4)roar=.32*k;if(PIT.state==='pour'){const d2=hyp(P.x-POS.pit.x,P.y-POS.pit.y);roar=max(roar,.26*clamp(1.2-d2/600,0,1))}}
- if(S.mute||G.mars)roar=0;
- AU.roar.gain.setTargetAtTime(roar,t,.15);ambFrame()}
+ if(G.mars)roar=0;
+ if(roar>0&&AU.idle){AU.idle=false;auSync()}ambPut(AU.rv,AU.roar.gain,roar,t,.15);ambFrame()}
 const buzz=ms=>{if(!S.vib||G.mrMute)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 
@@ -2236,14 +2248,22 @@ function p5Floor(f){const rl=(x0,y0,x1,y1)=>{f.fillStyle='#2b2620';if(y0===y1){f
    Short sounds (mill stands, steam puffs, crane bells, clanks, footsteps) are envelopes scheduled on their own shared voice.
    Era character: up to 1910 steam, bells and clanks; 1960–2035 electric hum, buzzers and beeps; from 2040 (era 8) quieter,
    cleaner sine tones. Everything runs through AMB.bus (the menu's Ambience switch, ducked under modals, the map and the menu)
-   into the master gain AU.m (Sound on/off); the whole context is suspended while the app is hidden (6_main). */
+   into the master gain AU.m (Sound on/off); the whole context is suspended while the app is hidden, the sound is off or there is
+   nothing to hear (auSync in 2_gfx). A voice that is silent is unplugged at its source (ambGate/ambPut), so its filter, gain
+   and pan cost nothing: Web Audio works out every connected node 375 times a second, also at gain 0. */
+/* a gate between a source and its filter: on(true) plugs the source in, on(false) unplugs it */
+function ambGate(src,to){return{on:false,z:0,set(v){if(v===this.on)return;this.on=v;try{v?src.connect(to):src.disconnect(to)}catch(e){}}}}
+/* a gain that follows g with time constant tc; unplugged when it has been 0 for a second (or 9 tc). A voice at rest gets no events */
+function ambPut(gt,gain,g,t,tc){if(g>0){gt.z=0;gt.set(true)}else{if(!gt.on)return false;if(!gt.z)gt.z=t;else if(t-gt.z>max(1,9*tc)){gt.set(false);gain.cancelScheduledValues(0);gain.setValueAtTime(0,t);return false}}
+ gain.setTargetAtTime(g,t,tc);return true}
 const AMB={bus:null,v:null,acc:0,last:0,cr:{},ec:-1,stP:null,stH:new WeakMap(),hT:0,ev:{},mill:-1,puff:0,log:null,nodes:0};
 /* base level of each continuous voice at full strength (before AU.m 0.7) */
+const AMBH=['thump','bell','step','hstep'];
 const AMBV={roar:.085,crack:.055,hum:.05,rumble:.11,hiss:.022,whine:.016};
 function ambInit(ac){try{
  const bus=ac.createGain();bus.gain.value=S.ambOff?0:1;bus.connect(AU.m);AMB.bus=bus;
  const pan=g=>{if(ac.createStereoPanner){const p=ac.createStereoPanner();g.connect(p);p.connect(bus);return p}g.connect(bus);return null};
- const voice=(src,ft,f,q)=>{const fl=ac.createBiquadFilter();fl.type=ft;fl.frequency.value=f;fl.Q.value=q||.7;const g=ac.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);return{fl,g,pn:pan(g),src,t:0}};
+ const voice=(src,ft,f,q)=>{const fl=ac.createBiquadFilter();fl.type=ft;fl.frequency.value=f;fl.Q.value=q||.7;const g=ac.createGain();g.gain.value=0;fl.connect(g);return{fl,g,pn:pan(g),src,t:0,gt:ambGate(src,fl),off:0}};
  const nz=r=>{const s=ac.createBufferSource();s.buffer=AU.nb;s.loop=true;s.playbackRate.value=r;s.start(0,Math.random()*1.5);return s};
  const V={};
  V.roar=voice(nz(.7),'bandpass',380,.7);
@@ -2260,15 +2280,16 @@ function ambInit(ac){try{
  {const mix=ac.createGain(),o1=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();o1.type='triangle';o2.type='sine';o1.frequency.value=1200;o2.frequency.value=3300;g2.gain.value=.3;
   o1.connect(mix);o2.connect(g2);g2.connect(mix);o1.start();o2.start();V.bell=voice(mix,'lowpass',5000,.5);V.bell.o=[o1,o2]}
  V.step=voice(nz(1),'bandpass',800,1);V.hstep=voice(nz(.9),'bandpass',900,1);
- AMB.v=V;AMB.ec=-1;AMB.cr={};AMB.stP=null}catch(e){AMB.v=null}}
+ AMB.v=V;AMB.duck=-1;AMB.ec=-1;AMB.cr={};AMB.stP=null}catch(e){AMB.v=null}}
 /* era character: 0 = steam (1880/1910), 1 = electric (1960–2035), 2 = future (2040+) */
 function ambEra(){const e=era(),c=e>=8?2:e>=2?1:0;if(c===AMB.ec)return c;AMB.ec=c;const V=AMB.v;try{
  const[o1,o2]=V.hum.o;if(c===2){o1.type='sine';o2.type='sine';o1.frequency.value=110;o2.frequency.value=220}else{o1.type='sawtooth';o2.type='square';o1.frequency.value=50;o2.frequency.value=100}
  V.whine.o[0].type=c===2?'sine':c===0?'square':'sawtooth'}catch(e){}return c}
 /* an envelope on a shared event voice (rate-limited per voice, so a burst never piles up) */
 function ambHit(k,p,peak,dec,f,q,ft,dl){const v=AMB.v[k],ac=AU.ac,t=ac.currentTime+(dl||0);if(!dl&&t-v.t<.05)return;v.t=t;
- try{const g=v.g.gain;g.cancelScheduledValues(t);g.setTargetAtTime(peak,t,.003);g.setTargetAtTime(0,t+.01,dec);
+ try{v.gt.set(true);v.off=t+.1+dec*9;/* unplugged again when the hit has died away (ambRest) */const g=v.g.gain;g.cancelScheduledValues(t);g.setTargetAtTime(peak,t,.003);g.setTargetAtTime(0,t+.01,dec);
   if(ft&&v.fl.type!==ft)v.fl.type=ft;if(f)v.fl.frequency.setValueAtTime(f,t);if(q)v.fl.Q.setValueAtTime(q,t);if(v.pn)v.pn.pan.setValueAtTime(p,t)}catch(e){}}
+function ambRest(t){const V=AMB.v;for(const k of AMBH){const v=V[k];if(v.gt.on&&t>v.off){v.gt.set(false);try{v.g.gain.cancelScheduledValues(0);v.g.gain.setValueAtTime(0,t)}catch(e){}}}}
 /* the camera is the listener: 0…1 by distance, and a pan by screen position */
 function ambAt(x,y,R){const vw=cssW/zoom,d=hyp(x-cam.x,y-cam.y),r=(R||1)*(420+.45*vw),a=clamp(1-d/r,0,1);return[a*a,clamp((x-cam.x)/(vw*.5),-1,1)*.55]}
 /* nearest point of a polyline to the camera */
@@ -2290,8 +2311,9 @@ function ambSteps(c){const V=AMB.v;if(!V)return;
 /* every frame from setLoops: steps, and the machine layer at most ~14 times a second */
 function ambFrame(){if(!AU.ac||!AMB.v||S.mute)return;const now=performance.now(),dt=AMB.last?min(.25,(now-AMB.last)/1000):0;AMB.last=now;
  const duck=S.ambOff||G.mars?0:(G.modal||G.mapOn||menu.classList.contains('on')||END.on)?.4:1;
- if(duck!==AMB.duck){AMB.duck=duck;try{AMB.bus.gain.setTargetAtTime(duck,AU.ac.currentTime,.25)}catch(e){}}
- if(!duck)return;const c=ambEra();ambSteps(c);AMB.acc+=dt;if(AMB.acc<.07)return;const tdt=AMB.acc;AMB.acc=0;ambTick(c,tdt)}
+ if(duck!==AMB.duck){AMB.duck=duck;AU.sT=now;/* time to ring out before the context may rest */try{AMB.bus.gain.setTargetAtTime(duck,AU.ac.currentTime,.25)}catch(e){}}
+ if(!duck){/* off: let the voices ring out, then unplug them */if(AU.idle)return;const t=AU.ac.currentTime;for(const k in AMBV)ambPut(AMB.v[k].gt,AMB.v[k].g.gain,0,t,.15);ambRest(t);return}
+ if(AU.idle){AU.idle=false;auSync()}const c=ambEra();ambSteps(c);AMB.acc+=dt;if(AMB.acc<.07)return;const tdt=AMB.acc;AMB.acc=0;ambTick(c,tdt)}
 function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
  const A={};for(const k in AMBV)A[k]={e:0,p:0,f:0,w:0};
  const put=(k,x,y,lv,f,R)=>{if(!(lv>0))return 0;const[a,p]=ambAt(x,y,R),v=lv*a;if(v<.002)return v;const q=A[k];q.e+=v*v;q.p+=p*v;q.f+=(f||0)*v;q.w+=v;return v};
@@ -2347,8 +2369,9 @@ function ambTick(c,tdt){const V=AMB.v,ac=AU.ac,t=ac.currentTime,e=era();
  const fut=c===2?.6:1,log=AMB.log?{t:+T.toFixed(2),x:Math.round(cam.x),y:Math.round(cam.y)}:null;
  for(const k in AMBV){const q=A[k],v=V[k];let g=q.w>0?AMBV[k]*min(1,Math.sqrt(q.e))*(k==='hum'||k==='whine'?1:fut):0;
   if(k==='crack')g=g>0?(Math.random()<.35?g:g*.15):0;
-  try{v.g.gain.setTargetAtTime(g,t,k==='crack'?.02:.15);if(q.w>0){if(v.pn)v.pn.pan.setTargetAtTime(q.p/q.w,t,.2);if(k!=='crack'&&q.f>0)v.fl.frequency.setTargetAtTime(q.f/q.w,t,.2);if(k==='whine')v.o[0].frequency.setTargetAtTime(q.f/q.w*.5,t,.25)}}catch(e){}
+  try{if(ambPut(v.gt,v.g.gain,g,t,k==='crack'?.02:.15)&&q.w>0){if(v.pn)v.pn.pan.setTargetAtTime(q.p/q.w,t,.2);if(k!=='crack'&&q.f>0)v.fl.frequency.setTargetAtTime(q.f/q.w,t,.2);if(k==='whine')v.o[0].frequency.setTargetAtTime(q.f/q.w*.5,t,.25)}}catch(e){}
   if(log)log[k]=+g.toFixed(4)}
+ ambRest(t);
  if(log){AMB.log.push(log);if(AMB.log.length>4000)AMB.log.shift()}}
 /* Phase 6: strip casting + endless rolling, maglev terminal, spaceport launches, Moon base, asteroid refinery, solar mirrors
    (geometry NEG and state NE in 5g_new_eras.js; the space plants are heard when the camera looks at them, or at their hologram tables) */
@@ -3817,7 +3840,7 @@ function update(dt){
  setLoops();
  if(tOn>0){tOn-=dt;if(tOn<=0)$('toast').classList.remove('on')}else if(qT.length&&tOn<=0&&!G.modal&&!(ecT>0)){const e=$('toast'),[m,b]=qT.shift();e.textContent=m;e.classList.toggle('big',b);e.classList.add('on');tOn=b?2.6:2.2}
  if(ecT>0){ecT-=dt;if(ecT<=0){ecT=0;$('eracard').classList.remove('on')}}
- hud();if(G.mapOn){G.mapT=(G.mapT||0)+dt;if(G.mapT>1){G.mapT=0;renderMap()}}
+ hud(1);if(G.mapOn){G.mapT=(G.mapT||0)+dt;if(G.mapT>1){G.mapT=0;renderMap()}}
  if(INFO.on){INFO.t+=dt;if(INFO.t>1){INFO.t=0;refreshInfo()}}
 }
 function checkLevel(){let n=0;while(S.lvE>=LVL_T(S.lvl)&&n<5){const b=dfl(Math.round(LVL_T(S.lvl)*.1));S.lvl++;n++;S.money+=b;
@@ -3930,7 +3953,9 @@ function goal(skipStand){const pg=phaseGoal();if(!skipStand&&S.ph>=BUILDS.length
 let gCache={},lastHud={},hudT=0;
 function setT(id,v,html){if(lastHud[id]===v)return;lastHud[id]=v;if(html)$(id).innerHTML=v;else $(id).textContent=v}
 const focusName=()=>{const k=S.ph?BUILDS[S.ph-1].sn:'Masovn og Bessemer';return t_(EN['fase§'+k]!=null?'fase§'+k:k)};/* the phase chip may use a shorter English name */
-function hud(){if(G.mars){mrHud();return}const mvT=NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
+/* live = called every frame: the money figure is then written at most 15 times a second (each new text makes the browser lay out and paint the chip) */
+let mvAt=0;
+function hud(live){if(G.mars){mrHud();return}const pn=performance.now(),keep=live&&pn-mvAt<65&&lastHud.mv!=null&&lastHud.mv!=='';if(!keep)mvAt=pn;const mvT=keep?lastHud.mv:NO_()?fmt(S.money):'$'+fmt(S.money);setT('mv',mvT);{const lg=NO_()?mvT.length>4:mvT.length>=4;if(lastHud.mlong!==lg){lastHud.mlong=lg;$('money').classList.toggle('long',lg)}}setT('cv',t_('Fase {0} · Nivå {1}',S.ph+1,S.lvl+1));setT('pv',focusName());
  /* a long money figure must not squeeze the phase chip into "…": shrink the money chip instead */
  if(hudT<=1){const cvE=$('cv');try{if(cvE.scrollWidth>cvE.clientWidth+1&&!lastHud.tight){lastHud.tight=mvT.length;$('money').classList.add('tight')}else if(lastHud.tight&&mvT.length<lastHud.tight){lastHud.tight=0;$('money').classList.remove('tight')}}catch(e){}}
  const a=S.lvl?LVL_T(S.lvl-1):0,b=LVL_T(S.lvl),pr=clamp((S.lvE-a)/(b-a),0,1);const w=Math.round(pr*100)+'%';if(lastHud.lw!==w){lastHud.lw=w;$('lvb').style.width=w}
@@ -4236,7 +4261,7 @@ function endShowCard(){if(END.card)return;END.card=true;try{
  $('enKeep').textContent=t_('Fortsett');$('enNew').textContent=t_('Nytt verk');$('enNew').disabled=g<1;
  $('enSkip').style.visibility='hidden';$('enCard').classList.add('on');$('ending').classList.add('card')}catch(e){}}
 function endClose(){END.on=false;END.card=false;zoom=BZ*UZ;G.free=false;try{$('ending').classList.remove('on','card');$('enCard').classList.remove('on');$('stage').classList.remove('cine');$('enSkip').style.visibility=''}catch(e){}}
-function endTick(dt){try{$('mEndRow').hidden=!S.endSeen}catch(e){}
+function endTick(dt){if(lastHud.en!==!!S.endSeen){lastHud.en=!!S.endSeen;try{$('mEndRow').hidden=!S.endSeen}catch(e){}}
  if(!END.on){if(endDone()&&!S.endSeen&&!G.mars&&G.mode==='play'&&!G.modal&&!G.mapOn&&!G.crane){let busy=false;try{busy=$('eracard').classList.contains('on')}catch(e){}
    if(!busy){G.endW=(G.endW||0)+dt;if(G.endW>40)startEnding()}}return}
  END.t+=dt;const i=min(ERA.length-1,floor(END.t/END_ERA));
@@ -5450,17 +5475,57 @@ function drawTwin(){if(LOOK&&LK.drawTwin&&!LKX.drawTwin)return LK.drawTwin();if(
 /* is a pinch / wheel zoom going on? (sprites that depend on the zoom wait until it stands still) */
 const PLR={t:-1e9,r:null,c:null};
 const ZC={z:0,t:0};const zoomCalm=()=>performance.now()-ZC.t>250;
-function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){mrDraw();return}
+/* (23.12, battery) THE GROUND IN ONE PICTURE. Floor, dirt, debris and the still shadows are three to four pictures as big as the screen on
+   top of each other. While GB.L is a list, those layers put their blits in it (gbPut) instead of drawing; gbFlush() draws them. When two
+   frames in a row ask for exactly the same (the camera stands, nothing was baked), they are pressed into one canvas of the screen's
+   size, and from then on that one is drawn. Any other picture, version, place or zoom = the layers are drawn one by one again.
+   What moves between the layers (puddles, wet floor, hot beads, the flow line's pulses) is handed over with gbLate(boxes, fn): it is drawn
+   at its place in the order. Over the finished picture only its boxes are painted anew, layer by layer from the floor up.
+   item: [image|null, version, 1 = device pixels, smoothing, sx,sy,sw,sh, dx,dy,dw,dh, colour] */
+const GB={L:null,D:[],P:null,tr:null,cv:null,q:null,op:0,k:0,ok:0,hit:0,miss:0,off:0};
+function gbPut(im,ver,dev,sm,sx,sy,sw,sh,dx,dy,dw,dh,col){if(sw>0&&sh>0||!im)GB.L.push([im,ver,dev,sm,sx,sy,sw,sh,dx,dy,dw,dh,col])}
+/* D: what was handed over, H: only this box (device pixels) */
+function gbRun(q,L,t,D,H){let dev=0,d=0;const sm=q.imageSmoothingEnabled,W=()=>{q.setTransform(t.a,t.b,t.c,t.d,t.e,t.f);dev=0};W();
+ for(let i=0;i<=L.length;i++){if(D)while(d<D.length&&D[d].m<=i){W();q.imageSmoothingEnabled=sm;D[d++].f()}if(i===L.length)break;const a=L[i];
+  if(H){const k=a[2]?1:t.a,X=a[2]?a[8]:a[8]*k+t.e,Y=a[2]?a[9]:a[9]*k+t.f;if(X>H[2]||Y>H[3]||X+a[10]*k<H[0]||Y+a[11]*k<H[1])continue}
+  if(a[2]!==dev){if(a[2]){q.setTransform(1,0,0,1,0,0);dev=1}else W()}
+  if(!a[0]){q.fillStyle=a[12];q.fillRect(a[8],a[9],a[10],a[11]);continue}q.imageSmoothingEnabled=!!a[3];try{q.drawImage(a[0],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11])}catch(e){}}
+ q.imageSmoothingEnabled=sm;W()}
+/* op: the list starts with the floor and covers the whole screen; else it is a see-through layer over what is drawn already */
+const gbStart=op=>{GB.L=[];GB.op=op;GB.D.length=0};
+function gbLate(H,f){if(!GB.L){f();return}if(!GB.op){gbFlush();f();return}GB.D.push({m:GB.L.length,H,f})}
+function gbFlush(){const L=GB.L;if(!L)return;GB.L=null;const D=GB.D.length?GB.D.splice(0):null;if(!L.length||!ctx.getTransform)return;const t=ctx.getTransform();if(!t||t.a==null)return;const p=GB.P,o=GB.tr,op=GB.op,r=v=>Math.round(v*16),W=cv.width,Hh=cv.height;
+ let same=!GB.off&&!!p&&p.length===L.length&&o.op===op&&o.a===t.a&&r(o.e)===r(t.e)&&r(o.f)===r(t.f)&&o.w===W&&o.h===Hh;
+ for(let i=0;same&&i<L.length;i++){const a=L[i],b=p[i];for(let k=0;k<13;k++)if(a[k]!==b[k]){same=false;break}}
+ if(!same){GB.P=L;GB.tr={a:t.a,e:t.e,f:t.f,op,w:W,h:Hh};GB.k=GB.ok=0;GB.miss++;gbRun(ctx,L,t,D);return}
+ /* the boxes to paint anew; many or big ones: then rather everything */let B=[],ar=0;if(D){for(const e of D){let q=e.H.map(h=>[max(0,floor(h[0]*t.a+t.e)),max(0,floor(h[1]*t.a+t.f)),min(W,Math.ceil(h[2]*t.a+t.e)),min(Hh,Math.ceil(h[3]*t.a+t.f))]).filter(h=>h[2]>h[0]&&h[3]>h[1]);
+   if(q.length>8)q=[q.reduce((a,b)=>[min(a[0],b[0]),min(a[1],b[1]),max(a[2],b[2]),max(a[3],b[3])])];B=B.concat(q)}for(const b of B)ar+=(b[2]-b[0])*(b[3]-b[1]);if(ar>W*Hh*.35){gbRun(ctx,L,t,D);return}}
+ if(!GB.ok){if(++GB.k<2){gbRun(ctx,L,t,D);return}
+  if(!GB.cv||GB.cv.width!==W||GB.cv.height!==Hh||GB.cop!==op){if(GB.cv)GB.cv.width=GB.cv.height=1;const c=GB.cv=document.createElement('canvas');c.width=W;c.height=Hh;GB.cop=op;GB.q=c.getContext('2d',{alpha:!op})}
+  const q=GB.q;if(!q){GB.off=1;gbRun(ctx,L,t,D);return}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,Hh);gbRun(q,L,t);GB.ok=1}
+ GB.hit++;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GB.cv,0,0);ctx.restore();
+ for(const b of B){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();gbRun(ctx,L,t,D,b);ctx.restore()}}
+function gbFree(){if(GB.cv){GB.cv.width=GB.cv.height=1;GB.cv=GB.q=null}GB.P=null;GB.k=GB.ok=0}
+try{window.__ground=GB}catch(e){}/* test hook: .off = 1 draws the layers one by one, .hit / .miss count */
+/* what lies outside the works' floor (and a hair under its edge) */
+function gbBack(put){const m=12/zoom,x0=cam.x-cssW/2/zoom-m,x1=cam.x+cssW/2/zoom+m,y0=cam.y-cssH/2/zoom-m,y1=cam.y+cssH/2/zoom+m,yb=min(WH,WHM);
+ if(x0<WXL)put(x0,y0,min(x1,WXL+4)-x0,y1-y0);if(x1>WW)put(max(x0,WW-4),y0,x1-max(x0,WW-4),y1-y0);if(y0<0)put(x0,y0,x1-x0,min(y1,4)-y0);if(y1>yb)put(x0,max(y0,yb-4),x1-x0,y1-max(y0,yb-4))}
+/* the floor's cells (5q) as blits; the same rule for the extra pixel as in flDraw */
+function gbFloor(x0,y0,x1,y1){if(!FLJ.ready||!LFT[lfMat()]&&FLC.size===0)return false;const C1=flCells().filter(a=>a[1]<x1&&a[1]+a[3]>x0&&a[2]<y1&&a[2]+a[4]>y0);for(const a of C1)if(!FLC.get(a[0]))return false;
+ for(const a of C1){const c=FLC.get(a[0]),w=a[3]<FLW||a[1]+a[3]===WW?a[3]:c.w,h=a[4]<FLH||a[2]+a[4]===WHM||a[2]+a[4]===WH?a[4]:c.h;gbPut(c.cv,c.gen,0,1,0,0,w,h,a[1],a[2],w,h)}
+ if(WXL>x0)gbPut(null,0,0,1,0,0,0,0,x0,y0,min(x1,WXL)-x0,y1-y0,'#14181f');return true}
+function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4);else if(MR_.tr&&!MR_.tr.to)flPump(12);if(zoom!==ZC.z){ZC.z=zoom;ZC.t=performance.now()}if(G.mars){if(GB.cv)gbFree();mrDraw();return}
  VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;
- ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the floor does not cover the whole screen */if(!LOOK||VX0<WXL||VX1>WW||VY0<0||VY1>min(WH,WHM)){ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the floor does not cover the whole screen */if(!LOOK){ctx.fillStyle=C.frame;ctx.fillRect(0,0,cssW,cssH)}
  ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);DIRT_W=1;/* 5k: world pass */
  const sx0=clamp(VX0,WX0,WW),sy0=clamp(VY0,0,WH),sx1=clamp(VX1,WX0,WW),sy1=clamp(VY1,0,WH);
- {const ya=min(sy1,WHM);if(LOOK){if(sx1>sx0&&sy1>sy0)flDraw(sx0,sy0,sx1,sy1)}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
+ {const ya=min(sy1,WHM);if(LOOK){const on=sx1>sx0&&sy1>sy0;GB.L=null;if(on&&(!FUT()||VY1<WHM)){/* (the future eras too, where the band below the works is out of sight) */gbStart(1);gbBack((x,y,w,h)=>gbPut(null,0,0,1,0,0,0,0,x,y,w,h,C.frame));if(!gbFloor(sx0,sy0,sx1,sy1))GB.L=null}
+   if(!GB.L){gbBack((x,y,w,h)=>{ctx.fillStyle=C.frame;ctx.fillRect(x,y,w,h)});if(on)flDraw(sx0,sy0,sx1,sy1)}}else if(sx1>sx0&&ya>sy0){if(FT.length){for(const t of FT){const tx0=WX0+t.x0/FS,tx1=tx0+t.width/FS,a=max(sx0,tx0),b=min(sx1,tx1);if(b>a)ctx.drawImage(t,(a-tx0)*FS,sy0*FS,(b-a)*FS,(ya-sy0)*FS,a,sy0,b-a,ya-sy0)}}else ctx.drawImage(fc,(sx0-WX0)*FS,sy0*FS,(sx1-sx0)*FS,(ya-sy0)*FS,sx0,sy0,sx1-sx0,ya-sy0)}
   /* Phase 5: the plot column below 1560 */const xb=min(sx1,OUTX),yb=max(sy0,WHM);if(!LOOK&&WH>WHM&&xb>sx0&&sy1>yb)ctx.drawImage(fc2,(sx0-WX0)*FS,(yb-WHM)*FS,(xb-sx0)*FS,(sy1-yb)*FS,sx0,yb,xb-sx0,sy1-yb)}
  ctx.lineCap='butt';ctx.lineJoin='miter';if(LOOK)lkFrame();
- neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
+ if(!GB.L)neDrawUnder();/* Phase 6 (5g): the Earth band floor, the sea beside it, the space area */
  flowPulse();/* (5h) light pulses along the flow line (future eras), under machines, pads and labels */
- drawGrimeFloor();if(DPK)dpDraw();/* 5o: light and cast shadows, under everything that stands on the floor */if(LOOK)lkPrints();drawSweeper();
+ if(LOOK&&!GB.L&&FUT())gbStart(0);drawGrimeFloor();if(DPK)dpDraw();gbFlush();/* 5o: light and cast shadows, under everything that stands on the floor */if(LOOK)lkPrints();drawSweeper();
  const wm=qWarm();if(wm){VX0-=wm;VX1+=wm;VY0-=wm;VY1+=wm}/* 5q: now and then the machines just outside the screen are drawn too, so that their pictures are ready before they come into view */
  /* floor rings */
  {const L=tapLadle(),tg=F.state==='ready'&&L?.5+.5*Math.sin(T*8):0;padRing(POS.tapPad.x,POS.tapPad.y,38,t_(lv('operator')?'AUTO':'TAPP'),lv('operator')?0:tg)}
@@ -5498,7 +5563,7 @@ function draw(){ZC.f=(ZC.f|0)+1;qEraTick();if(!G.mars)flPump(G.fling||J.drag?2:4
  /* glow pass */
  /* (23.12) where the banner is, is read from the page five times a second, not every frame (each read makes the browser lay the page out) */PLB=null;try{const n0=performance.now();if(!(n0-PLR.t<200)){PLR.t=n0;PLR.r=null;const gb=$('goal'),r=gb&&gb.offsetParent?gb.getBoundingClientRect():null;if(r&&r.height>0){const cs=getComputedStyle(gb);if(cs.visibility!=='hidden'&&+cs.opacity>.1){PLR.r=r;PLR.c=cv.getBoundingClientRect()}}}const r=PLR.r,c=PLR.c;if(r)PLB={y:cam.y+(r.bottom-c.top+6-cssH/2)/zoom,y0:cam.y+(r.top-c.top-cssH/2)/zoom,x0:cam.x+(r.left-c.left-cssW/2)/zoom,x1:cam.x+(r.right-c.left-cssW/2)/zoom}}catch(e){}
  DIRT_W=0;/* 5k: no dirt on the overlay pass */ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(cssW/2,cssH/2);/* overlay text (labels, pads, gauges, status) does not shake with the scene */ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
- drawEmissions();drawDrones();
+ smBegin();drawEmissions();smEnd();drawDrones();
  ctx.globalCompositeOperation='lighter';drawLifeGlow();
  {const heatK=F.state==='melt'?.15+.6*min(1,F.bath/fcap()):1,av=arcVis(),fk=ET()==='conv'?(convBlow()?F.flick:1):isEAF()?(av>0?F.flick:1):F.flick;glowC(F.x,F.y,170*fk,C.molten,.22*heatK);
   if(av>0&&inView(F.x,F.y,120)){glowC(F.x,F.y,60,C.arc,.2*av*F.flick)}
@@ -5949,10 +6014,24 @@ const SMOKES={};function smokeSpr(col,v){const key=col+'|'+v;let c=SMOKES[key];i
   for(let i=0;i<7;i++){const a=rnd()*PI*2,d=i?14+rnd()*16:0,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=i?22+rnd()*16:34;
    const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(.45,rgba(col,.32));gr.addColorStop(.75,rgba(col,.1));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,128,128)}}
  return SMOKES[key]=c}
+/* (23.12, battery) SMOKE IN A SMALL PICTURE. The puffs are big, soft and lie many deep: two to three times the screen in pixels. They are
+   drawn in a canvas of a quarter (zoomed out: half) of the screen's resolution, with the haze under them, and laid over the picture once. */
+const SM={on:0,L:[],hz:null,cv:null,q:null};try{window.__smoke=SM}catch(e){}
+function smBegin(){SM.on=LOOK&&!SM.off?1:0;SM.L.length=0;SM.hz=null}
+function smEnd(){if(!SM.on)return;SM.on=0;const L=SM.L,z=SM.hz,W=cv.width,H=cv.height,k=zoom*dpr,X=x=>(x-cam.x)*k+cssW/2*dpr,Y=y=>(y-cam.y)*k+cssH/2*dpr;
+ const haze=()=>{if(z){ctx.fillStyle=z;ctx.fillRect(WXL,0,WW-WXL,WH)}},full=z&&X(WXL)<=0&&X(WW)>=W&&Y(0)<=0&&Y(WH)>=H;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ar=0;for(const p of L){const a=X(p[1]),b=Y(p[2]),r=p[3]*k*1.42;if(a+r<0||a-r>W||b+r<0||b-r>H){p[3]=0;continue}ar+=4*p[3]*p[3]*k*k;x0=min(x0,a-r);x1=max(x1,a+r);y0=min(y0,b-r);y1=max(y1,b+r)}
+ const one=(q,o)=>{for(const p of L){if(!p[3])continue;const r=p[3];q.globalAlpha=p[5];q.save();q.translate(p[1],p[2]);q.rotate(p[4]);q.drawImage(p[0],-r,-r,r*2,r*2);q.restore()}q.globalAlpha=1};
+ if(full){x0=y0=0;x1=W;y1=H}else{haze();x0=max(0,floor(x0));y0=max(0,floor(y0));x1=min(W,Math.ceil(x1));y1=min(H,Math.ceil(y1))}
+ /* few or small puffs: straight on the screen */if(!ar||ar<(x1-x0)*(y1-y0)*.8){if(full)haze();one(ctx);return}
+ const s=k>=1.2?.25:.5,bw=Math.ceil((x1-x0)*s)+2,bh=Math.ceil((y1-y0)*s)+2,cw=Math.ceil(W*s)+4,ch=Math.ceil(H*s)+4;
+ if(!SM.cv||SM.cv.width!==cw||SM.cv.height!==ch){const c=SM.cv||(SM.cv=document.createElement('canvas'));c.width=cw;c.height=ch;SM.q=c.getContext('2d')}const q=SM.q;if(!q){if(full)haze();one(ctx);return}
+ q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,cw,ch);if(full){q.fillStyle=z;q.fillRect(0,0,bw,bh)}q.setTransform(k*s,0,0,k*s,(X(0)-x0)*s+1,(Y(0)-y0)*s+1);one(q);
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(SM.cv,0,0,bw,bh,x0-1/s,y0-1/s,bw/s,bh/s);ctx.restore()}
 function plume(x,y,col,amt,h,n,life,wind){if(amt<.02||!inView(x,y-h/2,h))return;const ga=ctx.globalAlpha,t=RM?0:T,N=Math.round(n*2*QL.puff);if(QL.puff<1)amt=min(1,amt*(1+(1-QL.puff)*.6));
  for(let k=0;k<N;k++){const hk=hsh(x*3.1+k*7.7),hk2=hsh(y+k*13.3),lf=life*(.75+.5*hk),ph=(t/lf+hk2)%1,
    px=x+(wind||28)*ph*h/100+Math.sin(t*(.4+.5*hk)+k*2.3)*(8+14*hk)*ph,py=y-ph*h*(.85+.3*hk2),r=(12+ph*h*.5)*(.75+.5*hk);
-  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);
+  ctx.globalAlpha=ga*min(1,amt*(1-ph)*(ph<.1?ph/.1:1)*.6);const sp=smokeSpr(col,k&3);if(SM.on){SM.L.push([sp,px,py,r,hk*6.28+t*.15*(hk-.5),ctx.globalAlpha]);continue}
   ctx.save();ctx.translate(px,py);ctx.rotate(hk*6.28+t*.15*(hk-.5));ctx.drawImage(sp,-r,-r,r*2,r*2);ctx.restore()}ctx.globalAlpha=ga}
 /* (19.12, Ørjan: "strange smoke stripes and that spark on top – was it like that?") a converter only throws sparks and the big
    brown fume while the oxygen (or air) is actually blowing. Standing charged but waiting for hot metal or scrap it is quiet:
@@ -5965,7 +6044,7 @@ function convBlow(){return ET()==='conv'&&!F.stop&&!F.ch&&F.state==='melt'&&F.so
 function furnAct(){if(F.stop)return 0;if(ET()==='conv'&&(F.state==='melt'||F.state==='refine'))return convBlow()?1:.12;if(isEAF()&&E_().ch!=='belt'&&(F.state==='melt'||F.state==='refine'))return arcVis()>0?1:.15;return F.state==='melt'||F.state==='refine'?1:F.state==='tapping'?.7:.35}
 function drawEmissions(){if(LOOK&&LK.drawEmissions&&!LKX.drawEmissions)return LK.drawEmissions();const e=era(),d=dirt();
  /* haze over the works in the smoky eras */
- if(d>=.4){ctx.fillStyle=rgba('#6a5038',.11*d);ctx.fillRect(WXL,0,WW-WXL,WH)}
+ if(d>=.4){const c=rgba('#6a5038',.11*d);if(SM.on)SM.hz=c;else{ctx.fillStyle=c;ctx.fillRect(WXL,0,WW-WXL,WH)}}
  /* the steelworks: brown Bessemer smoke, black open-hearth smoke, red-brown LD fume, grey arc-furnace dust; none from 2040 */
  if(e<=7){const a=furnAct()*d*(e===0?1.3:1),col=e===0?SMK.brown:e===1?SMK.black:e===2?SMK.rust:e<=6?SMK.grey:SMK.light;plume(F.x,F.y-90,col,a,e<=2?520:340,e<=2?16:9,e<=2?6:7)}
  /* the ironworks: blast furnace top gas and coke ovens, while it runs */
@@ -6077,7 +6156,9 @@ function grimeBlit(cv2,s,alpha){if(GR.off||(GR.offTop&&cv2===GR.tp))return;const
 /* DIRT v2 (branch dirt): the blurred grain overlay is gone. The grid above stays as the invisible AMOUNT model (how much dust/wear
    is where, by kind); the look is drawn by 5j (floor decals & tracks), 5k (dirt on machines via SK.box) and 5l (process debris).
    Shared API for them: dirtAt(x,y), zoneDirtK(id), dirtSeed(), drand(key), CLEANCB. */
-function drawGrimeFloor(){grimeInit();dirtFloorDraw();debrisDraw();/* 5l */drawPuddles();drawWet()}
+function drawGrimeFloor(){grimeInit();dirtFloorDraw();debrisDraw();/* 5l */if(!GB.L){drawPuddles();drawWet();return}
+ /* 5_draw: they lie between the floor and the shadows */const H=[],W=[];if(!FUT())for(const q of PUD)if(q.p>=.02&&inView(q.x,q.y,q.r))H.push([q.x-q.r-3,q.y-q.r,q.x+q.r+3,q.y+q.r]);if(H.length)gbLate(H,drawPuddles);
+ if(WET.length){for(const w of WET)if(inView(w.x,w.y,40))W.push([w.x-42,w.y-42,w.x+42,w.y+42]);if(W.length)gbLate(W,drawWet);else drawWet()}}
 function drawGrimeTop(){dirtTopDraw()}
 function dirtAt(x,y){const c=gcell(x,y);if(c<0)return null;const d0=DU[0][c],d1=DU[1][c],d2=DU[2][c],d3=DU[3][c];return{d:[d0,d1,d2,d3],dt:min(1,d0+d1+d2+d3),w:WEAR[c],p:POL[c]}}
 function zoneDirtK(id){grimeInit();const L=GZ.find(L=>L.z.id===id);return L?zoneGrime(L):0}
@@ -6100,7 +6181,7 @@ const SWEEP={on:false,q:[],z:null,path:null,i:0,s:0,x:0,y:0,a:0,fade:0,v:0};
 const WET=[];
 const zoneGrime=L=>{let s=0;const n=L.idx.length;if(!n)return 0;for(const c of L.idx)s+=min(1,DU[0][c]+DU[1][c]+DU[2][c]+DU[3][c])+.4*WEAR[c];return s/n};
 function dirtiest(n){grimeInit();const seen=new Set();return GZ.filter(L=>zoneBuilt(L.z)&&!L.z.mbp).filter(L=>{if(seen.has(L.z.id))return false;seen.add(L.z.id);return true})
- .map(L=>({L,g:zoneGrime(L)})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
+ .map(L=>({L,g:max(zoneGrime(L),dbZone(L.z))})).filter(o=>o.g>.08).sort((a,b)=>b.g-a.g).slice(0,n).map(o=>o.L.z)}
 function sweepPath(z){const pts=[],m=40,step=86;let k=0;for(let y=z.y0+m;y<=z.y1-m+1;y+=step,k++){const a=k%2?z.x1-m:z.x0+m,b=k%2?z.x0+m:z.x1-m;pts.push([a,y],[b,y])}return pts}
 function startSweep(zs,paid){if(!zs.length)return false;SWEEP.q.push(...zs.filter(z=>!SWEEP.q.includes(z)&&SWEEP.z!==z));if(!SWEEP.on)nextSweep();
  S.tidyT=max(S.tidyT||0,600);if(paid){S.clean=(S.clean|0)+1;toast(zs.length>3?t_('Vaskelaget vasker {0} haller',zs.length):t_('Vaskelaget rydder: {0}',zs.map(z=>t_(z.n).toLowerCase()).join(', ')));toast(t_('Ryddig verk: +3 % inntekt i 10 min'))}return true}
@@ -6186,7 +6267,7 @@ function grimeReset(){for(const A of[WEAR,POL,...DU])A.fill(0);WALK.length=0;SWE
      5 after the sweeper – a damp darker sheen for a few minutes, then faint swirl marks from the rotating brushes
    Cost: chunks are baked once and drawn as images (device-pixel aligned, no seams); a chunk is re-baked only when the quantised
    amounts under it change (signature), a few per frame at most. Level of detail by zoom, LRU cache under ~10.5 MB (+ ~1 MB atlases). */
-const DF={CW:240,CC:10,M:4,cache:new Map(),pool:[],mem:0,MEMCAP:10.5e6,gen:1,seed:0,atl:null,rr:0,frame:0,wmT:0,
+const DF={CW:240,CC:10,M:4,cache:new Map(),pool:[],mem:0,MEMCAP:10.5e6,gen:1,seed:0,atl:null,rr:0,frame:0,wmT:0,ids:0,
  st:{t:0,bake:0,bakes:0,frames:0,maxf:0,stale:0},zs:null,spots:null,mask:null,mok:null,
  urg:new Set(),wmax:new Float32Array(GN),damp:new Float32Array(GN).fill(-1e9)};
 DF.CNX=Math.ceil(GNX/DF.CC);DF.CNY=Math.ceil(GNY/DF.CC);
@@ -6393,7 +6474,7 @@ function dfGet(ci,cj,lod){const key=(lod*4|0)*100000+cj*1000+ci;return[key,DF.ca
 function dfAlloc(w){for(let i=0;i<DF.pool.length;i++)if(DF.pool[i].width===w)return DF.pool.splice(i,1)[0];DF.mem+=w*w*4;return dfCv(w,w)}
 function dfFree(cv){if(DF.pool.length<6)DF.pool.push(cv);else{DF.mem-=cv.width*cv.height*4;cv.width=cv.height=1}}
 /* the next coarse chunk to pre-bake: nearest the view first, over the whole works; null when all are there */
-function dfPre(cx,cy){if(DF.preAll&&DF.preGen===DF.gen)return null;let best=null,bd=1e18;
+function dfPre(cx,cy){if(DF.preAll&&DF.preGen===DF.gen)return null;/* (23.12) full: what would be baked now would only push out what was baked just before – that went round for ever, eight chunks a frame */if(DF.mem+(DF.CW*DF.CW>>2)>DF.MEMCAP*.98)return null;let best=null,bd=1e18;
  for(let cj=0;cj<DF.CNY;cj++)for(let ci=0;ci<DF.CNX;ci++){if(DF.cache.has(dfGet(ci,cj,.25)[0]))continue;const d=hyp(GX0+(ci+.5)*DF.CW-cx,(cj+.5)*DF.CW-cy);if(d<bd){bd=d;best=[ci,cj]}}
  if(!best){DF.preAll=1;DF.preGen=DF.gen;return null}DF.preAll=0;return{key:dfGet(best[0],best[1],.25)[0],ci:best[0],cj:best[1],lod:.25}}
 function dfEvict(){if(DF.mem<=DF.MEMCAP)return;/* the coarse layer (lod .25) goes last */const L=[...DF.cache.entries()].filter(([k,e])=>e.used<DF.frame).sort((a,b)=>(a[1].lod===.25)-(b[1].lod===.25)||a[1].used-b[1].used);
@@ -6425,13 +6506,13 @@ function dfDraw(){const sd=dirtSeed();if(sd!==DF.seed){DF.seed=sd;DF.atl=null;df
    o.sig=dfSig(o.ci,o.cj);o.cv=dfAlloc(Math.ceil(CW*o.lod));o.gen=dfBakeG(o.cv,o.lod,o.ci,o.cj);DF.job=o}
   const J=DF.job;let done=true;const ts=performance.now();try{done=J.gen.next().done}catch(err){if(!DF.err){DF.err=1;console.error(err)}}
   {const d=performance.now()-ts;if(d>(DF.st.slMax||0))DF.st.slMax=d}
-  if(done){DF.job=null;const e=DF.cache.get(J.key);if(e){dfFree(e.cv);e.cv=J.cv;e.sig=J.sig;e.t=T;e.used=DF.frame;DF.st.stale++}else{DF.cache.set(J.key,{cv:J.cv,ci:J.ci,cj:J.cj,lod:J.lod,sig:J.sig,used:DF.frame,t:T});DF.st.bakes++}DF.urg.delete(J.cj*DF.CNX+J.ci)}}
+  if(done){DF.job=null;const e=DF.cache.get(J.key);if(e){dfFree(e.cv);e.cv=J.cv;e.id=++DF.ids;e.sig=J.sig;e.t=T;e.used=DF.frame;DF.st.stale++}else{DF.cache.set(J.key,{cv:J.cv,id:++DF.ids,ci:J.ci,cj:J.cj,lod:J.lod,sig:J.sig,used:DF.frame,t:T});DF.st.bakes++}DF.urg.delete(J.cj*DF.CNX+J.ci)}}
  DF.st.bake+=performance.now()-tb;dfEvict();
  const vis=[];for(let cj=cj0;cj<=cj1;cj++)for(let ci=ci0;ci<=ci1;ci++){let e=dfGet(ci,cj,lod)[1];if(!e)for(const l of[1,.5,1.5,.25]){if(l===lod)continue;e=dfGet(ci,cj,l)[1];if(e)break}if(e){e.used=DF.frame;vis.push(e)}}
  /* draw at whole device pixels: neighbouring chunks share their edges exactly (no seams) */
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;
  for(const e of vis){const wx=GX0+e.ci*CW,wy=e.cj*CW,X0=Math.round(tr.a*wx+tr.e),Y0=Math.round(tr.d*wy+tr.f),X1=Math.round(tr.a*(wx+CW)+tr.e),Y1=Math.round(tr.d*(wy+CW)+tr.f);
-  if(X1>X0&&Y1>Y0)ctx.drawImage(e.cv,X0,Y0,X1-X0,Y1-Y0)}
+  if(X1>X0&&Y1>Y0){if(GB.L)gbPut(e.cv,e.id,1,1,0,0,e.cv.width,e.cv.height,X0,Y0,X1-X0,Y1-Y0);else ctx.drawImage(e.cv,X0,Y0,X1-X0,Y1-Y0)}}
  ctx.restore()}
 /* the sweeper washes the floor: the dust under it is gone (5c), the spot is damp for a while and shows brush swirls */
 CLEANCB.push((x,y,R)=>{for(let yy=y-R;yy<=y+R;yy+=GC)for(let xx=x-R;xx<=x+R;xx+=GC){if(hyp(xx-x,yy-y)>R)continue;const c=gcell(xx,yy);if(c>=0)DF.damp[c]=T}
@@ -6971,6 +7052,11 @@ function dbDecals(c){if(c.dec)return c.dec;const rc=DBR[c.site.kind],R=dxRng(flo
  if(c.site.kind==='pellet'&&era()>=7)for(const d of c.dec.l)if(d.t==='pellet'&&drand(d.v)<.5)d.p='dri';
  return c.dec}
 /* ---------- amounts ---------- */
+/* (23.12, Ørjan: "it says clean, it does not look clean") the wash only looked at the dust. Spills count too: how dirty a hall is by the
+   worst heap that shows in it (0 = nothing worth a wash; from about a third of a full heap it counts, .08 is the wash's limit) */
+function dbZone(z){let m=0;for(const c of DBX.cl){if(c.nl<3&&c.ns<1||c.x<z.x0-40||c.x>z.x1+40||c.y<z.y0-40||c.y>z.y1+40)continue;m=max(m,c.L,c.P*.7)}return FUT()||m<.3?0:.08+m*.3}
+/* everything swept away at once (new game; the preview's button) */
+{const r0=grimeReset;grimeReset=function(){r0.apply(this,arguments);for(const c of DBX.cl)c.L=c.P=0;DBX.hot.length=0;DBX.force=1}}
 const dbEraK=()=>FUT()?.04:.4+.6*dirt();
 function dbDep(s,amt,x,y,R){if(!s||amt<=0)return;const k=amt*dbEraK()*(1-.18*lv('renh'));
  for(const c of s.cls){let w=c.w*c.vw;if(x!=null){const d=hyp(c.x-x,c.y-y);w*=Math.exp(-d/(R||60))}c.L=min(1,c.L+k*w*(.6+.8*Math.random()));c.P=min(1,c.P+k*w*(DBR[s.kind].ps||.22)*Math.random())}}
@@ -7014,7 +7100,9 @@ function dxBake(t,full){const K=DBX.K,W=Math.ceil(DBX.TS*K);if(!t.cv||t.cv.width
  t.pend.clear();t.any=t.cls.some(c=>c.nl||c.ns);
  /* hand the tile to the GPU once as an ImageBitmap (a plain canvas would be uploaded again on every blit) */
  t.ver=(t.ver||0)+1;if(t.any&&typeof createImageBitmap==='function'){const v=t.ver;try{createImageBitmap(t.cv).then(bm=>{if(t.ver!==v||!t.cv){bm.close&&bm.close();return}if(t.bm&&t.bm.close)t.bm.close();t.bm=bm;t.bmv=v}).catch(()=>{})}catch(_){}}}
-function debrisDraw(){if(DBX.off)return;const t0=performance.now();
+function dbHot1(h,a){ctx.fillStyle=SK.heat(.95-a*.8);ctx.globalAlpha=1-a*a;ctx.beginPath();ctx.arc(h.x,h.y,h.s,0,TAU);ctx.fill();if(a<.4){ctx.globalAlpha=.25*(1-a/.4);ctx.beginPath();ctx.arc(h.x,h.y,h.s*3,0,TAU);ctx.fill()}}
+function dbHotDraw(){for(const h of DBX.hot){const a=(T-h.t)/7;if(a<1&&a>=0&&inView(h.x,h.y,10))dbHot1(h,a)}ctx.globalAlpha=1}
+function debrisDraw(){const hot=[];if(DBX.off)return;const t0=performance.now();
  if(DBX.S!==S||DBX.sig!==dbSig()){DBX.S=S;DBX.sig=dbSig();DBX.prev={};DBX.hot.length=0;dbBuild();DBX.perf.builds=(DBX.perf.builds||0)+1}
  const dt=DBX.lastT==null?0:clamp(T-DBX.lastT,0,.5);DBX.lastT=T;if(dt>0&&G.mode==='play')dbTick(dt);
  DBX.uT-=dt;if(DBX.uT<=0||DBX.force){DBX.uT=.3;DBX.force=0;dbCounts()}
@@ -7029,8 +7117,8 @@ function debrisDraw(){if(DBX.off)return;const t0=performance.now();
  if((DBX.gcT=(DBX.gcT||0)+dt)>2){DBX.gcT=0;const L=[...DBX.tiles.values()].filter(t=>t.cv);for(const t of L)if(T-t.seen>30)dbFree(t);
   const M=L.filter(t=>t.cv).sort((a,b)=>a.seen-b.seen);let by=0;for(const t of M)by+=t.cv.width*t.cv.height*4;for(const t of M){if(by<=DBX.CAP)break;if(t.seen>=T)continue;by-=t.cv.width*t.cv.height*4;dbFree(t)}}
  /* hot beads */
- if(DBX.hot.length){for(let i=DBX.hot.length-1;i>=0;i--){const h=DBX.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DBX.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;
-  ctx.fillStyle=SK.heat(.95-a*.8);ctx.globalAlpha=1-a*a;ctx.beginPath();ctx.arc(h.x,h.y,h.s,0,TAU);ctx.fill();if(a<.4){ctx.globalAlpha=.25*(1-a/.4);ctx.beginPath();ctx.arc(h.x,h.y,h.s*3,0,TAU);ctx.fill()}}ctx.globalAlpha=1}
+ if(DBX.hot.length){for(let i=DBX.hot.length-1;i>=0;i--){const h=DBX.hot[i],a=(T-h.t)/7;if(a>=1||a<0){DBX.hot.splice(i,1);continue}if(!inView(h.x,h.y,10))continue;if(GB.L){hot.push([h.x-8,h.y-8,h.x+8,h.y+8]);continue}dbHot1(h,a)}
+  if(hot.length)gbLate(hot,dbHotDraw);ctx.globalAlpha=1}
  const ms=performance.now()-t0;DBX.perf.n++;DBX.perf.ms+=ms;DBX.perf.max=max(DBX.perf.max,ms)}
 function dbFree(t){if(t.bm&&t.bm.close)t.bm.close();t.bm=null;t.cv=null;t.full=true;t.drawn.clear()}
 function dbLayer(ly){const TS=DBX.TS,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=!!DBX.sm;try{dbLayer2(ly,TS)}finally{ctx.imageSmoothingEnabled=sm}}
@@ -7039,7 +7127,7 @@ function dbLayer2(ly,TS){
   if(t.full||t.pend.size){if(!t.cv&&!t.cls.some(c=>c.nl||c.ns)){t.full=false;t.pend.clear();t.any=false;continue}
    if(performance.now()<DBX.bud||!t.cv){const b0=performance.now();dxBake(t,t.full);DBX.perf.bakes++;DBX.perf.bakeMs+=performance.now()-b0}}
   if(t.cv&&t.any){t.seen=T;const src=t.bm&&t.bmv===t.ver?t.bm:t.cv,b=t.bb,x0=max(t.x0,floor(b[0])),y0=max(t.y0,floor(b[1])),x1=min(t.x0+TS,Math.ceil(b[2])),y1=min(t.y0+TS,Math.ceil(b[3])),k=src.width/TS;
-   /* only the part of the tile that has something on it */if(x1>x0&&y1>y0)try{ctx.drawImage(src,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}catch(_){}}}}
+   /* only the part of the tile that has something on it */if(x1>x0&&y1>y0)if(GB.L)gbPut(src,t.ver,0,DBX.sm?1:0,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0);else try{ctx.drawImage(src,(x0-t.x0)*k,(y0-t.y0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}catch(_){}}}}
 const dbSig=()=>{let s=era()+'|'+FLOW.key+'|'+E_().ch+'|'+(B_('strang')?nStr()+':'+CUTX():'')+'|'+(lv('kalk')>0)+(lv('kull')>0)+'|'+['vv','tc','stel','h2','esf'].map(k=>B_(k)?1:0).join('');try{s+='|'+SRC.filter(q=>q.yard).map(q=>q.id+q.x+','+q.y).join(';')}catch(_){}return s};
 /* ---------- the sweeper picks the loose debris up; burns and rings fade only partly ---------- */
 CLEANCB.push((x,y,R)=>{for(const c of DBX.cl){if(hyp(c.x-x,c.y-y)>R+max(c.rx,c.ry))continue;c.L*=.06;c.P*=.8}DBX.force=1});
@@ -9551,13 +9639,13 @@ function dpTiles(vw,vh){const fr=DPS.fr=(DPS.fr|0)+1,want=clamp(zoom*dpr*.55,.18
  const chk=t=>{if(t.n2!==DPS.n2){t.n2=DPS.n2;t.nh=dpTHash(t)}return t.h==null||t.nh!==t.h};let late=2,n=0;
  const sm=ctx.imageSmoothingEnabled;ctx.save();ctx.imageSmoothingEnabled=true;if(tr)ctx.setTransform(1,0,0,1,0,0);
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=dpTGet(l,i,j);t.u=fr;n++;if(chk(t)&&(t.h==null||late-->0))dpTRender(t,t.nh);if(!t.any)continue;
-  if(tr){/* whole device pixels: neighbouring tiles share their edge exactly */const X0=Math.round(tr.a*t.x+tr.e),Y0=Math.round(tr.d*t.y+tr.f),X1=Math.round(tr.a*(t.x+w)+tr.e),Y1=Math.round(tr.d*(t.y+w)+tr.f);ctx.drawImage(t.cv,X0,Y0,X1-X0,Y1-Y0)}else ctx.drawImage(t.cv,t.x,t.y,w,w)}
+  if(tr){/* whole device pixels: neighbouring tiles share their edge exactly */const X0=Math.round(tr.a*t.x+tr.e),Y0=Math.round(tr.d*t.y+tr.f),X1=Math.round(tr.a*(t.x+w)+tr.e),Y1=Math.round(tr.d*(t.y+w)+tr.f);if(GB.L)gbPut(t.cv,t.h,1,1,0,0,DPT,DPT,X0,Y0,X1-X0,Y1-Y0);else ctx.drawImage(t.cv,X0,Y0,X1-X0,Y1-Y0)}else ctx.drawImage(t.cv,t.x,t.y,w,w)}
  ctx.restore();ctx.imageSmoothingEnabled=sm;
  /* one tile a frame just outside the view, so that a swipe finds them ready */
  if(late===2&&zoomCalm()){const g=60/DPL[l]*.5,a0=floor(max(bx-g,WXL)/w),a1=floor((min(ex+g,WW)-.01)/w),b0=floor(max(by-g,0)/w),b1=floor((min(ey+g,WH)-.01)/w);out:for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){if(i>=i0&&i<=i1&&j>=j0&&j<=j1)continue;const t=dpTGet(l,i,j);t.u=fr-1;if(t.h==null){chk(t);dpTRender(t,t.nh);break out}}}
  if((fr&15)===0||DPM.size>n*2+24)dpFree(max(24,Math.round(n*1.5)))}
 function dpDraw(){if(!DPK)return;const t0=performance.now();try{dpDraw2()}catch(e){if(!DPS.err){DPS.err=1;console.error('depth',e)}}DPS.ms+=performance.now()-t0}
-function dpDraw2(){dpSync();dpTiles(cssW/zoom,cssH/zoom);
+function dpDraw2(){dpSync();dpTiles(cssW/zoom,cssH/zoom);gbFlush();/* 5_draw: floor, dirt, debris and still shadows as one picture */
  /* what moves: one path */
  const L=DPS.now=DPS.rec;DPS.rec=[];ctx.beginPath();
  const man=a=>{if(!inView(a.x,a.y,60))return;const n=a.stack?a.stack.length:0;dpPath(ctx,[dpRing(a.x,a.y+2,8,4,0),dpRing(a.x,a.y+2,8,6,30+min(60,n*5))])};
@@ -9904,7 +9992,7 @@ function mrFrame(dt){const on=!!G.mars;let mc=null,fl=null,fr=false;
  MR_.cam.x=cam.x;MR_.cam.y=cam.y}
 /* ---------- drawing order ---------- */
 function mrDraw(){VX0=cam.x-cssW/2/zoom-20;VX1=cam.x+cssW/2/zoom+20;VY0=cam.y-cssH/2/zoom-60;VY1=cam.y+cssH/2/zoom+60;const m=mrS();
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH);ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
+ ctx.setTransform(dpr,0,0,dpr,0,0);/* the background only where the ground does not cover the whole screen */if(!MR_.bg||VX0<0||VX1>MRW||VY0<0&&!MR_.bg){ctx.fillStyle='#2a1410';ctx.fillRect(0,0,cssW,cssH)}ctx.save();ctx.translate(cssW/2+shx,cssH/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);LBL.length=0;LOBS.length=0;
  mrDrawGround();const E=[];mrDrawBuild(E);mrDrawLife(E);E.push([MR_.P.y,mrMan]);E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
  if(MR_.go){g.strokeStyle='rgba(255,240,215,.8)';g.lineWidth=2;circ(MR_.go.x,MR_.go.y,9);g.stroke();g.setLineDash([3,9]);g.beginPath();g.moveTo(MR_.P.x,MR_.P.y);g.lineTo(MR_.go.x,MR_.go.y);g.stroke();g.setLineDash([])}
  for(const q of MR_.puff){g.globalAlpha=clamp(q.l,0,1)*.7;g.fillStyle=q.c||'#d99a6c';circ(q.x,q.y,q.c?3:2+(1-q.l)*6);g.fill()}g.globalAlpha=1;
@@ -14012,7 +14100,7 @@ fc.width=fc.height=fc2.width=fc2.height=1;for(const t of FT)t.width=t.height=1;F
 const cvMB=c=>c&&c.width?c.width*c.height*4/1048576:0;
 /* what the caches hold, in MB (the meter shows the sum) */
 function qMem(){const o={screen:cvMB(cv),floor:0,tile:0,shadow:0,dirt:DF.mem/1048576,debris:0,machines:LKC.mb||0,people:0,vehicles:0,mars:0};for(const c of FLC.values())o.floor+=cvMB(c.cv);for(const t of LFT)o.tile+=cvMB(t);for(const t of DPM.values())o.shadow+=cvMB(t.cv);
- for(const t of DBX.tiles.values())o.debris+=cvMB(t.cv);for(const c of PPC.values())o.people+=cvMB(c.e);for(const c of VCC.values())o.vehicles+=cvMB(c);for(const s of MZS.values())o.mars+=cvMB(s.c);o.mars+=cvMB(MR_.bg)+cvMB(MR_.wLo)+cvMB(MR_.wOld)+cvMB(MR_.wOldLo)+(mzCS?cvMB(mzCS.bd):0);let t=0;for(const k in o)t+=o[k];o.sum=t;return o}
+ for(const t of DBX.tiles.values())o.debris+=cvMB(t.cv);for(const c of PPC.values())o.people+=cvMB(c.e);for(const c of VCC.values())o.vehicles+=cvMB(c);for(const s of MZS.values())o.mars+=cvMB(s.c);o.mars+=cvMB(MR_.bg)+cvMB(MR_.wLo)+cvMB(MR_.wOld)+cvMB(MR_.wOldLo)+(mzCS?cvMB(mzCS.bd):0);o.screen+=cvMB(GB.cv)+cvMB(SM.cv);let t=0;for(const k in o)t+=o[k];o.sum=t;return o}
 /* the works is out of sight on Mars: its pictures go (they come back during the flight home) – and the other way round */
 function qLeaveEarth(){flFree();for(let i=0;i<3;i++)if(LFT[i]){LFT[i].width=1;LFT[i]=LFP[i]=null}NE_PAT=null;for(const t of DPM.values())if(t.cv)t.cv.width=1;DPM.clear();dfFlush(true);for(const t of DBX.tiles.values())dbFree(t);lkTrim(0);for(const k in CRV){const V=CRV[k];V.key=null;V.B=V.Tr=null}}
 function qLeaveMars(){for(const s of MZS.values())s.c.width=1;MZS.clear();mzPx=0;if(mzCS){mzCS.bd.width=1;mzCS=null}}
@@ -14029,13 +14117,21 @@ const QDPR=[2,1.7,1.45,1.25],QKEY='molten.q';
 /* rs 0–3 resolution, fx 0–2 effects; puff = share of the smoke puffs, sh = sharpness of the shadow layer, bk = share of the time for baking dirt */
 const QL={rs:0,fx:0,puff:1,sh:1,bk:1,per:16.7,exp:16.7,js:0,slow:0,fps:60,n:0,wait:60,good:0,trial:null,stuck:0,hold:0,I:[],W:[],raf:0,fr:0,hi:false};
 try{const o=JSON.parse(localStorage.getItem(QKEY)||'null');if(o){QL.rs=clamp(o.rs|0,0,3);QL.fx=clamp(o.fx|0,0,2);QL.wait=clamp(+o.w||60,60,1800);QL.stuck=o.s&&Date.now()-o.s<864e5?o.s:0}}catch(e){}
-const qCap=()=>QDPR[QL.rs];
+/* Battery saver (Settings; a choice for this phone, localStorage 'molten.saver', never in the save): 30 fps (frameGap in 6_main), a smaller
+   canvas and the fewest effects. The automatic choice above is kept as it was and comes back when the saver is switched off. */
+const QSV={on:false};try{QSV.on=localStorage.getItem('molten.saver')==='1'}catch(e){}
+function qSaver(on){on=!!on;if(on===QSV.on)return;QSV.on=on;try{if(on)localStorage.setItem('molten.saver','1');else localStorage.removeItem('molten.saver')}catch(e){}
+ qApply();QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;resize();if(G.mode==='play'&&!G.mapOn)try{draw()}catch(e){}qSaverUi()}
+function qSaverUi(){const b=$('mSave');if(!b)return;b.setAttribute('aria-pressed',QSV.on?'true':'false');b.textContent=t_(QSV.on?'På':'Av')}
+Object.assign(EN,{'Strømsparing':'Battery saver','30 bilder i sekundet og litt mindre skarpt bilde. Batteriet varer lenger.':'30 frames per second and a slightly less sharp picture. The battery lasts longer.'});
+$('mSave').addEventListener('click',()=>{qSaver(!QSV.on);sfx('tick',300)});qSaverUi();
+const qCap=()=>QSV.on?min(QDPR[2],QDPR[QL.rs]):QDPR[QL.rs];
 function qSet(rs,fx){rs=clamp(rs,0,3);fx=clamp(fx,0,2);const r=rs!==QL.rs;QL.rs=rs;QL.fx=fx;qApply();if(r){resize();/* a new size empties the canvas: paint it again before it is shown */if(G.mode==='play'&&!G.mapOn)try{draw()}catch(e){}}QL.I.length=QL.W.length=0;QL.hold=performance.now()+1500;try{localStorage.setItem(QKEY,JSON.stringify({rs,fx,w:QL.wait,s:QL.stuck}))}catch(e){}}
-function qApply(){QL.puff=[1,.7,.45][QL.fx];QL.sh=[1,.75,.6][QL.fx];QL.bk=[1,.6,.4][QL.fx]}qApply();
+function qApply(){const f=QSV.on?2:QL.fx;QL.puff=[1,.7,.45][f];QL.sh=[1,.75,.6][f];QL.bk=[1,.6,.4][f]}qApply();
 /* every animation frame, also the ones that are skipped: how fast is the screen really? */
-function qRaf(now){const d=now-QL.raf;QL.raf=now;if(d>3&&d<40){const P=QL.P||(QL.P=[]);P.push(d);if(P.length>=90){P.sort((a,b)=>a-b);QL.per=P[18];QL.P=[];const p=QL.per;
+function qRaf(now){const d=QL.raf?now-QL.raf:0;QL.raf=now;if(d>3&&d<40){const P=QL.P||(QL.P=[]);P.push(d);if(P.length>=90){P.sort((a,b)=>a-b);QL.per=P[18];QL.P=[];const p=QL.per;
   /* a 90 Hz screen: every second picture is only 45 a second. A phone with time to spare shows them all */
-  QL.hi=p>9.5&&p<13.6&&QL.rs===0&&QL.fx===0&&QL.js>0&&QL.js<(QL.hi?6:4.5)&&QL.slow<.1;QL.exp=QL.hi?p:p*Math.ceil((1000/60-2)/p-.02)}}}
+  QL.hi=!QSV.on&&p>9.5&&p<13.6&&QL.rs===0&&QL.fx===0&&QL.js>0&&QL.js<(QL.hi?6:4.5)&&QL.slow<.1;QL.exp=QL.hi?p:p*Math.ceil((1000/60-2)/p-.02)}}}
 /* a picture was drawn: iv = ms since the last one, js = ms it took. quiet = nothing to learn from it (30 fps rest, cards, baking) */
 function qFrame(iv,js,quiet){const now=performance.now();if(quiet||iv>400||now<QL.hold||document.hidden){if(iv>400||document.hidden)QL.hold=now+3000;return}QL.I.push(iv);QL.W.push(js);if(QL.I.length<240)return;
  const n=QL.I.length,sl=QL.I.filter(v=>v>QL.exp*1.4).length/n,W=QL.W.sort((a,b)=>a-b),md=W[n>>1];QL.slow=sl;QL.js=md;QL.fps=1000*n/QL.I.reduce((a,b)=>a+b,0);QL.I=[];QL.W=[];qStep(sl,md,n)}
@@ -14771,7 +14867,7 @@ function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.go
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
 $('mPriv').addEventListener('click',()=>{const s=KIT();if(adChoices())Promise.resolve(s.ads.privacy()).then(monMenu,monMenu)});
-setInterval(()=>{if(menu.classList.contains('on'))monMenu()},1000);
+setInterval(()=>{if(!document.hidden&&menu.classList.contains('on'))monMenu()},1000);
 
 /* the 2× button bottom right: ▶ 2× when a video is ready, the play time left while the boost runs; a tap opens the boost card */
 function bxHud(force){const b=$('bxBtn');if(!b)return;const left=boostLeft(),ad=kitAds(),show=!own2x()&&(left>0||!!ad)&&G.mode==='play';
@@ -14861,20 +14957,21 @@ function save(){S.t=Date.now();
  try{const js=JSON.stringify(out);localStorage.setItem(KEY,js);if(Date.now()-_bakT>6e5)backupSave(js)}catch(e){}grimeSave()}
 /* save every 15 s, and always when the app is hidden or closed. The listener runs in the capture phase so it fires before the
    kit's cloud upload on hide, which then carries this save instead of one up to 15 s old. */
-setInterval(save,15000);/* (12.12, 18.12) the app put away or interrupted = silence. A phone call does not always hide the page: on Android the call screen
+setInterval(()=>{if(!document.hidden)save()},15000);/* (23.12, battery) not while hidden: nothing changes then, the hide itself saved, and the time away now counts from the hide if the phone closes the app */ /* (12.12, 18.12) the app put away or interrupted = silence. A phone call does not always hide the page: on Android the call screen
    only pauses the app (Capacitor sends 'pause'/'resume' on document), the window loses focus, and on iPhone the audio context goes
    'interrupted'. Any of these mutes at once (master gain to 0, then suspend); the sound comes back only when the page is visible,
    focused and not paused again – a tap in the game while a call goes on does not wake it (initAudio checks AU.hold). */
 {const away={hid:false,pause:false,blur:false};const hold=()=>away.hid||away.pause||away.blur;
- const apply=()=>{AU.hold=hold();try{if(!AU.ac)return;if(AU.hold){if(AU.m)AU.m.gain.setValueAtTime(0,AU.ac.currentTime);AU.ac.suspend().catch(()=>{})}else{AU.ac.resume().then(()=>{if(AU.m&&!AU.hold)AU.m.gain.setTargetAtTime(S.mute?0:.7,AU.ac.currentTime,.08)}).catch(()=>{})}}catch(e){}};
+ const apply=()=>{AU.hold=hold();auSync()};/* 2_gfx: stops or wakes the context (never wakes it while the sound is off) */
  const set=(k,v)=>{if(away[k]===v)return;away[k]=v;apply()};
  /* a tap in the visible game proves it is in front again (some WebViews never send focus or resume back) */
  AU.wake=()=>{if(document.hidden||!hold())return;away.pause=false;away.blur=false;away.hid=false;apply()};
  document.addEventListener('visibilitychange',()=>set('hid',document.hidden));addEventListener('pagehide',()=>set('hid',true));addEventListener('pageshow',()=>set('hid',document.hidden));
  document.addEventListener('pause',()=>set('pause',true));document.addEventListener('resume',()=>set('pause',false));document.addEventListener('freeze',()=>set('pause',true));
  addEventListener('blur',()=>set('blur',true));addEventListener('focus',()=>set('blur',false));
+ /* the Sound switch: at once, inside the tap (setLoops does the same a frame later for the M key) */$('mSound').addEventListener('click',()=>{if(!AU.ac){if(!S.mute)initAudio()}else{AU.mu=S.mute;AU.idle=false;auSync()}});
  /* iPhone: a call or Siri interrupts the audio session; when it ends, wake the sound if nothing else holds it */
- AU.onCtx=ac=>{try{ac.addEventListener('statechange',()=>{if(ac.state==='interrupted'){if(AU.m)AU.m.gain.setValueAtTime(0,ac.currentTime)}else if(ac.state==='running'&&AU.hold){ac.suspend().catch(()=>{})}})}catch(e){}}}document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
+ AU.onCtx=ac=>{try{ac.addEventListener('statechange',()=>{if(ac.state==='interrupted'){if(AU.m)AU.m.gain.setValueAtTime(0,ac.currentTime)}else if(ac.state==='running'&&(AU.hold||S.mute)){ac.suspend().catch(()=>{})}else if(ac.state==='running'&&AU.m)AU.m.gain.setTargetAtTime(.7,ac.currentTime,.08)/* (23.12) back after an interruption: the gain was left at 0 */})}catch(e){}}}document.addEventListener('visibilitychange',()=>{if(document.hidden){save();G.hidAt=G.adBusy?0:Date.now()}else if(!G.adBusy)backPay();else G.hidAt=0},true);
 /* money while away in the same session: the loop stops while the app is in the background, so coming back after more than a minute pays
    what an offline start would have paid (same formula as the offline earnings at start-up) */
 function backPay(){const t0=G.hidAt;G.hidAt=0;if(!t0||G.mode!=='play'||G.adBusy)return;const s=(Date.now()-t0)/1000;if(s<=60||helpers.length<2||!(S.rate>0))return;
@@ -14905,16 +15002,25 @@ function setUZ(v){UZ=clamp(v,uzMin(),2.6);/* (19.12, Ørjan) a little closer: 1.
 applyLangDom();resize();setUZ(UZ);addEventListener('resize',resize);try{new ResizeObserver(resize).observe(stage)}catch(e){}
 syncMenu();
 let last=performance.now(),lastIn=performance.now();
-/* frame pacing (battery): at most 60 fps (120 Hz phones would run twice as often), 30 fps after 15 s without a touch or key while the camera
-   is still, and the plant is not drawn while the opaque map covers it (the simulation keeps running) */
+/* frame pacing (battery; every picture costs the same, so fewer pictures is what saves). Full = 60 fps, or every picture of a 90 Hz screen:
+   while the player walks, swipes, steers a crane or pays a pad. 30 fps: REST_MS after the last touch or key when none of that goes on, behind a
+   card, the menu or the map (which covers the plant: then it is not drawn at all) and while a video ad is up. Battery saver (5q): always 30.
+   A 90 Hz screen with a still camera gets every second picture (45) from 2.5 s after the last touch. */
+const REST_MS=6000,GAP30=1000/30-2;
 for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{lastIn=performance.now()},{capture:true,passive:true});
 /* (23.12, Ørjan: it lagged while a pad filled up) waiting on a pad that is being paid is not resting: the 30 fps step came right then */
-const frameGap=now=>(now-lastIn>15000&&now-(G.payAt||-1e9)>2500&&!G.fling&&!END.on&&!G.go)?1000/30-2:QL.hi?5:1000/60-2;
-function frame(now){requestAnimationFrame(frame);qRaf(now);const gap=frameGap(now),iv=now-last;if(iv<gap)return;const dt=min(.05,max(0,iv/1000));last=now;const t0=performance.now();let busy=!!FLJ.g||!!MR_.wJob||!!MR_.tr;
+const camBusy=()=>!!(G.fling||J.on||G.go||P.moving||keys.l||keys.r||keys.u||keys.d||MR_.tr||MR_.go||G.mars&&hyp(MR_.P.vx,MR_.P.vy)>12);
+function frameGap(now){if(QSV.on)return GAP30;if(G.mode!=='play'||END.on)return QL.hi?5:1000/60-2;if(G.modal||G.mapOn||G.adBusy||menu.classList.contains('on'))return GAP30;
+ const full=now-(G.payAt||-1e9)<=2500||camBusy();if(!full&&now-lastIn>REST_MS)return GAP30;return QL.hi&&(full||now-lastIn<2500)?5:1000/60-2}
+/* at 30 fps the next picture is asked for by a timer, not on every refresh of the screen: a 120 Hz screen would wake the processor three times
+   for nothing. The timer ends well before the refresh that is wanted (33 ms at 60, 90 and 120 Hz) */
+const askFrame=()=>requestAnimationFrame(frame);
+function nextFrame(now,gap){const w=gap>30?now+22-performance.now():0;if(w>3){QL.raf=0;/* (the screen's speed is only measured when every refresh is seen) */setTimeout(askFrame,w)}else askFrame()}
+function frame(now){qRaf(now);let gap=GAP30;try{gap=frameGap(now)}catch(e){console.error(e)}const iv=now-last;if(iv<gap){askFrame();return}nextFrame(now,gap);const dt=min(.05,max(0,iv/1000));last=now;const t0=performance.now();let busy=!!FLJ.g||!!MR_.wJob||!!MR_.tr;
  try{if(G.mode==='intro'){flPump(9);if(kitIntroOn()){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cssW,cssH)}else{G.introT+=dt;drawIntro();if(G.introT>=1.6)endIntro()}busy=true}
   else{if(!G.dbgPause&&dt>0)mrFrame(dt);if(!G.mapOn){draw();G.drawN=(G.drawN||0)+1}else busy=true}}catch(err){console.error(err)}
- const js=performance.now()-t0;qFrame(iv,js,busy||gap>30||G.modal||G.dbgPause||END.on);qMeter(now,js,iv)}
-requestAnimationFrame(frame);
+ const js=performance.now()-t0;qFrame(iv,js,busy||gap>30||G.modal||G.dbgPause||END.on||iv>30&&frame.g>30||QL.hi&&gap>QL.per+1);frame.g=gap;qMeter(now,js,iv)}
+askFrame();
 /* test hook (harmless in production) */
 grimeLoad();
 /* test/preview helpers (only reachable through the test hook): max out everything open now, or put the next build up */
@@ -14923,7 +15029,7 @@ function devMax(){let tot=0;for(let r=0;r<60;r++){layoutPads();let n=0;
    else if(d.kind==='hire'){const h=d.h,m=h.costs.length;if(stOn(d.st)&&(!h.req||h.req())&&lv(h.id)<m){buy(d);n++}}}
   tot+=n;if(!n)break}qT.length=0;toast('Maxed '+tot+' levels');save();return tot}
 function devBuild(){const b=nextBuild();if(!b)return false;const d=PAD.build;vis(d);/* (sets the pad's x, y: the build's confetti and text appear there, not at NaN) */buy(d);save();return b.id}
-window.__smelt={QM,QL,LK,LKX,lkOld,lkCacheClear:()=>lkTrim(0),QL,QM,qSet,qStep,qMem,FLJ,FLC,flPump,setLook:v=>{LOOK=v;lkTrim(0);try{bakeFloor()}catch(e){}},kit:{lkBox,lkCyl,lkCone,lkDome,lkBallT,lkPipe,lkWin,lkMelt,lkGrate,lkRail,lkStairs,lkSmoke},mrOpen,mrWalk:dt=>mrMove(dt),mrBotStep:dt=>{T+=dt;mrSim(dt);mrMove(dt);mrAct(dt);mrEvents(dt)},closeModal,zoomNow:()=>zoom,drawNow:()=>draw(),hudNow:()=>hud(),MR_,MQ,MRB,MRU,MRX,MRSITES,MRTECH,MRSTAGE,MRPORT,mrS,mrFresh,mrSwap,mrTap,mrTravel,mrGoal,mrFrame,mrLv,mrHas,mrCost,mrRates,mrStep,mrAway,mrLim,mrPopT,mrRoverGo,mrPadList,mrBuilt,mrCheck,mrHit,mrInfo,devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
+window.__smelt={frameGap,QSV,qSaver,QM,QL,LK,LKX,lkOld,lkCacheClear:()=>lkTrim(0),QL,QM,qSet,qStep,qMem,FLJ,FLC,flPump,setLook:v=>{LOOK=v;lkTrim(0);try{bakeFloor()}catch(e){}},kit:{lkBox,lkCyl,lkCone,lkDome,lkBallT,lkPipe,lkWin,lkMelt,lkGrate,lkRail,lkStairs,lkSmoke},mrOpen,mrWalk:dt=>mrMove(dt),mrBotStep:dt=>{T+=dt;mrSim(dt);mrMove(dt);mrAct(dt);mrEvents(dt)},closeModal,zoomNow:()=>zoom,drawNow:()=>draw(),hudNow:()=>hud(),MR_,MQ,MRB,MRU,MRX,MRSITES,MRTECH,MRSTAGE,MRPORT,mrS,mrFresh,mrSwap,mrTap,mrTravel,mrGoal,mrFrame,mrLv,mrHas,mrCost,mrRates,mrStep,mrAway,mrLim,mrPopT,mrRoverGo,mrPadList,mrBuilt,mrCheck,mrHit,mrInfo,devMax,devBuild,AU,AMB,get S(){return S},DEF,DEFT,dfl,FEED,feedTo,SWEEP,dustTick,startSweep,dirtiest,DBX,dbZone,cleanAt,SWEEPT:sweepTick,GZL:()=>GZ,CLEANP,WEAR,DU,POL,cleanCost,CLEANP,grimePaint,GR,WALK,DRONE,PUD,gcell,grimeSave,grimeLoad,grimeReset,lifeTick,SELLM,RELP,xRel,sellTag,sellVal,sell,BASEP,VEH,t_,backPay,startEnding,endClose,END,endDone,setLang,get LANG(){return LANG},I18N_MISS,EN,IX,INFO,hitInfo,infoFor,showInfo,hideInfo,tapInfo,KNAME,MN,PNAME,TNAME,TOGN,CASTN,MIXN,RJE,fmt,kr,upSub,upName,padTitle,status_all:()=>ZONES.map(z=>status(z.id)),mapSel:id=>{MSEL=id},mapMode:m=>{MMODE=m},syncMenu,hud,padUnlock,chipLayout,GAUGE,RJ,TORPS,rjEra,rjClosed,hmNeed,hmCap,skipCap,torpCap,hearthCap,rjPow,rjSupCap,scrapMax,scrapMin,usesHM,ET,isEAF,WX0,pileOn,closeRJ,RJE,status_:null,route,addPile,P,F,LADLES,PIT,CAST,NODE,PILE,movers,helpers,SRC,SRCm,TG,TGm,PADS,PAD,SW,BUILDS,UP,UPm,HIRE,ZONES,ZN,CRANES,CRm,G,J,keys,ST,RT,update,draw,endIntro:()=>{/* tests skip the start card unless they ask for it */if(!S.introSeen)S.introSeen=2;endIntro()},endIntro0:endIntro,showStart,navStep,cost,vis,buy,workAvail,count,accepts,freeFor,fcap,capCarry,hcap,presGain,doPrestige,doReset,save,syncHelpers,openPresModal,closeModal,carryTask,goal,demand,recommend,buyTarget,bestTarget,flipSw,val,curUp,padName,padSub,paidKey,status,status0,bottlenecks,rate,flow,furnRate,Rpow,supCap,era,E_,ERA,chgCap,toggleCrane,craneHere,openMap,renderMap,
  build:id=>{const i=BUILDS.findIndex(b=>b.id===id);for(let k=S.ph;k<=i;k++){S.b[BUILDS[k].id]=1;S.ph=k+1;onBuild(BUILDS[k])}},
  hire:(st,n)=>{S.lv[HIRE[st].id]=n;syncHelpers()},setLv:(id,n)=>{const k0=lv('kokup');S.lv[id]=n;syncHelpers();syncLadles();if(id==='kokup')S.kok.ready=max(0,S.kok.ready+n-k0);/* as buying: one mould per level */if(id==='yard2'||id==='magkran'||id==='varm')bakeFloor()},
  collide,SOLIDS:()=>SOLIDS,blockedPt,field,rebuildNav,rebuildSolids,bakeFloor,POS,WW,QX,QY,START:POS.start,SUPN,PR,PRK,ROUTES,startTap,tapLadle,potMax,slotsMax,cam,setZoom:z=>{zoom=z},padLab,zonePlate,plateW,B_,lv,CY,cashAt,prodOn,ROLL,get zoom(){return zoom},ws,nextBuild,nodeRoom,yardT,PADPOS,inZone,SY,layoutPads,padShown,padMaks,padUrgent,upOpen,upAvail,routeWork,POSTS,inCab,postCrane,TAPDESK,UPROW,HIREPOS,padTitle,TUR,armPt,setUZ,CSB,CSG,CSN,TROB:()=>TROB,csSum,csLim,csCap,csX,csI,CSI1,csGasT,craneLift,beltRate,kwh,eraLayout,LAY5,TROBP,CS:()=>({chg:+S.chg.toFixed(1),cap:+chgCap().toFixed(1),v:+CSB.v.toFixed(1),vmax:+CSB.vmax.toFixed(1),feed:+CSB.feed.toFixed(2),pre:Math.round(CSB.pre),lim:csLim(),rob:TROB.n,crane:CRm.skrap.state}),pause:v=>{G.dbgPause=!!v},get RM(){return RM},setRM:v=>{RM=!!v}};
