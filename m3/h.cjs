@@ -1,0 +1,13 @@
+const L=require('../tools/lib.cjs');const fs=require('fs');
+const src=fs.readFileSync('/home/claude/molten-mill-idle/index.html','utf8').replace('window.__smelt={',()=>'window.__av=s=>eval(s);window.__smelt={');
+if(!fs.existsSync(__dirname+'/page.html')||fs.readFileSync(__dirname+'/page.html','utf8')!==src)fs.writeFileSync(__dirname+'/page.html',src);
+const clean=`arrow=()=>{};drawPin=()=>{G.pin=null};mrPadDraw=()=>{};avPadDraw=()=>{};avYardPad=()=>{};mrRing=()=>{};drawStatus=()=>{};drawSwitches=()=>{};drawUpPads=()=>{};drawGauge=()=>{};drawLabels=()=>{LBL.length=0;LOBS.length=0};drawPadDots=()=>{};drawGoPath=()=>{};padRing=()=>{};mrPort=()=>{};uzMin=()=>.05;`;
+module.exports=async(o={})=>{const {b,pg}=await L.open('file://'+__dirname+'/page.html?nointro',{touch:true,dpr:o.dpr||3,vw:o.vw,vh:o.vh});
+ await L.adv(pg,1500);const E=(f,a)=>pg.evaluate(f,a);
+ await pg.addStyleTag({content:o.ui?'#toast,#eracard,#modal,#info,#bxBtn{display:none!important}':'body *{visibility:hidden!important}canvas{visibility:visible!important}#mapov canvas{visibility:hidden!important}'});
+ await E(()=>{const W=__smelt;try{W.endIntro()}catch(e){};W.S.moved=true;W.S.rtSeen=new Proxy({},{get:()=>1,ownKeys:()=>[]});W.G.modal&&W.closeModal()});
+ if(!o.ui)await E(c=>__av(c),clean);
+ const mars=(st,x,y,z)=>E(([st,x,y,z])=>{const W=__smelt;if(!W.G.mars){W.toEra(14);W.S.endSeen=1;W.G.modal&&W.closeModal();}const m=W.mrFresh();
+  Object.assign(m,{seen:1,b:11,stage:7,gas:2.03e11,pop:1.01e7,lab:11,rare:80,pg:16,fs:1.4e7,bank:2e11,hop:5e8,ore:5e8,icew:1e6,fw:4e6,ff:3e6});m.rov={s:'',t:0,d:1e5};
+  m.lv={ln_ore:5,cap:4,ln_fe:5,furn:99,mine:107,pow:80,spd:4,ln_ice:5,dome:92,ln_food:5,wat:50,drill:51,green:61,gas:70,mir:25};Object.assign(m,st||{});W.S.mars=m;W.mrSwap(true);W.MR_.cam.x=W.cam.x=x;W.MR_.cam.y=W.cam.y=y;W.MR_.P.x=x;W.MR_.P.y=y;W.setUZ(z)},[st,x,y,z]);
+ return {b,pg,E,mars,adv:ms=>L.adv(pg,ms),shot:p=>pg.screenshot({path:p,type:'jpeg',quality:92}),rec:L.record}};

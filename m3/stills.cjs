@@ -1,0 +1,20 @@
+(async()=>{const H=await require('./h.cjs')({dpr:+(process.env.DPR||3),vw:+(process.env.VW||393),vh:+(process.env.VH||852),ui:true});const{E,adv,mars,shot}=H;const O=process.env.OUT||'st/';require('fs').mkdirSync(O,{recursive:true});
+await E(()=>__av("{const o=txt;txt=(t,...a)=>t==='Tap to go on'?0:o(t,...a)}"));
+await H.pg.addStyleTag({content:'.nogoal #goal{display:none!important}'});const NG=v=>E(v=>document.documentElement.classList.toggle('nogoal',v),v);await NG(true);const FIX=()=>E(()=>{const G=__smelt.G;G.chFx=0;G.lvlFx=0;try{__av('texts.length=0')}catch(e){}try{__keep()}catch(e){}G.modal&&__smelt.closeModal()});
+const LV={operator:1,power:8,furnace:6,ladle:2,osekran:6,slaggbil:1,elekkran:1,kokup:6,kran2:8,caster:7,strands:5,turret:1,kalk:1,o2:1,kull:1,lans:0};
+const era=async(e,mo)=>{await E(([e,LV,mo])=>{const W=__smelt,S=W.S;W.toEra(e);S.moved=true;S.heats=60;S.st.slagT=99;S.money=mo;W.G.modal&&W.closeModal();for(const k in LV)try{W.setLv(k,LV[k])}catch(x){};try{W.rebuildSolids();W.bakeFloor()}catch(x){};window.__keep=()=>{try{S.chg=W.chgCap();if(W.usesHM())S.hm=W.hmCap()}catch(x){}}},[e,LV,mo]);};
+const wait=async(c,n=4000)=>{for(let i=0;i<n;i++){await FIX();await adv(100);if(await E(c))return i}console.log('no state',String(c))};
+const cam=(x,y,z,px,py)=>E(([x,y,z,px,py])=>{const W=__smelt;W.G.free=true;W.setUZ(z);W.cam.x=W.F.x+x;W.cam.y=W.F.y+y;if(px!=null){W.P.x=W.F.x+px;W.P.y=W.F.y+py}},[x,y,z,px,py]);
+const mc=(x,y,z,px,py)=>E(([x,y,z,px,py])=>{const W=__smelt;W.setUZ(z);W.G.free=true;W.MR_.cam.x=W.cam.x=x;W.MR_.cam.y=W.cam.y=y;if(px){W.MR_.P.x=px;W.MR_.P.y=py}},[x,y,z,px,py]);
+await era(0,1240);await cam(95,40,1.25,60,150);await wait(()=>__smelt.F.state==='tapping'&&__smelt.F.tapT>1.4);await shot(O+'pour.jpg');
+await wait(()=>__av('convBlow()'));await cam(0,60,1.15,40,170);await adv(1500);await FIX();await adv(50);await shot(O+'start.jpg');
+await era(5,8.4e6);await cam(70,60,1.0,60,210);await wait(()=>__smelt.F.state==='melt'&&__av('arcVis()')>0);await adv(6000);await FIX();await adv(50);await shot(O+'eaf.jpg');
+for(let i=0;i<60;i++){await FIX();await adv(1000)}await E(()=>{const W=__smelt;W.G.free=true;W.setUZ(.8);W.cam.x=1500;W.cam.y=800});await wait(()=>__av('CAST.flow')||__av('CAST.pour'),1500);await adv(2500);await FIX();await adv(50);await shot(O+'cast.jpg');
+await E(()=>{const W=__smelt;W.setUZ(.75);W.cam.x=2450;W.cam.y=640});await adv(400);await FIX();await adv(50);await shot(O+'roll.jpg');
+await era(12,3.1e9);await cam(150,130,.75,60,200);await wait(()=>__smelt.F.state==='tapping'&&__smelt.F.tapT>1);await FIX();await adv(50);await shot(O+'fut.jpg');
+const lv={ln_ore:3,cap:2,ln_fe:3,furn:14,mine:12,pow:10,dome:10,wat:6,green:6,drill:4,gas:2,spd:2,ln_ice:2,ln_food:2};
+await mars({stage:1,gas:5e4,pop:240,b:6,lab:2,rare:20,bank:5200,lv},1100,1230,.62);await mc(1230,1190,.62,1250,1330);for(let i=0;i<30;i++)await adv(1000);await E(()=>{const m=__smelt.mrS();m.bank=5200});await adv(1200);await H.pg.addStyleTag({content:'.nostat #stat{display:none!important}'});await E(()=>document.documentElement.classList.add('nostat'));await shot(O+'red.jpg');await E(()=>document.documentElement.classList.remove('nostat'));
+await mars({},1400,1009,.4);await NG(false);await mc(1430,1130,.42,1400,1330);await adv(5000);await shot(O+'city.jpg');await mc(1500,1370,.85,1430,1420);await adv(1500);await shot(O+'city2.jpg');
+await E(()=>{const W=__smelt;W.avOpen();W.AV_.news.length=0;const a=W.avS();a.card=1;a.sec=9;a.pr={t:4000,d:12000};a.ab=8e5;W.avGo('ship')});await adv(3500);await E(()=>{__smelt.AV_.news.length=0;__smelt.AV_.cm=null});await shot(O+'ship.jpg');
+await E(()=>{const a=__smelt.avS();a.sec=12;a.pr=null;a.ab=1.4e6;__smelt.AV_.html=''});await adv(1500);await shot(O+'ship12.jpg');
+await H.b.close()})()

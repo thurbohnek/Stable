@@ -1,0 +1,1 @@
+(async()=>{const H=await require('./h.cjs')({dpr:1});console.log(await H.E(()=>{const W=__smelt;return JSON.stringify({b:W.BUILDS.length,u:W.UP.length,h:W.HIRE.length,era:__av('ERA.map(e=>e.n||e.name||e.y||e.id)'),ny:__av('BUILDS.slice(-8).map(b=>b.id+":"+t_(b.n))'),yrs:__av('ERA.map(e=>e.y||e.yr||e.year)')})}));await H.b.close()})()
