@@ -2790,6 +2790,9 @@ function updTRob(dt){if(!CS()){TROB.st='park';TROB.t=0;return}TROB.t+=dt;CSB.slk
 function updFurnace(dt){const E=E_(),cap=fcap(),typ=E.type;
  /* self-heal (old saves): an empty electric furnace with room left but its scrap count already used up would wait forever */
  if(F.state==='melt'&&E.hm[1]===0&&typ!=='conv'&&!F.ch&&F.solid<1e-3&&furnRoom()>1&&scrapMax()-F.scIn<furnRoom()-.5)F.scIn=max(0,scrapMax()-furnRoom());
+ /* (24.12, a player stuck at 183/184 t) the old load took 1 t off a full bath, and the line above only heals more than 1 t: no scrap
+    room, no hot metal room and nothing on its way = give the missing tonnes back to the scrap count, in every charged furnace */
+ if(F.state==='melt'&&typ!=='conv'&&typ!=='hold'&&!F.ch&&!F.hmCh&&F.solid<1e-3&&furnRoom()>.01&&scrapRoom()<min(.5,furnRoom()-.005)&&(E.hm[1]===0||F.hmIn>=cap*E.hm[1]-.05))F.scIn=max(0,scrapMax()-furnRoom());
  /* ----- charging ----- */
  const room=furnRoom(),canCharge=F.state==='melt'||((E.ch==='belt'||E.ch==='plate')&&F.state==='refine');
  if(typ==='conv'){updConvCharge(dt,cap)}
@@ -3741,7 +3744,7 @@ function initRun(){LADLES.length=0;syncLadles();Object.assign(CAR,{init:false,L:
  movers.length=0;CAST.run.length=0;CAST.bed.length=0;CAST.cut.length=0;CAST.acc.fill(0);CAST.gap=0;Object.assign(CAST,{arm:0,ang:0,a0:0,rf:1,tlev:0,flow:false,pour:false,tm:0,on:false,spd:1,u:1,nOn:8,tgt:1,v:0,pos:0,q:1,sh:30});
  Object.assign(EL,{buf:0,acc:0,in:0,rc:0,roll:50,feedE:0,outE:0,divE:0,v:0,pos:0,runE:1});Object.assign(P3,{sh:30,dq:0,ordT:150,shAvg:30});
  Object.assign(F,{state:'melt',tilt:0,L:null,ch:null,hmCh:null,roof:0,slagAcc:0,starve:0,waitHM:0,SB:null,stop:false,lance:0});
- F.bath=clamp(num(S.F.bath),0,fcap()-1);F.solid=clamp(num(S.F.solid),0,max(0,fcap()-1-F.bath));F.scIn=clamp(num(S.F.scIn),0,fcap());F.hmIn=clamp(num(S.F.hmIn),0,fcap());
+ F.bath=clamp(num(S.F.bath),0,fcap());/* (24.12) was fcap()-1: a full bath lost 1 t on every restart */F.solid=clamp(num(S.F.solid),0,max(0,fcap()-F.bath));F.scIn=clamp(num(S.F.scIn),0,fcap());F.hmIn=clamp(num(S.F.hmIn),0,fcap());
  TORPS.length=0;torpSeq=0;syncTorps();Object.assign(RJ,{rate:0,starve:0,stopT:0,overflow:0,pigAcc:0,tapping:false});
  S.rj.hearth=clamp(num(S.rj.hearth),0,hearthCap());S.rj.ore=clamp(num(S.rj.ore),0,skipCap());S.hm=clamp(num(S.hm),0,hmCap());if(rjClosed()){S.rj.ore=0;if(era()<7){S.rj.hearth=0;S.hm=0}}if(era()===8||era()===9)S.hm=0;
  S.chg=clamp(num(S.chg),0,chgCap());layEra=-1;eraLayout();TORPS.length=0;torpSeq=0;syncTorps();if(CS())csInit(S.chg);
