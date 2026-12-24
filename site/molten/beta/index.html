@@ -16206,11 +16206,12 @@ sk.hooks.owned=id=>{if(id===MON.PID){try{localStorage.setItem('molten.own2x','1'
 function adMoment(kind,delay){setTimeout(()=>{const s=window.Studio;if(!s||!s.goodMoment||G.modal||G.adWait||G.mode!=='play'||G.adBusy||(s.ads&&s.ads.busy))return;/* never right on top of a video */
  if($('eracard').classList.contains('on')){adMoment(kind,1500);return}/* wait until the new-furnace card is gone */
  /* (24.12) the kit asks nothing while hooks.isPlaying() is true, and here that is nearly always (since 7.14.1, 14.12): the offer
-  never came and the rating box hardly ever. G.calm opens the door for just these questions; full-screen ads stay as they were. */
+  never came and the rating box hardly ever. G.calm opens the door for just these questions; G.adAsk (v7.18.2,
+  Ørjan 24.12) does the same for the full-screen ad while the kit looks for one, unless a card, the menu or a video came up meanwhile. */
  let ask=null;G.calm=true;try{const sa=s.ui&&s.ui.statsAskDue&&s.ui.statsAskDue(kind);
-  if(sa)s.ui.statsAsk();else if(s.offerDue&&s.offerDue(kind))ask=s.offer();else if(s.rateMoment)ask=s.rateMoment(kind);
+  if(sa)s.ui.statsAsk();else if(s.offerDue&&s.offerDue(kind))ask=Promise.resolve(s.offer()).then(()=>true,()=>true)/* never an ad right after the offer, also on No thanks */;else if(s.rateMoment)ask=s.rateMoment(kind);
   if(sa)ask=true}catch(e){}G.calm=false;
- G.adWait=true;Promise.resolve(ask).then(r=>r?0:s.goodMoment(kind)).catch(()=>{}).finally(()=>{G.adWait=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
+ G.adWait=true;Promise.resolve(ask).then(r=>{if(r||G.modal||G.mapOn||G.adBusy||menu.classList.contains('on'))return;G.adAsk=true;return s.goodMoment(kind)}).catch(()=>{}).finally(()=>{G.adWait=G.adAsk=false})},delay||0)}/* (14.12) was G.modal=true: input was locked for seconds while the kit only looked for an ad; the kit's own dialogs and native ads lie on top and catch taps themselves */
 $('mBuy').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.buy(MON.PID);monMenu()});
 $('mRest').addEventListener('click',async()=>{const s=kitIap();if(!s)return;await s.iap.restore();monMenu()});
 $('mPriv').addEventListener('click',()=>{const s=KIT();if(adChoices())Promise.resolve(s.ads.privacy()).then(monMenu,monMenu)});
@@ -16232,7 +16233,7 @@ function boostTick(dt){const L=boostLeft();if(_bxWas>0&&L<=0){_imT=0;const mu=G.
 
 /* ---------- studio kit hooks (stats: what counts as playing, small progress snapshot) ---------- */
 {const sk=KIT();if(sk){KIT_ERA=era();
- sk.hooks.isPlaying=()=>G.mode==='play'&&!G.calm&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy&&!G.modal;/* (18.12) nor while a card (the double-it offer, What's new) is open *//* never swap the game while a video ad is up */
+ sk.hooks.isPlaying=()=>G.adAsk?!!(G.modal||G.mapOn||G.adBusy||menu.classList.contains('on')):G.mode==='play'&&!G.calm&&!G.modal&&!G.mapOn&&!menu.classList.contains('on');sk.hooks.canReload=()=>!G.adBusy&&!G.modal;/* (18.12) nor while a card (the double-it offer, What's new) is open *//* never swap the game while a video ad is up */
  sk.hooks.statsInfo=()=>({era:era(),ph:S.ph,heats:S.heats,works:(S.pres&&S.pres.n||0)+1,money:Math.round(S.money||0),lang:LANG,life:Math.round(S.life||0)});
  sk.hooks.compareMetrics=()=>{const t=(sk.play&&sk.play.sec&&sk.play.sec())||0;return[{key:'total',label:'Time played',value:t,text:t>=3600?Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m':Math.floor(t/60)+'m'},{key:'era',label:'Era reached',value:era(),text:String(era()+1)},{key:'heats',label:'Heats cast',value:S.heats||0,text:String(S.heats||0)},{key:'life',label:'Money earned in total',value:Math.round(S.life||0),text:kr(S.life||0)}]}}}
 /* ---------- start: the game's title card ----------
