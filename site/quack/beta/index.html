@@ -3262,7 +3262,12 @@ function bossDeath(e){
 
 // vibration (studio-kit 1.4.13): only in apps that have the plugin, and only when Vibration is on in Settings
 let vibHitAt = 0;
-function vib(k){ if (bot || !SAVE.settings.vib || !window.Studio || !Studio.haptic) return; try { Studio.haptic(k); } catch (e) {} }
+// Android apps without the Haptics plugin vibrate through the web view (the app has the VIBRATE permission).
+const VIB_MS = { light: 15, medium: 30, heavy: 60, success: [25, 50, 25], warning: [30, 60, 30], error: [60, 50, 120] };
+const vibPlugin = () => !!(window.Studio && Studio.canHaptic && Studio.canHaptic());
+const vibWeb = () => !!(window.Studio && Studio.android && Studio.native && navigator.vibrate);
+const canVib = () => vibPlugin() || vibWeb();
+function vib(k){ if (bot || !SAVE.settings.vib) return; try { if (vibPlugin()) Studio.haptic(k); else if (vibWeb()) navigator.vibrate(VIB_MS[k] || 15); } catch (e) {} }
 function vibHit(d){ const n = Date.now(); if (n - vibHitAt < 300) return; vibHitAt = n; vib(d >= player.maxHp * 0.15 ? 'medium' : 'light'); }
 function hurtPlayer(d, src, pierce){
   if (player.inv > 0 || !player.alive || run.won) return false;
@@ -6977,7 +6982,7 @@ function renderSettings(box, compact){
   }
   for (const [k, label, sub] of SETTINGS){
     if (k === 'follow' && TOUCH_ONLY) continue;
-    if (k === 'vib' && !(window.Studio && Studio.canHaptic && Studio.canHaptic())) continue;   // no switch where the phone or app version cannot vibrate
+    if (k === 'vib' && !canVib()) continue;   // no switch where the phone or app version cannot vibrate
     if (compact && (k === 'follow' || k === 'nums')) continue;
     const r = document.createElement('div'); r.className = 'setrow';
     const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label;
