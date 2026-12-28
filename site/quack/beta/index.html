@@ -3263,11 +3263,11 @@ function bossDeath(e){
 // vibration (studio-kit 1.4.13): only in apps that have the plugin, and only when Vibration is on in Settings
 let vibHitAt = 0;
 // Android without the Haptics plugin vibrates through the web view (the app has the VIBRATE permission).
-const VIB_MS = { light: 15, medium: 30, heavy: 60, success: [25, 50, 25], warning: [30, 60, 30], error: [60, 50, 120] };
+const VIB_MS = { light: 40, medium: 70, heavy: 140, success: [50, 60, 50], warning: [60, 60, 60], error: [120, 60, 250], test: 300 };
 const vibPlugin = () => !!(window.Studio && Studio.canHaptic && Studio.canHaptic());
 const vibWeb = () => !!(navigator.vibrate && /Android/.test(navigator.userAgent));   // the app's web view and Chrome on Android
 const canVib = () => vibPlugin() || vibWeb();
-function vib(k){ if (bot || !SAVE.settings.vib) return; try { if (vibPlugin()) Studio.haptic(k); else if (vibWeb()) navigator.vibrate(VIB_MS[k] || 15); } catch (e) {} }
+function vib(k){ if (bot || !SAVE.settings.vib) return; try { if (vibPlugin()) Studio.haptic(k); else if (vibWeb()) navigator.vibrate(VIB_MS[k] || 40); } catch (e) {} }
 function vibHit(d){ const n = Date.now(); if (n - vibHitAt < 300) return; vibHitAt = n; vib(d >= player.maxHp * 0.15 ? 'medium' : 'light'); }
 function hurtPlayer(d, src, pierce){
   if (player.inv > 0 || !player.alive || run.won) return false;
@@ -6989,7 +6989,7 @@ function renderSettings(box, compact){
     if (sub && !compact){ const s = document.createElement('small'); s.textContent = sub; l.appendChild(s); }
     const b = document.createElement('button'); b.className = 'tog'; b.setAttribute('aria-pressed', SAVE.settings[k] ? 'true' : 'false'); b.textContent = SAVE.settings[k] ? 'On' : 'Off';
     b.setAttribute('aria-label', label);
-    b.addEventListener('click', () => { SAVE.settings[k] = !SAVE.settings[k]; persist(); Snd.apply(); if (k === 'vib') vib('medium'); b.setAttribute('aria-pressed', SAVE.settings[k] ? 'true' : 'false'); b.textContent = SAVE.settings[k] ? 'On' : 'Off'; Snd.play('click'); });
+    b.addEventListener('click', () => { SAVE.settings[k] = !SAVE.settings[k]; persist(); Snd.apply(); if (k === 'vib') vib(vibPlugin() ? 'medium' : 'test'); b.setAttribute('aria-pressed', SAVE.settings[k] ? 'true' : 'false'); b.textContent = SAVE.settings[k] ? 'On' : 'Off'; Snd.play('click'); });
     r.appendChild(l); r.appendChild(b); box.appendChild(r);
   }
   // studio kit: anonymous play stats switch + Send feedback (main Settings screen only)
