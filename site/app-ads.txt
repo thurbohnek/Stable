@@ -164,3 +164,5 @@ xandr.com, 17779, RESELLER
 xandr.com, 7353, RESELLER
 zetaglobal.net, 525, RESELLER
 zmaticoo.com, 5135195, RESELLER
+playdigo.com, 1965, RESELLER
+undertone.com, 4325, RESELLER
