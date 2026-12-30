@@ -21,3 +21,8 @@ for g in cfg['games']:
                 b = get(g['repo'], 'live', x)
                 if b: open(d + os.path.basename(x), 'wb').write(b)
 PY
+# Pack the beta pages like the workflow does (skipped when esbuild cannot be installed)
+P="${TMPDIR:-/tmp}/studio-pack"; mkdir -p "$P"
+if [ -d "$P/node_modules/esbuild" ] || npm install --silent --no-audit --no-fund --prefix "$P" esbuild@0.23.1; then
+  ESBUILD_DIR="$P" node .github/pack-page.mjs site/*/beta/index.html
+else echo "esbuild not installed: beta pages are not packed"; fi

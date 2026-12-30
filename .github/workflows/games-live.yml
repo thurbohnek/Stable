@@ -47,6 +47,12 @@ jobs:
                           b = get(g['repo'], 'live', x)
                           if b: open(d + os.path.basename(x), 'wb').write(b)
           PY
+      - name: Pack the beta pages (live pages are not touched)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          if npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/pack" esbuild@0.23.1; then
+            ESBUILD_DIR="$RUNNER_TEMP/pack" node .github/pack-page.mjs site/*/beta/index.html
+          else echo "::warning::esbuild not installed, beta pages published unpacked"; fi
       - name: Commit through a self-merging pull request (main is protected)
         env:
           GH_TOKEN: ${{ github.token }}
