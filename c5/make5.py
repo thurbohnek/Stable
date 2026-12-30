@@ -3,9 +3,9 @@ from PIL import Image,ImageDraw,ImageFont
 src=open('make.py').read()
 D='/home/claude/f28/';C5=D+'cap5/';W,H=1080,1920;U='/home/claude/promo/fonts/Unbounded800.ttf';B='/home/claude/promo/fonts/Barlow700.ttf';Y=(255,204,0);RED=(255,92,72)
 a=src[src.index('def pill'):src.index('C=440')];exec(a)
-seq=[('a',i) for i in range(80)]+[('a',i) for i in range(212,254)]+[('r',i) for i in range(222)]+[('c',i) for i in range(6,150)]+[('d',i) for i in range(20,108)]+[('e',i) for i in range(110)]+[('z',i) for i in range(255,328)]+[('z',327)]*14
+seq=[('a',i) for i in range(132)]+[('r',i) for i in range(222)]+[('c',i) for i in range(6,150)]+[('d',i) for i in range(20,108)]+[('e',i) for i in range(110)]+[('z',i) for i in range(95)]
 P={};
-for i,(s,k) in enumerate(seq):P.setdefault(s+('2' if s=='a' and k>=212 else ''),i)
+for i,(s,k) in enumerate(seq):P.setdefault(s+('2' if s=='a' and k>=80 else ''),i)
 N=len(seq);print(P,N,N/30)
 json.dump(dict(P,N=N),open(D+'p5.json','w'))
 new=json.load(open(C5+'new.json'));worn=json.load(open(C5+'worn.json'));cj=json.load(open(C5+'c.json'))
@@ -37,22 +37,15 @@ def race(k):
 def frame(i):
     s,k=seq[i]
     if s=='r':f=race(k)
-    elif s=='a':
-        f=rd('a',k)
-        if k<80:f=zoom(f,1+.38*ez(k/79),770,900)
-        else:f=zoom(f,1.55+.25*(k-212)/42,800,1150)
-    elif s=='z':f=rd('a',k)
     else:
         f=rd(s,k)
-        if s=='c':f=zoom(f,1.12+.33*ez((k-6)/143),800,1050)
-        if s=='d':f=zoom(f,1.1+.35*ez((k-20)/87),800,1000)
-        if s=='e':f=zoom(f,1.2+(.12*(1-(k-42)/8) if 42<=k<50 else 0),760,1050)
+        if s=='e' and 42<=k<50:f=zoom(f,1+.07*(1-(k-42)/8),760,1000)
         if s=='c':
             g=cj[k][1];blend(f,num(f'Gap {g:.0f} mm',1480,'white' if g<85 else (255,170,60) if g<100 else RED))
         if s=='d':blend(f,num('Gap 117 mm',1480,RED))
     for x,y,*p in T:
         if x<=i<=y:blend(f,p,min(1,(i-x+2)/4) if i>4 else 1)
-    if s=='z':blend(f,endp,min(1,(i-P['z']+1)/8))
+    if s=='z' and k>=14:blend(f,endp,min(1,(k-13)/8))
     return f
 SR=44100
 def snd(s,k0,n):
@@ -62,7 +55,7 @@ if __name__=='__main__':
     if len(sys.argv)>1:
         for v in map(int,sys.argv[1].split(',')):cv2.imwrite(D+f'st/m{v:04d}.jpg',frame(v))
         sys.exit()
-    A=[snd('a',0,80),snd('a',212,42),snd('a',60,222)*.8,snd('c',6,144),snd('d',20,88),snd('e',0,110),snd('a',243,87)*.5]
+    A=[snd('a',0,132),snd('a',0,132)*.6,snd('a',40,90)*.6,snd('c',6,144),snd('d',20,88),snd('e',0,110),snd('z',0,95)*.6]
     au=np.concatenate(A);L=round(N/30*SR);au=np.pad(au,((0,max(0,L-len(au))),(0,0)))[:L];au.astype('<f4').tofile(D+'a.f32');print('lyd',len(au)/SR,abs(au).max())
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-movflags','+faststart',D+'v5.mp4'],stdin=subprocess.PIPE)
     from concurrent.futures import ThreadPoolExecutor

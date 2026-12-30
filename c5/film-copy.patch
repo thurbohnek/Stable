@@ -1,0 +1,31 @@
+diff --git a/index.html b/index.html
+index fa62b17..3ea875f 100644
+--- a/index.html
++++ b/index.html
+@@ -12726,7 +12726,7 @@ const Render = (() => {
+   // upgrade does not repaint the quarry face. save.up is compared as a string at most 4 times a second.
+   // A machine layer is a full 720×1280 picture: its pixel count is capped (~4 Mpx, ~16 MB) so a big iPad
+   // zoomed in does not hold two 28 MB canvases; old canvases are emptied (width 0) before new ones are made.
+-  const LAYER_PX = 4e6, kCap = Math.sqrt(LAYER_PX / (W * WH)), kMax = () => Look.on ? Math.min(kCap, 1.7) : kCap;   // (New: ~2.7 Mpx a layer, a little softer when zoomed far in, but much less to hold and move)
++  const LAYER_PX = 4e7, kCap = Math.sqrt(LAYER_PX / (W * WH)), kMax = () => Look.on ? kCap : kCap;   // (New: ~2.7 Mpx a layer, a little softer when zoomed far in, but much less to hold and move)
+   let layerFor = '', upStr = '', upObj = null, upT = 0, layerGen = 0;
+   const drop = (c) => { if (c) { c.width = 0; if (c.parts) { for (const p of c.parts) p.c.width = 0; c.parts = null; } } };
+   // a two-entry cache of built canvases (least recently used is emptied when a third is made; the one in use,
+@@ -12810,7 +12810,7 @@ const Render = (() => {
+   function ensureLayers(sim, save, weather, dt) {
+     // detail follows the zoom once the pinch has settled
+     if (cam.zT > 0) cam.zT -= dt; else cam.zSettled = camFor(sim).Z;
+-    const zq = Look.on ? (cam.zSettled > 1.05 ? 1.5 : cam.zSettled > 0.76 ? 1 : 0.75) : clamp(Math.ceil(cam.zSettled * 4) / 4, 0.75, 1.5);
++    const zq = Look.on ? 2.4 : clamp(Math.ceil(cam.zSettled * 4) / 4, 0.75, 1.5);
+     if (layers.back && nextQ(sim, save, RS * zq)) { /* the next step of detail is being painted: the old one until then */ } else QK = RS * zq;
+     // (the keys are texts: put together a few times a second, or when something they hold is another one)
+     const up = save && save.up; upT -= dt;
+@@ -13053,7 +13053,7 @@ const Render = (() => {
+     // Another key (worn teeth, another zoom step): the new picture is painted behind the old one, a part of it a picture, and worn
+     // teeth at most every 12 s. The very first one at once
+     const k = Look.on ? Math.min(kMax(), QK) : QK, fin = (c) => { if (Look.on) Look.finish(c, k, { light: 0, rimA: 0.35 }); };
+-    if (S && S.key !== key && S.look === Look.on) {
++    if (0 && S && S.key !== key && S.look === Look.on) {
+       if (!(S.qk === QK && wearOnly(S.key, key) && frameNo - S.at < 720) && sprFrame !== frameNo && room(TILE_PX * 2)) {
+         sprFrame = frameNo; spend(TILE_PX * (Look.on ? 3.3 : 2)); if (!S.job || S.job.key !== key) { const w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), o = S.job ? S.job.c : S.spare; S.job = { key, w, h, i: 0, c: o && o.width === w && o.height === h ? o : (drop(o), off(w, h)) }; S.spare = null; }
+         const J = S.job, done = tileStep(J, k, x0, y0, draw, fin); ctx.drawImage(J.c, 0, 0, 1, 1, S.x0 + S.w / 2, S.y0 + S.h / 2, 0.5, 0.5);   // (used once, so that it is rastered now; the old picture covers it)
