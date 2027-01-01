@@ -130,6 +130,17 @@
 /crusher/*
   X-Robots-Tag: noindex
 
+/shredder/beta/index.html
+  Cache-Control: no-cache
+
+/shredder/beta/
+  Cache-Control: no-cache
+
+/shredder/*
+  X-Robots-Tag: noindex
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
 /ads.txt
   Content-Type: text/plain; charset=utf-8
 
